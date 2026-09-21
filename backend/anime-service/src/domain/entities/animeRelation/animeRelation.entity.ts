@@ -46,7 +46,7 @@ export class AnimeRelation {
       RelationType.create(relationType),
     ]);
 
-    if (combined.isErr()) return err(combined.error[0]);
+    if (combined.isErr()) return err(combined.error);
 
     const [fromAnimeIdResult, toAnimeIdResult, relationTypeResult] =
       combined.value;

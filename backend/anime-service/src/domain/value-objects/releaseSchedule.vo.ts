@@ -22,8 +22,8 @@ export class ReleaseSchedule extends ValueObject<{
   private static isDateInSeason(season: Season, date: Date): boolean {
     const [startMonth, endMonth] = this.SEASON_MONTH_RANGE[season];
     const year = date.getFullYear();
-    const start = new Date(year, startMonth, 1);
-    const end = new Date(year, endMonth + 1, 0);
+    const start = new Date(`${year}-${startMonth}-1`);
+    const end = new Date(`${year}-${endMonth + 1}-1`);
 
     return date >= start && date <= end;
   }

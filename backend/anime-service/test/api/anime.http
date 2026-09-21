@@ -1,0 +1,16 @@
+POST http://localhost:3002/api/v1/anime/create
+Content-Type: application/json
+
+{
+    "title": "Anime 1",
+    "author": ["Nito"],
+    "studio": ["Ghibli"],
+    "season": "Summer",
+    "status": "COMING_SOON",
+    "type": "MOVIE",
+    "views": 10,
+    "rating": 5.7,
+    "categories": ["6c60b719-d06c-45b1-abca-c3287bda1a77"],
+    "releaseDate": "2026-06-24",
+    "isPublished": true
+}

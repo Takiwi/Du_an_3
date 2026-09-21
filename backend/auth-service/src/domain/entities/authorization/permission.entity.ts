@@ -30,7 +30,7 @@ export class Permission {
       Permission.isResource(resource),
     ]);
 
-    if (combined.isErr()) return err(combined.error[0]);
+    if (combined.isErr()) return err(combined.error);
 
     const [actionResult, resourceResult] = combined.value;
 

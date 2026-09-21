@@ -104,10 +104,6 @@ import { AuthExceptionFilter } from '@presentation/filters/authExceptions.filter
     },
     {
       provide: APP_FILTER,
-      useClass: ClsModule,
-    },
-    {
-      provide: APP_FILTER,
       useClass: AuthExceptionFilter,
     },
     {

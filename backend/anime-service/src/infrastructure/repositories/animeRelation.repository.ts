@@ -4,6 +4,8 @@ import { AnimeId } from '@domain/value-objects/animeId.vo';
 import { PrismaService } from '@infrastructure/database/prisma.service';
 import { asyncHandlerPrismaError } from '@infrastructure/helpers/asyncHandlerPrismaError.helper';
 import { PrismaTransaction } from '@infrastructure/services/prisma-transaction-context.service';
+import { AppError } from '@packages/pattern';
+import { Result } from 'neverthrow';
 
 export class AnimeRelationRepository implements IAnimeRelationRepository {
   constructor(
@@ -15,12 +17,14 @@ export class AnimeRelationRepository implements IAnimeRelationRepository {
     fromAnimeId: AnimeId,
     toAnimeId: AnimeId,
   ): Promise<boolean> {
-    return await this.client.$queryRaw<boolean>`
+    const result = await this.client.$queryRaw<{ exists: number }[]>`
       SELECT 1 FROM "AnimeRelation"
       WHERE ("fromAnimeId" = ${fromAnimeId.toString()} AND "toAnimeId" = ${toAnimeId.toString()})
       OR ("fromAnimeId" = ${toAnimeId.toString()} AND "toAnimeId" = ${fromAnimeId.toString()})
       LIMIT 1
     `;
+
+    return result.length > 0;
   }
 
   async isCreateCycle(
@@ -49,8 +53,10 @@ export class AnimeRelationRepository implements IAnimeRelationRepository {
     return result.length > 0;
   }
 
-  async insertAnimeRelation(animeRelation: AnimeRelation): Promise<void> {
-    await asyncHandlerPrismaError(async () => {
+  async insertAnimeRelation(
+    animeRelation: AnimeRelation,
+  ): Promise<Result<void, AppError>> {
+    return asyncHandlerPrismaError(async () => {
       await this.client.animeRelation.create({
         data: {
           id: animeRelation.getId().toString(),

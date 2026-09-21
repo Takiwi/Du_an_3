@@ -59,7 +59,7 @@ export class Anime {
     ]);
 
     if (combined.isErr()) {
-      return err(combined.error[0]);
+      return err(combined.error);
     }
 
     const [releaseSchedule, categoryIds] = combined.value;

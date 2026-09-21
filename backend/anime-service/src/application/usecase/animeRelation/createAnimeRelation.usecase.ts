@@ -86,11 +86,13 @@ export class CreateAnimeRelationUseCase {
     }
 
     // save relation
-    await this.unitOfWork.runInTransaction(async () => {
-      await this.animeRelationRepo.insertAnimeRelation(animeRelation.value);
-
-      return ok();
+    const result = await this.unitOfWork.runInTransaction(async () => {
+      return await this.animeRelationRepo.insertAnimeRelation(
+        animeRelation.value,
+      );
     });
+
+    if (result.isErr()) return err(result.error);
 
     return ok(animeRelation.value);
   }

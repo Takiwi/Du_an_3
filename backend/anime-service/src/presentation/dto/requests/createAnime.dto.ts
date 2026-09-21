@@ -65,7 +65,7 @@ export class CreateAnimeDto implements CreateAnimeInput {
   })
   @IsOptional()
   @Type(() => Date)
-  @IsDate({ message: 'This is must be date' })
+  @IsDate()
   releaseDate: Date | null;
 
   @ApiProperty({ example: 'True' })
@@ -82,7 +82,7 @@ export class CreateAnimeDto implements CreateAnimeInput {
     views: number,
     rating: number,
     categories: string[],
-    releaseDate: Date,
+    releaseDate: Date | null,
     isPublished: boolean,
   ) {
     this.title = title;
