@@ -2,7 +2,7 @@ POST http://localhost:3002/api/v1/anime/create
 Content-Type: application/json
 
 {
-    "title": "Anime 1",
+    "title": "Anime 10",
     "author": ["Nito"],
     "studio": ["Ghibli"],
     "season": "Summer",

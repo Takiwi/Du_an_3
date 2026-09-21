@@ -11,11 +11,7 @@ export class ElasticsearchService implements OnModuleDestroy, OnModuleInit {
     });
   }
 
-  async onModuleInit() {
-    const response = await this.client.info();
-    console.log('Hello from Elasticsearch');
-    console.log(response);
-  }
+  async onModuleInit() {}
 
   getClient() {
     return this.client;

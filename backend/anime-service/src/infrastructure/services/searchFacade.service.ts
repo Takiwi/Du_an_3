@@ -10,9 +10,9 @@ export class SearchFacadeService implements IMessage {
     @Inject('SEARCH_SERVICE') private readonly searchClient: ClientProxy,
   ) {}
 
-  publisher(anime: Anime, version: number = 1) {
+  publisher(pattern: string, anime: Anime, version: number = 1) {
     const data = animeEventMapper(anime, version);
 
-    this.searchClient.emit('Search queue', data);
+    this.searchClient.emit(pattern, data);
   }
 }

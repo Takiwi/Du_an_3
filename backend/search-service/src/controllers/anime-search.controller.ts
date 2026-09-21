@@ -1,5 +1,5 @@
 import { Controller, Get, Query } from '@nestjs/common';
-import { AnimeSearchService } from './anime-search.service';
+import { AnimeSearchService } from '../services/anime-search.service';
 
 @Controller('anime')
 export class AnimeSearchController {

@@ -38,7 +38,7 @@ export class CreateAnimeUseCase {
 
     if (result.isErr()) return err(result.error);
 
-    this.message.publisher(anime.value, 1);
+    this.message.publisher('anime.created', anime.value, 1);
 
     return ok(anime.value);
   }

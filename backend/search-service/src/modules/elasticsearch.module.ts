@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { ElasticsearchService } from './elasticsearch.service';
+import { ElasticsearchService } from '../services/elasticsearch.service';
 
 @Module({
   providers: [ElasticsearchService],
