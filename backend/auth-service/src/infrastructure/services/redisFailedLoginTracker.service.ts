@@ -11,6 +11,12 @@ export class RedisFailedLoginTracker implements IFailedLoginTracker {
     private readonly configService: ConfigService,
   ) {}
 
+  async resetCounter(accountId: AccountId): Promise<void> {
+    const key = `failed_login:${accountId.toString()}`;
+
+    await this.redis.del(key);
+  }
+
   async incrementAndGet(accountId: AccountId): Promise<number> {
     const key = `failed_login:${accountId.toString()}`;
     const expiredIn = this.configService.getOrThrow<number>(

@@ -23,7 +23,7 @@ export class AccountStatus extends ValueObject<{ status: STATUS }> {
   }
 
   static active() {
-    return new AccountStatus({ status: 'VERIFIED' });
+    return new AccountStatus({ status: 'EMAIL_UNVERIFIED' });
   }
 
   static locked() {

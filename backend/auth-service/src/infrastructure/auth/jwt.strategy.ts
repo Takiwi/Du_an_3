@@ -3,7 +3,11 @@ import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
 import { Strategy } from 'passport-jwt';
 import { Request } from 'express';
-import { JwtPayload } from '@application/ports/IJwtAuthentication.port';
+import {
+  IJwtAuthentication,
+  JWT_AUTHENTICATION_TOKEN,
+  JwtPayload,
+} from '@application/ports/IJwtAuthentication.port';
 import { AppError } from '@packages/pattern';
 import { ILogger, LOGGER_TOKEN } from '@packages/logging';
 import { RedisService } from '@infrastructure/database/redis.service';
@@ -13,6 +17,8 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
   constructor(
     private readonly configService: ConfigService,
     private readonly redis: RedisService,
+    @Inject(JWT_AUTHENTICATION_TOKEN)
+    private readonly jwtAuthentication: IJwtAuthentication,
     @Inject(LOGGER_TOKEN)
     private readonly logger: ILogger,
   ) {
@@ -22,11 +28,15 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
       },
       ignoreExpiration: false,
       secretOrKey: configService.getOrThrow<string>('jwt.publicKey'),
+      passReqToCallback: true,
     });
   }
 
-  async validate(payload: JwtPayload) {
-    const key = `blacklist-access-token:${payload.sub}`;
+  async validate(req: Request, payload: JwtPayload) {
+    const accessToken = req.cookies?.accessToken;
+
+    const { jti } = this.jwtAuthentication.getExpAndJti(accessToken);
+    const key = `blacklist-access-token:${jti}`;
     const blacklist = await this.redis.get(key);
 
     if (blacklist) {

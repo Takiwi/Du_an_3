@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { ok, Result } from 'neverthrow';
+import { err, ok, Result } from 'neverthrow';
 import { AppError } from '@packages/pattern';
 import {
   IRefreshTokenRepository,
@@ -11,6 +11,10 @@ import {
   JWT_AUTHENTICATION_TOKEN,
   IJwtAuthentication,
 } from '../../ports/IJwtAuthentication.port';
+import {
+  IUnitOfWork,
+  TRANSACTION_ROLLBACK_ERROR,
+} from '@application/ports/IUnitOfWork.port';
 
 @Injectable()
 export class LogoutUseCase {
@@ -23,6 +27,8 @@ export class LogoutUseCase {
     private readonly blacklist: IBlacklist,
     @Inject(JWT_AUTHENTICATION_TOKEN)
     private readonly jwtAuthentication: IJwtAuthentication,
+    @Inject(TRANSACTION_ROLLBACK_ERROR)
+    private readonly unitOfWork: IUnitOfWork,
   ) {}
 
   async execute(
@@ -31,7 +37,11 @@ export class LogoutUseCase {
   ): Promise<Result<void, AppError>> {
     const hashedToken = this.cryptoService.hash(refreshToken);
 
-    await this.refreshTokenRepository.deleteByToken(hashedToken);
+    const result = await this.unitOfWork.runInTransaction(async () => {
+      return await this.refreshTokenRepository.deleteByToken(hashedToken);
+    });
+
+    if (result.isErr()) return err(result.error);
 
     const { exp, jti } = this.jwtAuthentication.getExpAndJti(accessToken);
 

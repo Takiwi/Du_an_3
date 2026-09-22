@@ -97,13 +97,11 @@ export class AccountRepository implements IAccountRepository {
           password: account.getPassword().toString(),
           status: account.getStatus().currentStatus(),
           account_role: {
-            create: {
+            create: account.getRole().map((role) => ({
               role: {
-                connect: {
-                  name: 'USER',
-                },
+                connect: { id: role.toString() },
               },
-            },
+            })),
           },
         },
       });

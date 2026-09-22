@@ -28,6 +28,10 @@ import {
   IRoleRepository,
   ROLE_REPOSITORY_TOKEN,
 } from '@domain/repositories/IRole.repository';
+import {
+  IUnitOfWork,
+  TRANSACTION_ROLLBACK_ERROR,
+} from '@application/ports/IUnitOfWork.port';
 
 @Injectable()
 export class LoginUseCase {
@@ -44,6 +48,8 @@ export class LoginUseCase {
     private readonly failedLoginTracker: IFailedLoginTracker,
     @Inject(ROLE_REPOSITORY_TOKEN)
     private readonly roleRepository: IRoleRepository,
+    @Inject(TRANSACTION_ROLLBACK_ERROR)
+    private readonly unitOfWork: IUnitOfWork,
     @Inject(LOGGER_TOKEN)
     private readonly logger: ILogger,
   ) {}
@@ -75,15 +81,24 @@ export class LoginUseCase {
         account.getId(),
       );
 
+      this.logger.warn(
+        `[Login fail] - account ${account.getId().toString()} - Number of failed login attempts ${attempts}`,
+      );
+
       const newStatus = account.getStatus().recordFailedLogin(attempts);
 
-      // Check if you've exceeded the login limit.
+      // Check whether you have exceeded the login limit.
       if (!account.getStatus().equals(newStatus)) {
         account.updateStatus(newStatus);
-        await this.accountRepository.updateStatusById(
-          account.getId(),
-          newStatus,
-        );
+
+        const result = await this.unitOfWork.runInTransaction(async () => {
+          return await this.accountRepository.updateStatusById(
+            account.getId(),
+            newStatus,
+          );
+        });
+
+        if (result.isErr()) return err(result.error);
 
         return err(
           new AppError(
@@ -97,6 +112,9 @@ export class LoginUseCase {
         new AppError('PASSWORD_DO_NOT_MATCH', 'Password do not match.'),
       );
     }
+
+    // clear the failed login attempt counter in redis
+    await this.failedLoginTracker.resetCounter(account.getId());
 
     // get account role and permission
     const roles = await this.roleRepository.findManyRoleAndPermissionById(
@@ -138,7 +156,13 @@ export class LoginUseCase {
       return err(newRefreshToken.error);
     }
 
-    await this.refreshTokenRepository.insertRefreshToken(newRefreshToken.value);
+    const result = await this.unitOfWork.runInTransaction(async () => {
+      return await this.refreshTokenRepository.insertRefreshToken(
+        newRefreshToken.value,
+      );
+    });
+
+    if (result.isErr()) return err(result.error);
 
     return ok({
       accountId: account.getId().toString(),

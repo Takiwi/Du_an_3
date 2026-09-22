@@ -58,6 +58,10 @@ import { CreatePermissionUseCase } from '@application/useCases/permission/create
 import { CreateAccountSaga } from '@application/sagas/account/createAccount.saga';
 import { DeleteAccountUseCase } from '@application/useCases/account/deleteAccount.usecase';
 import { AuthExceptionFilter } from '@presentation/filters/authExceptions.filter';
+import gRpcConfig from './config/gRpc.config';
+import rabbitMQConfig from './config/rabbitMQ.config';
+import { MESSAGE_PUBLISHER_TOKEN } from '@application/ports/IMessagePublisher.port';
+import { RabbitMQPublisherAdaptor } from '@infrastructure/messaging/rabbitmq-publisher.adapter';
 @Module({
   imports: [
     ClsModule,
@@ -69,6 +73,8 @@ import { AuthExceptionFilter } from '@presentation/filters/authExceptions.filter
         redisDatabaseConfig,
         jwtConfig,
         cookieConfig,
+        gRpcConfig,
+        rabbitMQConfig,
       ],
     }),
     AppLoggerModule.forRoot('auth-service'),
@@ -90,6 +96,7 @@ import { AuthExceptionFilter } from '@presentation/filters/authExceptions.filter
     JwksController,
   ],
   providers: [
+    { provide: MESSAGE_PUBLISHER_TOKEN, useClass: RabbitMQPublisherAdaptor },
     {
       provide: PERMISSION_REPOSITORY_TOKEN,
       useClass: PermissionRepository,

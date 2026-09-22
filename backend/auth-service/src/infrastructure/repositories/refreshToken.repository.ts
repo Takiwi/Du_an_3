@@ -9,6 +9,8 @@ import {
 import { PrismaService } from '@infrastructure/database/prisma.service';
 import { asyncHandlerPrismaError } from '@infrastructure/helpers/asyncHandlerPrismaError.helper';
 import { PrismaTransaction } from '@infrastructure/services/prisma-transaction-context.service';
+import { Result } from 'neverthrow';
+import { AppError } from '@packages/pattern';
 
 @Injectable()
 export class RefreshTokenRepository implements IRefreshTokenRepository {
@@ -38,8 +40,8 @@ export class RefreshTokenRepository implements IRefreshTokenRepository {
     });
   }
 
-  async deleteByToken(token: string): Promise<void> {
-    await asyncHandlerPrismaError(async () => {
+  async deleteByToken(token: string): Promise<Result<void, AppError>> {
+    return await asyncHandlerPrismaError(async () => {
       await this.client.refreshToken.delete({
         where: { token },
       });
@@ -56,16 +58,22 @@ export class RefreshTokenRepository implements IRefreshTokenRepository {
     return result ? RefreshToken.reconstitute(result) : null;
   }
 
-  async revokeAllForUser(accountId: AccountId): Promise<void> {
-    await this.client.refreshToken.deleteMany({
-      where: {
-        accountId: accountId.toString(),
-      },
+  async revokeAllForUser(
+    accountId: AccountId,
+  ): Promise<Result<void, AppError>> {
+    return await asyncHandlerPrismaError(async () => {
+      await this.client.refreshToken.deleteMany({
+        where: {
+          accountId: accountId.toString(),
+        },
+      });
     });
   }
 
-  async insertRefreshToken(refreshToken: RefreshToken): Promise<void> {
-    await asyncHandlerPrismaError(async () => {
+  async insertRefreshToken(
+    refreshToken: RefreshToken,
+  ): Promise<Result<void, AppError>> {
+    return await asyncHandlerPrismaError(async () => {
       await this.client.refreshToken.create({
         data: {
           id: refreshToken.getId().toString(),

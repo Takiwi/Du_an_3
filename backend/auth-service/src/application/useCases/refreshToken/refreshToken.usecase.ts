@@ -74,13 +74,15 @@ export class RefreshTokenUseCase {
     const reuseCheck = hasRefreshToken.isReuse(hashedToken);
 
     if (reuseCheck.isErr()) {
-      await this.unitOfWork.runInTransaction(async () => {
-        await this.refreshTokenRepository.revokeAllForUser(
+      const result = await this.unitOfWork.runInTransaction(async () => {
+        return await this.refreshTokenRepository.revokeAllForUser(
           hasRefreshToken.getAccountId(),
         );
-
-        return err(reuseCheck.error);
       });
+
+      if (result.isErr()) return err(result.error);
+
+      return err(reuseCheck.error);
     }
 
     // 6. get account role and permission
