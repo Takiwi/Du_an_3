@@ -11,14 +11,14 @@
 
 ### anime service (3002)
 
-- auth postgreSQL: 5433
-- auth redis: 6380
+- anime postgreSQL: 5433
+- anime redis: 6380
 - redis_commander: 8082
 
 ### user service (3003)
 
-- auth postgreSQL: 5434
-- auth redis: 6381
+- user postgreSQL: 5434
+- user redis: 6381
 - redis_commander: 8083
 - gRPC: 5002
 

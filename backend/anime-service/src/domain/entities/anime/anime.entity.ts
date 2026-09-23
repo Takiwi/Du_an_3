@@ -10,6 +10,7 @@ import { AppError } from '@packages/pattern';
 import { AnimeId } from '@domain/value-objects/animeId.vo';
 import { CategoryId } from '@domain/value-objects/categoryId.vo';
 import { ReleaseSchedule } from '@domain/value-objects/releaseSchedule.vo';
+import { UpdateAnimeInput } from '@application/usecase/anime/anime.contract';
 
 export class Anime {
   private readonly _id: AnimeId;
@@ -147,6 +148,42 @@ export class Anime {
     );
   }
 
+  update(props: UpdateAnimeInput) {
+    if (props.releaseDate) {
+      if (props.season) {
+        const releaseSchedule = ReleaseSchedule.create(
+          props.season,
+          props.releaseDate,
+        );
+
+        if (releaseSchedule.isErr()) return releaseSchedule.error;
+
+        this.changeReleaseSchedule(releaseSchedule.value);
+      }
+
+      const releaseSchedule = ReleaseSchedule.create(
+        this.getReleaseSchedule().getSeason(),
+        props.releaseDate,
+      );
+
+      if (releaseSchedule.isErr()) return releaseSchedule.error;
+
+      this.changeReleaseSchedule(releaseSchedule.value);
+    }
+
+    if (props.categories) {
+      const categoryIds = Result.combine(
+        props.categories.map((cate) => CategoryId.create(cate)),
+      );
+
+      if (categoryIds.isErr()) return categoryIds.error;
+
+      this.changeCategories(categoryIds.value);
+    }
+
+    Object.assign(this, props);
+  }
+
   getId() {
     return this._id;
   }
@@ -167,6 +204,10 @@ export class Anime {
     return this._releaseSchedule;
   }
 
+  changeReleaseSchedule(releaseSchedule: ReleaseSchedule) {
+    this._releaseSchedule = releaseSchedule;
+  }
+
   getStatus() {
     return this._status;
   }
@@ -185,6 +226,10 @@ export class Anime {
 
   getCategories() {
     return this._categories;
+  }
+
+  changeCategories(ids: CategoryId[]) {
+    this._categories = ids;
   }
 
   getIsPublic() {

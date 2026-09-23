@@ -11,3 +11,7 @@ export interface CreateAnimeInput {
   releaseDate: Date | null;
   isPublished: boolean;
 }
+
+export type UpdateAnimeInput = Partial<CreateAnimeInput> & {
+  id: string;
+};

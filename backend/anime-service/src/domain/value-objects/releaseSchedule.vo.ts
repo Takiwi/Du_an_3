@@ -56,6 +56,10 @@ export class ReleaseSchedule extends ValueObject<{
     return new ReleaseSchedule(season as Season, releaseDate);
   }
 
+  toString() {
+    return this.getSeason() + ' ' + this.getReleaseDate()?.getFullYear();
+  }
+
   getSeason() {
     return this.props.season;
   }

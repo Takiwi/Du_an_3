@@ -1,10 +1,7 @@
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import prismaDatabaseConfig from './config/prismaDatabase.config';
-import {
-  ClsModule,
-  RequestIdMiddleware,
-} from '@packages/request-context';
+import { ClsModule, RequestIdMiddleware } from '@packages/request-context';
 import { PrismaService } from '@infrastructure/database/prisma.service';
 import appConfig from './config/app.config';
 import rabbitmqConfig from './config/rabbitmq.config';
@@ -26,6 +23,9 @@ import { RabbitMqModule } from './modules/rabbitMq.module';
 import { APP_FILTER } from '@nestjs/core';
 import { AnimeExceptionFilter } from '@presentation/filters/animeExceptions.filter';
 import { AppLoggerModule } from '@packages/logging';
+import { RedisModule } from './modules/redis.module';
+import redisConfig from './config/redis.config';
+import { RedisCache } from '@infrastructure/services/redisCache.service';
 
 @Module({
   imports: [
@@ -34,8 +34,9 @@ import { AppLoggerModule } from '@packages/logging';
     AppLoggerModule.forRoot('anime-service'),
     ConfigModule.forRoot({
       isGlobal: true,
-      load: [appConfig, prismaDatabaseConfig, rabbitmqConfig],
+      load: [appConfig, prismaDatabaseConfig, rabbitmqConfig, redisConfig],
     }),
+    RedisModule.registerAsync(),
   ],
   controllers: [AnimeController],
   providers: [
@@ -49,6 +50,7 @@ import { AppLoggerModule } from '@packages/logging';
     PrismaTransaction,
     CreateAnimeUseCase,
     CreateAnimeRelationUseCase,
+    RedisCache,
   ],
   exports: [PrismaService],
 })

@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { CreateAnimeInput } from './createAnime.contract';
+import { CreateAnimeInput } from './anime.contract';
 import { Anime } from '@domain/entities/anime/anime.entity';
 import { err, ok, Result } from 'neverthrow';
 import { AppError } from '@packages/pattern';

@@ -1,4 +1,4 @@
-import { CreateAnimeInput } from '@application/usecase/anime/createAnime.contract';
+import { CreateAnimeInput } from '@application/usecase/anime/anime.contract';
 import {
   ArrayUnique,
   IsBoolean,
