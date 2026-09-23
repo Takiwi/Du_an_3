@@ -13,17 +13,10 @@ export function mapPrismaError(error: unknown): PrismaError {
 
     switch (errorCode) {
       case 'P2002': {
-        const target: unknown[] = Array.isArray(meta?.target)
-          ? meta.target
-          : [];
-        const firstTarget = target[0];
-        const fieldName =
-          typeof firstTarget === 'string' ? firstTarget.toUpperCase() : 'DATA';
-
         return {
           statusCode: 409,
-          message: `Invalid data: [${target.join(', ')}]`,
-          code: `${fieldName}_ALREADY_EXISTS`,
+          message: error.message,
+          code: `DATA_ALREADY_EXISTS`,
         };
       }
 
@@ -35,7 +28,7 @@ export function mapPrismaError(error: unknown): PrismaError {
 
         return {
           statusCode: 404,
-          message: 'No record found to process',
+          message: error.message,
           code: `${modelName}_NOT_FOUND`,
         };
       }
@@ -49,7 +42,7 @@ export function mapPrismaError(error: unknown): PrismaError {
 
         return {
           statusCode: 400,
-          message: 'Invalid reference data (foreign key).',
+          message: error.message,
           code: `INVALID_${fieldName}`,
         };
       }
@@ -66,7 +59,7 @@ export function mapPrismaError(error: unknown): PrismaError {
   if (error instanceof Prisma.PrismaClientValidationError) {
     return {
       statusCode: 400,
-      message: 'Invalid query structure or data type',
+      message: error.message,
       code: 'INVALID_QUERY',
     };
   }
@@ -74,7 +67,7 @@ export function mapPrismaError(error: unknown): PrismaError {
   if (error instanceof Prisma.PrismaClientInitializationError) {
     return {
       statusCode: 500,
-      message: 'Unable to connect to the database',
+      message: error.message,
       code: 'CONNECTION_ERROR',
     };
   }

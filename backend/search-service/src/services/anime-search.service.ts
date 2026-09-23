@@ -25,6 +25,7 @@ export class AnimeSearchService implements OnModuleInit {
       index: this.index,
       mappings: {
         properties: {
+          eventId: { type: 'keyword' },
           event: {
             type: 'keyword',
           },
@@ -54,7 +55,7 @@ export class AnimeSearchService implements OnModuleInit {
                 type: 'keyword',
               },
               releaseDate: {
-                type: 'integer',
+                type: 'date',
               },
               description: {
                 type: 'text',

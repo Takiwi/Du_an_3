@@ -1,6 +1,7 @@
 import { Anime } from '@domain/entities/anime/anime.entity';
 import { IAnimeRepository } from '@domain/repositories/IAnime.repository';
 import { AnimeId } from '@domain/value-objects/animeId.vo';
+import { Season } from '@generated/prisma/enums';
 import { PrismaService } from '@infrastructure/database/prisma.service';
 import { asyncHandlerPrismaError } from '@infrastructure/helpers/asyncHandlerPrismaError.helper';
 import { PrismaTransaction } from '@infrastructure/services/prisma-transaction-context.service';
@@ -14,6 +15,33 @@ export class AnimeRepository implements IAnimeRepository {
     private readonly prisma: PrismaService,
     private readonly prismaTransaction: PrismaTransaction,
   ) {}
+
+  async findByUnique(
+    title: string,
+    season: string,
+    author: string[],
+    studio: string[],
+  ): Promise<Result<Anime | null, AppError>> {
+    return await asyncHandlerPrismaError(async () => {
+      const result = await this.client.anime.findUnique({
+        where: {
+          title_season_author_studio: {
+            title,
+            season: season as Season,
+            author,
+            studio,
+          },
+        },
+        include: { categories: { select: { categoryId: true } } },
+      });
+
+      if (!result) return null;
+
+      const categoryId = result.categories.map((id) => id.categoryId);
+
+      return Anime.reconstitute({ ...result, categories: categoryId });
+    });
+  }
 
   async deleteAnimeById(animeId: AnimeId): Promise<Result<void, AppError>> {
     return await asyncHandlerPrismaError(async () => {
@@ -152,7 +180,10 @@ export class AnimeRepository implements IAnimeRepository {
     );
   }
 
-  async insertAnime(anime: Anime): Promise<Result<void, AppError>> {
+  async insertAnime(
+    anime: Anime,
+    description: string,
+  ): Promise<Result<void, AppError>> {
     return await asyncHandlerPrismaError(async () => {
       await this.client.anime.create({
         data: {
@@ -166,6 +197,7 @@ export class AnimeRepository implements IAnimeRepository {
           type: anime.getType(),
           views: anime.getViews(),
           releaseDate: anime.getReleaseSchedule().getReleaseDate(),
+          description: description,
           categories: {
             create: anime.getCategories().map((cate) => ({
               category: {

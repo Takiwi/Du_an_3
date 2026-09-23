@@ -6,7 +6,7 @@ import {
   RmqContext,
 } from '@nestjs/microservices';
 import {
-  createdAnimeEventSchema,
+  CreateAnimeEventSchema,
   type CreatedAnimeEvent,
 } from '@packages/contracts';
 import { AnimeSearchService } from 'src/services/anime-search.service';
@@ -23,7 +23,9 @@ export class AnimeRabbitMqController {
     const originalMsg = context.getMessage();
     const channel = context.getChannelRef();
 
-    const anime = createdAnimeEventSchema(data.version).safeParse(data);
+    const anime = CreateAnimeEventSchema(data.eventId, data.event).safeParse(
+      data,
+    );
 
     if (anime.error) {
       channel.nack(originalMsg);

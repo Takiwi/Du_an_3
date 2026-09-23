@@ -2,7 +2,7 @@ POST http://localhost:3002/api/v1/anime/create
 Content-Type: application/json
 
 {
-    "title": "Anime 10",
+    "title": "Anime 1",
     "author": ["Nito"],
     "studio": ["Ghibli"],
     "season": "Summer",
@@ -12,5 +12,15 @@ Content-Type: application/json
     "rating": 5.7,
     "categories": ["6c60b719-d06c-45b1-abca-c3287bda1a77"],
     "releaseDate": "2026-06-24",
-    "isPublished": true
+    "isPublished": true,
+    "description": "This anime is too PEAK bro!"
+}
+
+###
+
+PATCH http://localhost:3002/api/v1/anime/update/8f0d9987-509c-4417-a087-7ca98600d38e
+Content-Type: application/json
+
+{
+    "description": "I Love my waifu!!!`"
 }

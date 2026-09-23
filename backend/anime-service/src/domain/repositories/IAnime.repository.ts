@@ -8,8 +8,17 @@ export const ANIME_REPOSITORY = 'IAnimeRepository';
 export interface IAnimeRepository {
   findManyById(ids: AnimeId[]): Promise<Anime[]>;
   findById(id: AnimeId): Promise<Anime | null>;
+  findByUnique(
+    title: string,
+    season: string,
+    author: string[],
+    studio: string[],
+  ): Promise<Result<Anime | null, AppError>>;
 
-  insertAnime(anime: Anime): Promise<Result<void, AppError>>;
+  insertAnime(
+    anime: Anime,
+    description: string | undefined,
+  ): Promise<Result<void, AppError>>;
 
   updateAnime(
     anime: Anime,

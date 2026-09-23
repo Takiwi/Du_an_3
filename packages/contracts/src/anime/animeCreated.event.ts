@@ -1,4 +1,5 @@
 import z from "zod";
+import { baseEventSchema } from "../base/base.event";
 
 export const ANIME_CREATED_EVENT_VERSION = 1;
 
@@ -17,4 +18,15 @@ export const animeDataSchema = z.object({
   releaseDate: z.coerce.date().nullable(),
 });
 
-export type CreatedAnimeEvent = z.infer<typeof animeDataSchema>;
+export const CreateAnimeEventSchema = (eventId: string, eventName: string) => {
+  return baseEventSchema(
+    eventId,
+    ANIME_CREATED_EVENT_VERSION,
+    eventName,
+    animeDataSchema,
+  );
+};
+
+export type CreatedAnimeEvent = z.infer<
+  ReturnType<typeof CreateAnimeEventSchema>
+>;

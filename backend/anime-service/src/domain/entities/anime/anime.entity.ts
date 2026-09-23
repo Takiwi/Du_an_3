@@ -181,6 +181,8 @@ export class Anime {
       this.changeCategories(categoryIds.value);
     }
 
+    console.log({ ...this, ...props });
+
     return ok({ ...this, ...props });
   }
 

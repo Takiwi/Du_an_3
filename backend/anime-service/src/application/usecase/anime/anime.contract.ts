@@ -10,7 +10,7 @@ export interface CreateAnimeInput {
   categories: string[];
   releaseDate: Date | null;
   isPublished: boolean;
-  description: string;
+  description?: string;
 }
 
 export type UpdateAnimeInput = Partial<CreateAnimeInput> & {

@@ -29,7 +29,10 @@ export class AnimeController {
   }
 
   @Patch('update/:id')
-  async update(@Param() id: string, @Body() updateAnimeDto: UpdateAnimeDto) {
+  async update(
+    @Param('id') id: string,
+    @Body() updateAnimeDto: UpdateAnimeDto,
+  ) {
     const result = await this.updateAnimeUseCase.execute({
       ...updateAnimeDto,
       id,

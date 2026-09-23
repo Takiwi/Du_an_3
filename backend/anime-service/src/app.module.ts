@@ -28,6 +28,8 @@ import { UpdateAnimeUseCase } from '@application/usecase/anime/updateAnime.useca
 import { DeleteAnimeUseCase } from '@application/usecase/anime/deleteAnime.usecase';
 import { ANIME_EVENT_TOKEN } from '@application/ports/IAnimeEvent.port';
 import { AnimeEventService } from '@infrastructure/services/animeEvent.service';
+import { CATEGORY_REPOSITORY_TOKEN } from '@domain/repositories/ICategory.repository';
+import { CategoryRepository } from '@infrastructure/repositories/category.repository';
 
 @Module({
   imports: [
@@ -48,6 +50,7 @@ import { AnimeEventService } from '@infrastructure/services/animeEvent.service';
     { provide: TRANSACTION_ROLLBACK_ERROR, useClass: PrismaUnitOfWork },
     { provide: ANIME_SEARCH, useClass: AnimeSearch },
     { provide: ANIME_EVENT_TOKEN, useClass: AnimeEventService },
+    { provide: CATEGORY_REPOSITORY_TOKEN, useClass: CategoryRepository },
     RedisCache,
     PrismaService,
     PrismaTransaction,
