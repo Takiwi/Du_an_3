@@ -1,9 +1,9 @@
 model AnimeCategory {
     animeId String
-    anime Anime @relation(fields: [animeId], references: [id])
+    anime Anime @relation(fields: [animeId], references: [id], onDelete: Cascade)
 
     categoryId String
-    category Category @relation(fields: [categoryId], references: [id])
+    category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
 
     @@id([animeId, categoryId])
     @@map("AnimeCategories")

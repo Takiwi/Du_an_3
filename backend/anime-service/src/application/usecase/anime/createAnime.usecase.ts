@@ -11,7 +11,10 @@ import {
   IUnitOfWork,
   TRANSACTION_ROLLBACK_ERROR,
 } from '@application/ports/IUnitOfWork.port';
-import { IMessage, MESSAGE_TOKEN } from '@application/ports/IMessage.port';
+import {
+  ANIME_EVENT_TOKEN,
+  IAnimeEvent,
+} from '@application/ports/IAnimeEvent.port';
 
 @Injectable()
 export class CreateAnimeUseCase {
@@ -20,8 +23,8 @@ export class CreateAnimeUseCase {
     private readonly animeRepository: IAnimeRepository,
     @Inject(TRANSACTION_ROLLBACK_ERROR)
     private readonly unitOfWork: IUnitOfWork,
-    @Inject(MESSAGE_TOKEN)
-    private readonly message: IMessage,
+    @Inject(ANIME_EVENT_TOKEN)
+    private readonly animeEvent: IAnimeEvent,
   ) {}
 
   async execute(dto: CreateAnimeInput): Promise<Result<Anime, AppError>> {
@@ -33,12 +36,15 @@ export class CreateAnimeUseCase {
 
     // check if the anime already exists; if not, add the new anime
     const result = await this.unitOfWork.runInTransaction(async () => {
-      return await this.animeRepository.isExistsOrInsert(anime.value);
+      return await this.animeRepository.isExistsOrInsert(
+        anime.value,
+        dto.description,
+      );
     });
 
     if (result.isErr()) return err(result.error);
 
-    this.message.publisher('anime.created', anime.value, 1);
+    this.animeEvent.created(anime.value, dto.description);
 
     return ok(anime.value);
   }

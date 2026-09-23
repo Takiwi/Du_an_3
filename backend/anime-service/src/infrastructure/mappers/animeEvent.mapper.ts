@@ -1,8 +1,23 @@
 import { Anime } from '@domain/entities/anime/anime.entity';
-import { animeDataSchema } from '@packages/contracts';
+import {
+  ANIME_CREATED_EVENT_VERSION,
+  animeDataSchema,
+} from '@packages/contracts';
 import { AppError } from '@packages/pattern';
+import { randomUUID } from 'crypto';
 
-export const animeEventMapper = (anime: Anime, version: number) => {
+interface AnimeEvent {
+  eventId: string;
+  version: number;
+  event: string;
+  data: unknown;
+}
+
+export const animeEventMapper = (
+  event: string,
+  anime: Anime,
+  description: string,
+): AnimeEvent => {
   const mapper = animeDataSchema.safeParse({
     id: anime.getId().toString(),
     title: anime.getTitle(),
@@ -15,14 +30,17 @@ export const animeEventMapper = (anime: Anime, version: number) => {
     views: anime.getViews(),
     rating: anime.getRating(),
     releaseDate: anime.getReleaseSchedule().getReleaseDate(),
-    isPublished: anime.getIsPublic(),
+    description: description,
   });
 
   if (mapper.error) throw new AppError('CONVERT_FAIL', mapper.error.message);
 
+  const eventId = randomUUID();
+
   return {
-    event: 'anime.created' as const,
-    version,
+    eventId: eventId,
+    version: ANIME_CREATED_EVENT_VERSION,
+    event: event,
     data: mapper.data,
   };
 };

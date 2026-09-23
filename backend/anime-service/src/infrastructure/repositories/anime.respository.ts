@@ -15,6 +15,43 @@ export class AnimeRepository implements IAnimeRepository {
     private readonly prismaTransaction: PrismaTransaction,
   ) {}
 
+  async deleteAnimeById(animeId: AnimeId): Promise<Result<void, AppError>> {
+    return await asyncHandlerPrismaError(async () => {
+      await this.client.anime.delete({
+        where: { id: animeId.toString() },
+      });
+    });
+  }
+
+  async updateAnime(
+    anime: Anime,
+    description: string | undefined,
+  ): Promise<Result<void, AppError>> {
+    const releaseDate = anime.getReleaseSchedule().getReleaseDate();
+    const season = anime.getReleaseSchedule().getSeason();
+
+    return await asyncHandlerPrismaError(async () => {
+      await this.client.anime.update({
+        where: {
+          id: anime.getId().toString(),
+        },
+        data: {
+          title: anime.getTitle(),
+          season: season,
+          releaseDate: releaseDate,
+          isPublished: anime.getIsPublic(),
+          rating: anime.getRating(),
+          status: anime.getStatus(),
+          type: anime.getType(),
+          author: anime.getAuthor(),
+          studio: anime.getStudio(),
+          views: anime.getViews(),
+          description: description,
+        },
+      });
+    });
+  }
+
   async findById(id: AnimeId): Promise<Anime | null> {
     const result = await this.client.anime.findUnique({
       where: {
@@ -56,7 +93,10 @@ export class AnimeRepository implements IAnimeRepository {
     });
   }
 
-  async isExistsOrInsert(anime: Anime): Promise<Result<Anime, AppError>> {
+  async isExistsOrInsert(
+    anime: Anime,
+    description: string | undefined,
+  ): Promise<Result<Anime, AppError>> {
     const releaseDate = anime.getReleaseSchedule().getReleaseDate();
     const season = anime.getReleaseSchedule().getSeason();
 
@@ -76,11 +116,14 @@ export class AnimeRepository implements IAnimeRepository {
           title: anime.getTitle(),
           season: season,
           releaseDate: releaseDate,
+          author: anime.getAuthor(),
+          studio: anime.getStudio(),
           isPublished: anime.getIsPublic(),
           rating: anime.getRating(),
           status: anime.getStatus(),
           type: anime.getType(),
           views: anime.getViews(),
+          description: description,
           categories: {
             create: anime.getCategories().map((cate) => ({
               category: {

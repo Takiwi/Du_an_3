@@ -12,8 +12,8 @@ model AnimeRelation {
     toAnimeId String
     relationType RelationType
 
-    fromAnime Anime @relation("FromAnime", fields: [fromAnimeId], references: [id])
-    toAnime Anime @relation("ToAnime", fields: [toAnimeId], references: [id])
+    fromAnime Anime @relation("FromAnime", fields: [fromAnimeId], references: [id], onDelete: Cascade)
+    toAnime Anime @relation("ToAnime", fields: [toAnimeId], references: [id], onDelete: Cascade)
 
     @@unique([fromAnimeId, toAnimeId, relationType])
 }

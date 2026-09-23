@@ -1,7 +1,10 @@
 import { Anime } from '@domain/entities/anime/anime.entity';
 import { AnimeResponseDto } from '@presentation/dto/responses/animeResponse.dto';
 
-export const animeMapper = (anime: Anime): AnimeResponseDto => {
+export const animeMapper = (
+  anime: Anime,
+  description: string,
+): AnimeResponseDto => {
   return {
     id: anime.getId().toString(),
     title: anime.getTitle(),
@@ -14,5 +17,6 @@ export const animeMapper = (anime: Anime): AnimeResponseDto => {
     rating: anime.getRating(),
     categories: anime.getCategories().map((cate) => cate.toString()),
     releaseDate: anime.getReleaseSchedule().getReleaseDate(),
+    description: description,
   };
 };

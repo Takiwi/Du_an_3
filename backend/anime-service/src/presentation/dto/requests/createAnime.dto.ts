@@ -72,6 +72,10 @@ export class CreateAnimeDto implements CreateAnimeInput {
   @IsBoolean({ message: 'This is must be a boolean' })
   isPublished: boolean;
 
+  @ApiProperty({ example: 'Anime 1 ...' })
+  @IsString({ message: 'This is must be a string' })
+  description: string;
+
   constructor(
     title: string,
     author: string[],
@@ -84,6 +88,7 @@ export class CreateAnimeDto implements CreateAnimeInput {
     categories: string[],
     releaseDate: Date | null,
     isPublished: boolean,
+    description: string,
   ) {
     this.title = title;
     this.author = author;
@@ -96,5 +101,6 @@ export class CreateAnimeDto implements CreateAnimeInput {
     this.categories = categories;
     this.releaseDate = releaseDate;
     this.isPublished = isPublished;
+    this.description = description;
   }
 }

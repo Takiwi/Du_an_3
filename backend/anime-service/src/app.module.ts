@@ -16,8 +16,6 @@ import { TRANSACTION_ROLLBACK_ERROR } from '@application/ports/IUnitOfWork.port'
 import { PrismaUnitOfWork } from '@infrastructure/services/prismaUnitOfWork.service';
 import { AnimeSearch } from '@infrastructure/services/animeSearch.service';
 import { ANIME_SEARCH } from '@application/ports/IAnimeSearch.port';
-import { MESSAGE_TOKEN } from '@application/ports/IMessage.port';
-import { SearchFacadeService } from '@infrastructure/services/searchFacade.service';
 import { PrismaTransaction } from '@infrastructure/services/prisma-transaction-context.service';
 import { RabbitMqModule } from './modules/rabbitMq.module';
 import { APP_FILTER } from '@nestjs/core';
@@ -26,6 +24,10 @@ import { AppLoggerModule } from '@packages/logging';
 import { RedisModule } from './modules/redis.module';
 import redisConfig from './config/redis.config';
 import { RedisCache } from '@infrastructure/services/redisCache.service';
+import { UpdateAnimeUseCase } from '@application/usecase/anime/updateAnime.usecase';
+import { DeleteAnimeUseCase } from '@application/usecase/anime/deleteAnime.usecase';
+import { ANIME_EVENT_TOKEN } from '@application/ports/IAnimeEvent.port';
+import { AnimeEventService } from '@infrastructure/services/animeEvent.service';
 
 @Module({
   imports: [
@@ -45,12 +47,14 @@ import { RedisCache } from '@infrastructure/services/redisCache.service';
     { provide: ANIME_RELATION_REPOSITORY, useClass: AnimeRelationRepository },
     { provide: TRANSACTION_ROLLBACK_ERROR, useClass: PrismaUnitOfWork },
     { provide: ANIME_SEARCH, useClass: AnimeSearch },
-    { provide: MESSAGE_TOKEN, useClass: SearchFacadeService },
+    { provide: ANIME_EVENT_TOKEN, useClass: AnimeEventService },
+    RedisCache,
     PrismaService,
     PrismaTransaction,
     CreateAnimeUseCase,
+    UpdateAnimeUseCase,
+    DeleteAnimeUseCase,
     CreateAnimeRelationUseCase,
-    RedisCache,
   ],
   exports: [PrismaService],
 })

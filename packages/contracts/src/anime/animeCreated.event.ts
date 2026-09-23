@@ -1,5 +1,7 @@
 import z from "zod";
 
+export const ANIME_CREATED_EVENT_VERSION = 1;
+
 export const animeDataSchema = z.object({
   id: z.uuidv4(),
   title: z.string(),
@@ -11,18 +13,8 @@ export const animeDataSchema = z.object({
   type: z.enum(["TV_SHOW", "MOVIE", "OVE", "SPECIAL"]),
   views: z.number(),
   rating: z.number(),
+  description: z.string(),
   releaseDate: z.coerce.date().nullable(),
-  isPublished: z.boolean(),
 });
 
-export const createdAnimeEventSchema = (version: number) => {
-  return z.object({
-    event: z.literal("anime.created"),
-    version: z.literal(version),
-    data: animeDataSchema,
-  });
-};
-
-export type CreatedAnimeEvent = z.infer<
-  ReturnType<typeof createdAnimeEventSchema>
->;
+export type CreatedAnimeEvent = z.infer<typeof animeDataSchema>;

@@ -148,7 +148,7 @@ export class Anime {
     );
   }
 
-  update(props: UpdateAnimeInput) {
+  update(props: UpdateAnimeInput): Result<Anime, AppError> {
     if (props.releaseDate) {
       if (props.season) {
         const releaseSchedule = ReleaseSchedule.create(
@@ -156,7 +156,7 @@ export class Anime {
           props.releaseDate,
         );
 
-        if (releaseSchedule.isErr()) return releaseSchedule.error;
+        if (releaseSchedule.isErr()) return err(releaseSchedule.error);
 
         this.changeReleaseSchedule(releaseSchedule.value);
       }
@@ -166,7 +166,7 @@ export class Anime {
         props.releaseDate,
       );
 
-      if (releaseSchedule.isErr()) return releaseSchedule.error;
+      if (releaseSchedule.isErr()) return err(releaseSchedule.error);
 
       this.changeReleaseSchedule(releaseSchedule.value);
     }
@@ -176,12 +176,12 @@ export class Anime {
         props.categories.map((cate) => CategoryId.create(cate)),
       );
 
-      if (categoryIds.isErr()) return categoryIds.error;
+      if (categoryIds.isErr()) return err(categoryIds.error);
 
       this.changeCategories(categoryIds.value);
     }
 
-    Object.assign(this, props);
+    return ok({ ...this, ...props });
   }
 
   getId() {
