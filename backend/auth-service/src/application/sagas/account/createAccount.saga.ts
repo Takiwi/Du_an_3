@@ -1,5 +1,5 @@
 import {
-  IUserFacade,
+  type IUserFacade,
   USER_FACADE_TOKEN,
 } from '@application/ports/IUserFacade.port';
 import { DeleteAccountUseCase } from '@application/useCases/account/deleteAccount.usecase';

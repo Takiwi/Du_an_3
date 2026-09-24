@@ -1,9 +1,13 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { ElasticsearchService } from './elasticsearch.service';
-import { CreatedAnimeEvent } from '@packages/contracts';
+import {
+  CreatedAnimeEvent,
+  DeletedAnimeEvent,
+  UpdatedAnimeEvent,
+} from '@packages/contracts';
 
 @Injectable()
-export class AnimeSearchService implements OnModuleInit {
+export class AnimeService implements OnModuleInit {
   private readonly index = 'anime';
 
   constructor(private readonly elasticsearch: ElasticsearchService) {}
@@ -94,6 +98,26 @@ export class AnimeSearchService implements OnModuleInit {
 
     await client.indices.refresh({
       index: this.index,
+    });
+  }
+
+  async updateAnime(anime: UpdatedAnimeEvent) {
+    const client = this.elasticsearch.getClient();
+    const { id, ...animeWithoutId } = anime.data;
+
+    await client.update({
+      index: this.index,
+      id: id,
+      doc: animeWithoutId,
+    });
+  }
+
+  async deleteAnime(anime: DeletedAnimeEvent) {
+    const client = this.elasticsearch.getClient();
+
+    await client.delete({
+      index: this.index,
+      id: anime.data.id,
     });
   }
 

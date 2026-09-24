@@ -1,7 +1,7 @@
 import { UpdatePermissionProps } from '@domain/entities/authorization/permission.contract';
 import { Permission } from '@domain/entities/authorization/permission.entity';
 import {
-  IPermissionRepository,
+  type IPermissionRepository,
   PERMISSION_REPOSITORY_TOKEN,
 } from '@domain/repositories/IPermission.repository';
 import { PermissionId } from '@domain/value-objects/permissionId.vo';

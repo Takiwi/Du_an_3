@@ -4,7 +4,7 @@ import { RefreshToken } from '@domain/entities/refreshToken/refreshToken.entity'
 import { AccountId } from '@domain/value-objects/accountId.vo';
 import {
   DATA_HASHER_TOKEN,
-  IDataHasher,
+  type IDataHasher,
 } from '@application/ports/IDataHasher.port';
 import { PrismaService } from '@infrastructure/database/prisma.service';
 import { asyncHandlerPrismaError } from '@infrastructure/helpers/asyncHandlerPrismaError.helper';

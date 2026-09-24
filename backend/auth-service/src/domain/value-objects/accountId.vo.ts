@@ -23,6 +23,6 @@ export class AccountId extends EntityId {
   }
 
   toString() {
-    return this._id;
+    return this.id;
   }
 }

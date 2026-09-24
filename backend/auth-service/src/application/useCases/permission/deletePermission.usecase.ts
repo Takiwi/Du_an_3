@@ -1,5 +1,5 @@
 import {
-  IPermissionRepository,
+  type IPermissionRepository,
   PERMISSION_REPOSITORY_TOKEN,
 } from '@domain/repositories/IPermission.repository';
 import { PermissionId } from '@domain/value-objects/permissionId.vo';

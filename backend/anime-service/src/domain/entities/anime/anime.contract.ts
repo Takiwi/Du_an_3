@@ -20,3 +20,5 @@ export interface FullAnime extends BaseAnime {
 export interface PureAnime extends FullAnime {
   id: string;
 }
+
+export type AnimeUpdateProps = Partial<FullAnime>;

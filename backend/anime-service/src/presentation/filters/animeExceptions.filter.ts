@@ -14,7 +14,7 @@ import {
   ApiErrorResponseDto,
   ValidationErrorResponseDto,
 } from '@packages/api-docs';
-import { ILogger, LOGGER_TOKEN } from '@packages/logging';
+import { type ILogger, LOGGER_TOKEN } from '@packages/logging';
 import { ERROR_DEFINITIONS } from '../configs/error.config';
 import { Prisma } from '@generated/prisma/client';
 

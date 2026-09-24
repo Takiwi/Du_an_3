@@ -5,19 +5,19 @@ import { err, ok, Result } from 'neverthrow';
 import { AppError } from '@packages/pattern';
 import {
   ANIME_REPOSITORY,
-  IAnimeRepository,
+  type IAnimeRepository,
 } from '@domain/repositories/IAnime.repository';
 import {
-  IUnitOfWork,
+  type IUnitOfWork,
   TRANSACTION_ROLLBACK_ERROR,
 } from '@application/ports/IUnitOfWork.port';
 import {
   ANIME_EVENT_TOKEN,
-  IAnimeEvent,
+  type IAnimeEvent,
 } from '@application/ports/IAnimeEvent.port';
 import {
   CATEGORY_REPOSITORY_TOKEN,
-  ICategoryRepository,
+  type ICategoryRepository,
 } from '@domain/repositories/ICategory.repository';
 
 @Injectable()

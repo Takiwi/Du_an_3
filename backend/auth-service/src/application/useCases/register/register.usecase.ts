@@ -1,17 +1,17 @@
 import { Inject, Injectable } from '@nestjs/common';
 import {
-  IAccountRepository,
+  type IAccountRepository,
   ACCOUNT_REPOSITORY_TOKEN,
 } from '@domain/repositories/IAccount.repository';
 import {
-  IPasswordHasher,
+  type IPasswordHasher,
   PASSWORD_HASHER_TOKEN,
 } from '../../ports/IPasswordHasher.port';
 import { Account } from '@domain/entities/account/account.entity';
 import { AppError } from '@packages/pattern';
 import { ok, err, Result } from 'neverthrow';
 import {
-  IUnitOfWork,
+  type IUnitOfWork,
   TRANSACTION_ROLLBACK_ERROR,
 } from '@application/ports/IUnitOfWork.port';
 import {

@@ -22,11 +22,14 @@
   "dependencies": {
     "@elastic/elasticsearch": "^9.5.1",
     "@nestjs/common": "^11.0.1",
+    "@nestjs/config": "^4.0.4",
     "@nestjs/core": "^11.0.1",
     "@nestjs/microservices": "11.1.28",
     "@nestjs/platform-express": "^11.0.1",
     "@packages/contracts": "workspace:*",
     "@packages/grpc-contracts": "workspace:*",
+    "@packages/logging": "workspace:*",
+    "nestjs-pino": "^4.6.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1"
   },

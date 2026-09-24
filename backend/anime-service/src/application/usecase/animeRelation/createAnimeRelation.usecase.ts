@@ -1,7 +1,7 @@
 import { AnimeRelation } from '@domain/entities/animeRelation/animeRelation.entity';
 import {
   ANIME_RELATION_REPOSITORY,
-  IAnimeRelationRepository,
+  type IAnimeRelationRepository,
 } from '@domain/repositories/IAnimeRelation.repository';
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '@packages/pattern';
@@ -9,10 +9,10 @@ import { CreateAnimeRelationInput } from './animeRelation.contract';
 import { err, ok, Result } from 'neverthrow';
 import {
   ANIME_REPOSITORY,
-  IAnimeRepository,
+  type IAnimeRepository,
 } from '@domain/repositories/IAnime.repository';
 import {
-  IUnitOfWork,
+  type IUnitOfWork,
   TRANSACTION_ROLLBACK_ERROR,
 } from '@application/ports/IUnitOfWork.port';
 

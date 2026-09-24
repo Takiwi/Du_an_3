@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
-import { AnimeSearchService } from '../services/anime-search.service';
+import { AnimeService } from '../services/anime.service';
 import { ElasticsearchModule } from './elasticsearch.module';
 
 @Module({
   imports: [ElasticsearchModule],
-  providers: [AnimeSearchService],
-  exports: [AnimeSearchService],
+  providers: [AnimeService],
+  exports: [AnimeService],
 })
 export class AnimeSearchModule {}

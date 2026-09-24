@@ -1,6 +1,6 @@
 import {
   ACCOUNT_REPOSITORY_TOKEN,
-  IAccountRepository,
+  type IAccountRepository,
 } from '@domain/repositories/IAccount.repository';
 import { AccountId } from '@domain/value-objects/accountId.vo';
 import { Inject, Injectable } from '@nestjs/common';

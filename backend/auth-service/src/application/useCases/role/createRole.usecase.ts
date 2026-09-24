@@ -1,6 +1,6 @@
 import { Role } from '@domain/entities/authorization/role.entity';
 import {
-  IRoleRepository,
+  type IRoleRepository,
   ROLE_REPOSITORY_TOKEN,
 } from '@domain/repositories/IRole.repository';
 import { Inject, Injectable } from '@nestjs/common';

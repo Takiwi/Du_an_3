@@ -1,14 +1,14 @@
 import {
   ANIME_EVENT_TOKEN,
-  IAnimeEvent,
+  type IAnimeEvent,
 } from '@application/ports/IAnimeEvent.port';
 import {
-  IUnitOfWork,
+  type IUnitOfWork,
   TRANSACTION_ROLLBACK_ERROR,
 } from '@application/ports/IUnitOfWork.port';
 import {
   ANIME_REPOSITORY,
-  IAnimeRepository,
+  type IAnimeRepository,
 } from '@domain/repositories/IAnime.repository';
 import { AnimeId } from '@domain/value-objects/animeId.vo';
 import { Inject, Injectable } from '@nestjs/common';

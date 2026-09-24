@@ -29,6 +29,6 @@ export class RoleId extends EntityId {
   }
 
   getRoleId() {
-    return this._id;
+    return this.id;
   }
 }

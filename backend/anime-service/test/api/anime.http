@@ -2,7 +2,7 @@ POST http://localhost:3002/api/v1/anime/create
 Content-Type: application/json
 
 {
-    "title": "Anime 1",
+    "title": "Anime 2",
     "author": ["Nito"],
     "studio": ["Ghibli"],
     "season": "Summer",
@@ -18,9 +18,13 @@ Content-Type: application/json
 
 ###
 
-PATCH http://localhost:3002/api/v1/anime/update/8f0d9987-509c-4417-a087-7ca98600d38e
+PATCH http://localhost:3002/api/v1/anime/update/c7dcc21d-31dd-4643-b2d0-c5f9c1566cd1
 Content-Type: application/json
 
 {
-    "description": "I Love my waifu!!!`"
+    "description": "I Love my waifu!!!"
 }
+
+###
+DELETE  http://localhost:3002/api/v1/anime/delete/e1e17900-a55b-4bd3-bf45-c39aab9258cd
+Content-Type: application/json

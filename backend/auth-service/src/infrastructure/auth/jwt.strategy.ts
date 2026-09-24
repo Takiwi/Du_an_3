@@ -4,12 +4,12 @@ import { PassportStrategy } from '@nestjs/passport';
 import { Strategy } from 'passport-jwt';
 import { Request } from 'express';
 import {
-  IJwtAuthentication,
+  type IJwtAuthentication,
   JWT_AUTHENTICATION_TOKEN,
   JwtPayload,
 } from '@application/ports/IJwtAuthentication.port';
 import { AppError } from '@packages/pattern';
-import { ILogger, LOGGER_TOKEN } from '@packages/logging';
+import { type ILogger, LOGGER_TOKEN } from '@packages/logging';
 import { RedisService } from '@infrastructure/database/redis.service';
 
 @Injectable()

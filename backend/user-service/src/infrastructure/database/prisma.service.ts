@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { PrismaClient } from '../../generated/prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
-import { ILogger, LOGGER_TOKEN } from '@packages/logging';
+import { type ILogger, LOGGER_TOKEN } from '@packages/logging';
 import { ConfigService } from '@nestjs/config';
 
 @Injectable()

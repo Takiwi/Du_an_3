@@ -12,7 +12,7 @@ import {
   RESPONSE_MESSAGE_KEY,
   ApiSuccessResponseDto,
 } from '@packages/api-docs';
-import { ILogger, LOGGER_TOKEN } from '@packages/logging';
+import { type ILogger, LOGGER_TOKEN } from '@packages/logging';
 import { SKIP_TRANSFORM } from '@presentation/decorators/skipResponseFormat';
 
 @Injectable()

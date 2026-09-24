@@ -1,4 +1,5 @@
 import {
+  AnimeUpdateProps,
   BaseAnime,
   FullAnime,
   PureAnime,
@@ -10,20 +11,19 @@ import { AppError } from '@packages/pattern';
 import { AnimeId } from '@domain/value-objects/animeId.vo';
 import { CategoryId } from '@domain/value-objects/categoryId.vo';
 import { ReleaseSchedule } from '@domain/value-objects/releaseSchedule.vo';
-import { UpdateAnimeInput } from '@application/usecase/anime/anime.contract';
 
 export class Anime {
   private readonly _id: AnimeId;
-  private _title: string;
-  private _author: string[];
-  private _studio: string[];
-  private _releaseSchedule: ReleaseSchedule;
-  private _categories: CategoryId[];
-  private _status: Status;
-  private _type: Types;
-  private _views: number;
-  private _rating: number;
-  private _isPublished: boolean;
+  private title: string;
+  private author: string[];
+  private studio: string[];
+  private releaseSchedule: ReleaseSchedule;
+  private categories: CategoryId[];
+  private status: Status;
+  private type: Types;
+  private views: number;
+  private rating: number;
+  private isPublished: boolean;
 
   private constructor(
     id: AnimeId,
@@ -39,16 +39,16 @@ export class Anime {
     isPublished: boolean,
   ) {
     this._id = id;
-    this._title = title.toLowerCase();
-    this._author = author;
-    this._studio = studio;
-    this._releaseSchedule = releaseSchedule;
-    this._categories = categories;
-    this._status = status;
-    this._type = type;
-    this._views = views;
-    this._rating = rating;
-    this._isPublished = isPublished;
+    this.title = title.toLowerCase();
+    this.author = author;
+    this.studio = studio;
+    this.releaseSchedule = releaseSchedule;
+    this.categories = categories;
+    this.status = status;
+    this.type = type;
+    this.views = views;
+    this.rating = rating;
+    this.isPublished = isPublished;
   }
 
   static create(props: FullAnime): Result<Anime, AppError> {
@@ -69,12 +69,12 @@ export class Anime {
       !['COMING_SOON', 'CURRENT_SHOWING', 'COMPLETED'].includes(props.status)
     ) {
       return err(
-        new AppError('INVALID_STATUS', `Invalid status ${props.status}`),
+        new AppError('INVALIDstatus', `Invalid status ${props.status}`),
       );
     }
 
     if (!['TV_SHOW', 'MOVIE', 'OVE', 'SPECIAL'].includes(props.type)) {
-      return err(new AppError('INVALID_TYPE', `Invalid type ${props.type}`));
+      return err(new AppError('INVALIDtype', `Invalid type ${props.type}`));
     }
 
     return ok(
@@ -148,7 +148,7 @@ export class Anime {
     );
   }
 
-  update(props: UpdateAnimeInput): Result<Anime, AppError> {
+  update(props: AnimeUpdateProps): Result<Anime, AppError> {
     if (props.releaseDate) {
       if (props.season) {
         const releaseSchedule = ReleaseSchedule.create(
@@ -181,9 +181,9 @@ export class Anime {
       this.changeCategories(categoryIds.value);
     }
 
-    console.log({ ...this, ...props });
+    const animeUpdate = Object.assign(this, props);
 
-    return ok({ ...this, ...props });
+    return ok(animeUpdate);
   }
 
   getId() {
@@ -191,50 +191,50 @@ export class Anime {
   }
 
   getTitle() {
-    return this._title;
+    return this.title;
   }
 
   getAuthor() {
-    return this._author;
+    return this.author;
   }
 
   getStudio() {
-    return this._studio;
+    return this.studio;
   }
 
   getReleaseSchedule() {
-    return this._releaseSchedule;
+    return this.releaseSchedule;
   }
 
   changeReleaseSchedule(releaseSchedule: ReleaseSchedule) {
-    this._releaseSchedule = releaseSchedule;
+    this.releaseSchedule = releaseSchedule;
   }
 
   getStatus() {
-    return this._status;
+    return this.status;
   }
 
   getType() {
-    return this._type;
+    return this.type;
   }
 
   getViews() {
-    return this._views;
+    return this.views;
   }
 
   getRating() {
-    return this._rating;
+    return this.rating;
   }
 
   getCategories() {
-    return this._categories;
+    return this.categories;
   }
 
   changeCategories(ids: CategoryId[]) {
-    this._categories = ids;
+    this.categories = ids;
   }
 
   getIsPublic() {
-    return this._isPublished;
+    return this.isPublished;
   }
 }

@@ -1,27 +1,30 @@
 import { AppError } from '@packages/pattern';
 import { Inject, Injectable } from '@nestjs/common';
 import {
-  IRefreshTokenRepository,
+  type IRefreshTokenRepository,
   RT_REPOSITORY_TOKEN,
 } from '@domain/repositories/IRefreshToken.repository';
 import {
-  IJwtAuthentication,
+  type IJwtAuthentication,
   JWT_AUTHENTICATION_TOKEN,
 } from '../../ports/IJwtAuthentication.port';
-import { DATA_HASHER_TOKEN, IDataHasher } from '../../ports/IDataHasher.port';
 import {
-  IAccountRepository,
+  DATA_HASHER_TOKEN,
+  type IDataHasher,
+} from '../../ports/IDataHasher.port';
+import {
+  type IAccountRepository,
   ACCOUNT_REPOSITORY_TOKEN,
 } from '@domain/repositories/IAccount.repository';
 import { AccountId } from '@domain/value-objects/accountId.vo';
 import { RotateTokenOutput } from './refreshToken.contract';
 import { err, ok, Result } from 'neverthrow';
 import {
-  IRoleRepository,
+  type IRoleRepository,
   ROLE_REPOSITORY_TOKEN,
 } from '@domain/repositories/IRole.repository';
 import {
-  IUnitOfWork,
+  type IUnitOfWork,
   TRANSACTION_ROLLBACK_ERROR,
 } from '@application/ports/IUnitOfWork.port';
 

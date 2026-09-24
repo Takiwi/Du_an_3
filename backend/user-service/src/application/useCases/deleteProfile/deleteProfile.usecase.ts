@@ -4,7 +4,7 @@ import {
 } from '@domain/repositories/IUserProfile.repository';
 import { UserId } from '@domain/value-objects/userId.vo';
 import { Inject, Injectable } from '@nestjs/common';
-import { ILogger, LOGGER_TOKEN } from '@packages/logging';
+import { type ILogger, LOGGER_TOKEN } from '@packages/logging';
 import { AppError } from '@packages/pattern';
 import { err, ok, Result } from 'neverthrow';
 

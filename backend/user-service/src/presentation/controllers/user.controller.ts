@@ -19,7 +19,7 @@ import { UserProfileMapper } from '../mappers/userProfile.mapper';
 import { UpdateUserDto } from '../dto/requests/updateUser.dto';
 import { ERROR_DEFINITIONS } from '../configs/error.config';
 import { CurrentUser } from '../decorators/currentUser.decorator';
-import { ILogger, LOGGER_TOKEN } from '@packages/logging';
+import { type ILogger, LOGGER_TOKEN } from '@packages/logging';
 import { LoggingInterceptor } from '../interceptors/logging.interceptor';
 import {
   JwtAuthGuard,

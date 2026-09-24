@@ -1,10 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
 import {
-  IPasswordHasher,
+  type IPasswordHasher,
   PASSWORD_HASHER_TOKEN,
 } from '../../ports/IPasswordHasher.port';
 import {
-  IAccountRepository,
+  type IAccountRepository,
   ACCOUNT_REPOSITORY_TOKEN,
 } from '@domain/repositories/IAccount.repository';
 import { AccountId } from '@domain/value-objects/accountId.vo';

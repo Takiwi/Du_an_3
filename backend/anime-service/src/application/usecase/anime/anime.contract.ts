@@ -13,6 +13,4 @@ export interface CreateAnimeInput {
   description?: string;
 }
 
-export type UpdateAnimeInput = Partial<CreateAnimeInput> & {
-  id: string;
-};
+export type UpdateAnimeInput = Partial<CreateAnimeInput>;

@@ -23,6 +23,6 @@ export class PermissionId extends EntityId {
   }
 
   getId() {
-    return this._id;
+    return this.id;
   }
 }

@@ -1,7 +1,7 @@
 import { Anime } from '@domain/entities/anime/anime.entity';
 import {
   ANIME_REPOSITORY,
-  IAnimeRepository,
+  type IAnimeRepository,
 } from '@domain/repositories/IAnime.repository';
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '@packages/pattern';
@@ -9,16 +9,16 @@ import { err, ok, Result } from 'neverthrow';
 import { UpdateAnimeInput } from './anime.contract';
 import { AnimeId } from '@domain/value-objects/animeId.vo';
 import {
-  IUnitOfWork,
+  type IUnitOfWork,
   TRANSACTION_ROLLBACK_ERROR,
 } from '@application/ports/IUnitOfWork.port';
 import {
   ANIME_EVENT_TOKEN,
-  IAnimeEvent,
+  type IAnimeEvent,
 } from '@application/ports/IAnimeEvent.port';
 import {
   CATEGORY_REPOSITORY_TOKEN,
-  ICategoryRepository,
+  type ICategoryRepository,
 } from '@domain/repositories/ICategory.repository';
 
 @Injectable()
@@ -34,22 +34,24 @@ export class UpdateAnimeUseCase {
     private readonly animeEvent: IAnimeEvent,
   ) {}
 
-  async execute(input: UpdateAnimeInput): Promise<Result<Anime, AppError>> {
+  async execute(
+    id: string,
+    input: UpdateAnimeInput,
+  ): Promise<Result<Anime, AppError>> {
     // is anime existed
-    const animeId = AnimeId.create(input.id);
+    const animeId = AnimeId.create(id);
 
     if (animeId.isErr()) return err(animeId.error);
 
     const anime = await this.animeRepository.findById(animeId.value);
 
     if (!anime) {
-      return err(
-        new AppError('ANIME_NOT_FOUND', `Anime ${input.id} is not found`),
-      );
+      return err(new AppError('ANIME_NOT_FOUND', `Anime ${id} is not found`));
     }
 
     // check business logic
-    const updateAnime = anime.update(input);
+    const { description, ...newData } = input;
+    const updateAnime = anime.update(newData);
 
     if (updateAnime.isErr()) return err(updateAnime.error);
 
@@ -57,7 +59,7 @@ export class UpdateAnimeUseCase {
     const result = await this.unitOfWork.runInTransaction(async () => {
       return await this.animeRepository.updateAnime(
         updateAnime.value,
-        input.description,
+        description,
       );
     });
 
@@ -76,11 +78,8 @@ export class UpdateAnimeUseCase {
 
     const categoriesName = categories.map((cate) => cate.getName());
 
-    this.animeEvent.updated(
-      updateAnime.value,
-      categoriesName,
-      input.description,
-    );
+    // event
+    this.animeEvent.updated(updateAnime.value, categoriesName, description);
 
     return ok(anime);
   }

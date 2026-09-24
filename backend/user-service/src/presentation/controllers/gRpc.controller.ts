@@ -1,7 +1,7 @@
 import { Controller, Inject, UseFilters, ValidationPipe } from '@nestjs/common';
 import { GrpcMethod, Payload, RpcException } from '@nestjs/microservices';
 import { CreateProfileDto } from '../dto/requests/createProfile.dto';
-import { ILogger, LOGGER_TOKEN } from '@packages/logging';
+import { type ILogger, LOGGER_TOKEN } from '@packages/logging';
 import { CreateProfileUseCase } from '@application/useCases/createProfile/createProfile.usecase';
 import { status } from '@grpc/grpc-js';
 import { DeleteProfileUseCase } from '@application/useCases/deleteProfile/deleteProfile.usecase';

@@ -8,7 +8,7 @@ import { jwtVerify, createRemoteJWKSet, JWTPayload } from 'jose';
 import { ConfigService } from '@nestjs/config';
 import { Request } from 'express';
 import { AppError } from '@packages/pattern';
-import { ILogger, LOGGER_TOKEN } from '@packages/logging';
+import { type ILogger, LOGGER_TOKEN } from '@packages/logging';
 
 type AuthenticatedUser = Express.User & JWTPayload;
 

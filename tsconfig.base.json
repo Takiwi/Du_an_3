@@ -4,6 +4,7 @@
     "moduleResolution": "nodenext",
     "declaration": true,
     "emitDecoratorMetadata": true,
+    "isolatedModules": true,
     "experimentalDecorators": true,
     "allowSyntheticDefaultImports": true,
     "target": "es2022",

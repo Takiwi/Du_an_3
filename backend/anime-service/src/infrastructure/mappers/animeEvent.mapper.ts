@@ -1,7 +1,7 @@
 import { Anime } from '@domain/entities/anime/anime.entity';
 import {
   ANIME_CREATED_EVENT_VERSION,
-  CreateAnimeEventSchema,
+  CreatedAnimeEventSchema,
 } from '@packages/contracts';
 import { AppError } from '@packages/pattern';
 import { randomUUID } from 'crypto';
@@ -14,7 +14,7 @@ export const animeEventMapper = (
 ) => {
   const eventId = randomUUID();
 
-  const test = CreateAnimeEventSchema(eventId, event).safeParse({
+  const test = CreatedAnimeEventSchema(eventId, event).safeParse({
     eventId,
     version: ANIME_CREATED_EVENT_VERSION,
     event: event,

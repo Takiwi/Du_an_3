@@ -1,5 +1,5 @@
 import {
-  IRoleRepository,
+  type IRoleRepository,
   ROLE_REPOSITORY_TOKEN,
 } from '@domain/repositories/IRole.repository';
 import { RoleId } from '@domain/value-objects/roleId.vo';

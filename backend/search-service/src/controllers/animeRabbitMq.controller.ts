@@ -1,4 +1,4 @@
-import { Controller } from '@nestjs/common';
+import { Controller, Inject } from '@nestjs/common';
 import {
   Ctx,
   MessagePattern,
@@ -6,14 +6,23 @@ import {
   RmqContext,
 } from '@nestjs/microservices';
 import {
-  CreateAnimeEventSchema,
+  CreatedAnimeEventSchema,
+  UpdatedAnimeEventSchema,
+  type UpdatedAnimeEvent,
   type CreatedAnimeEvent,
+  type DeletedAnimeEvent,
+  DeletedAnimeEventSchema,
 } from '@packages/contracts';
-import { AnimeSearchService } from 'src/services/anime-search.service';
+import { LOGGER_TOKEN } from '@packages/logging';
+import type { ILogger } from '@packages/logging';
+import { AnimeService } from 'src/services/anime.service';
 
 @Controller()
 export class AnimeRabbitMqController {
-  constructor(private readonly animeSearchService: AnimeSearchService) {}
+  constructor(
+    private readonly animeService: AnimeService,
+    @Inject(LOGGER_TOKEN) private readonly logger: ILogger,
+  ) {}
 
   @MessagePattern('anime.created')
   async animeCreated(
@@ -23,7 +32,7 @@ export class AnimeRabbitMqController {
     const originalMsg = context.getMessage();
     const channel = context.getChannelRef();
 
-    const anime = CreateAnimeEventSchema(data.eventId, data.event).safeParse(
+    const anime = CreatedAnimeEventSchema(data.eventId, data.event).safeParse(
       data,
     );
 
@@ -32,6 +41,46 @@ export class AnimeRabbitMqController {
       return;
     }
 
-    await this.animeSearchService.indexAnime(anime.data);
+    await this.animeService.indexAnime(anime.data);
+  }
+
+  @MessagePattern('anime.updated')
+  async animeUpdated(
+    @Payload() data: UpdatedAnimeEvent,
+    @Ctx() context: RmqContext,
+  ) {
+    const originalMsg = context.getMessage();
+    const channel = context.getChannelRef();
+
+    const anime = UpdatedAnimeEventSchema(data.eventId, data.event).safeParse(
+      data,
+    );
+
+    if (anime.error) {
+      channel.nack(originalMsg);
+      return;
+    }
+
+    await this.animeService.updateAnime(anime.data);
+  }
+
+  @MessagePattern('anime.deleted')
+  async animeDeleted(
+    @Payload() data: DeletedAnimeEvent,
+    @Ctx() context: RmqContext,
+  ) {
+    const originalMsg = context.getMessage();
+    const channel = context.getChannelRef();
+
+    const anime = DeletedAnimeEventSchema(data.eventId, data.event).safeParse(
+      data,
+    );
+
+    if (anime.error) {
+      channel.nack(originalMsg);
+      return;
+    }
+
+    await this.animeService.deleteAnime(anime.data);
   }
 }

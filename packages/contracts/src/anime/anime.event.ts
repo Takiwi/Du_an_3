@@ -18,7 +18,7 @@ export const animeDataSchema = z.object({
   releaseDate: z.coerce.date().nullable(),
 });
 
-export const CreateAnimeEventSchema = (eventId: string, eventName: string) => {
+export const CreatedAnimeEventSchema = (eventId: string, eventName: string) => {
   return baseEventSchema(
     eventId,
     ANIME_CREATED_EVENT_VERSION,
@@ -28,5 +28,31 @@ export const CreateAnimeEventSchema = (eventId: string, eventName: string) => {
 };
 
 export type CreatedAnimeEvent = z.infer<
-  ReturnType<typeof CreateAnimeEventSchema>
+  ReturnType<typeof CreatedAnimeEventSchema>
+>;
+
+export const UpdatedAnimeEventSchema = (eventId: string, eventName: string) => {
+  return baseEventSchema(
+    eventId,
+    ANIME_CREATED_EVENT_VERSION,
+    eventName,
+    animeDataSchema.partial().required({ id: true }),
+  );
+};
+
+export type UpdatedAnimeEvent = z.infer<
+  ReturnType<typeof UpdatedAnimeEventSchema>
+>;
+
+export const DeletedAnimeEventSchema = (eventId: string, eventName: string) => {
+  return baseEventSchema(
+    eventId,
+    ANIME_CREATED_EVENT_VERSION,
+    eventName,
+    animeDataSchema.pick({ id: true }),
+  );
+};
+
+export type DeletedAnimeEvent = z.infer<
+  ReturnType<typeof DeletedAnimeEventSchema>
 >;

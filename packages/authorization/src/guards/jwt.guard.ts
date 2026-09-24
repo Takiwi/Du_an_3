@@ -3,12 +3,12 @@ import {
   ExecutionContext,
   Inject,
   Injectable,
-} from '@nestjs/common';
-import { jwtVerify, createRemoteJWKSet, JWTPayload } from 'jose';
-import { ConfigService } from '@nestjs/config';
-import { Request } from 'express';
-import { AppError } from '@packages/pattern';
-import { ILogger, LOGGER_TOKEN } from '@packages/logging';
+} from "@nestjs/common";
+import { jwtVerify, createRemoteJWKSet, JWTPayload } from "jose";
+import { ConfigService } from "@nestjs/config";
+import { Request } from "express";
+import { AppError } from "@packages/pattern";
+import { type ILogger, LOGGER_TOKEN } from "@packages/logging";
 
 type AuthenticatedUser = Express.User & JWTPayload;
 
@@ -21,7 +21,7 @@ export class JwtAuthGuard implements CanActivate {
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const JWKS = createRemoteJWKSet(
-      new URL(this.configService.getOrThrow('jwks.url')),
+      new URL(this.configService.getOrThrow("jwks.url")),
     );
 
     const request = context.switchToHttp().getRequest<Request>();
@@ -29,32 +29,32 @@ export class JwtAuthGuard implements CanActivate {
 
     if (!token) {
       throw new AppError(
-        'VALIDATION_TOKEN_FALSE',
-        'Missing authentication token',
+        "VALIDATION_TOKEN_FALSE",
+        "Missing authentication token",
       );
     }
 
     try {
       // Xác thực token stateless
       const { payload } = await jwtVerify<AuthenticatedUser>(token, JWKS, {
-        issuer: this.configService.getOrThrow('jwt.jwtIssuer'),
-        audience: 'user-service',
+        issuer: this.configService.getOrThrow("jwt.jwtIssuer"),
+        audience: "user-service",
       });
 
       // Gắn thông tin user vào request object để Controller sử dụng
-      request['user'] = payload;
+      request["user"] = payload;
       return true;
     } catch (error) {
       const err = error instanceof Error ? error : new Error(String(error));
-      this.logger.error('[Auth guard error]', err);
+      this.logger.error("[Auth guard error]", err);
 
-      throw new AppError('INVALID_TOKEN', 'Invalid or expired token');
+      throw new AppError("INVALID_TOKEN", "Invalid or expired token");
     }
   }
 
   private extractTokenFromRequest(request: Request): string | undefined {
-    if (request.cookies && request.cookies['accessToken']) {
-      return request.cookies['accessToken'];
+    if (request.cookies && request.cookies["accessToken"]) {
+      return request.cookies["accessToken"];
     }
   }
 }

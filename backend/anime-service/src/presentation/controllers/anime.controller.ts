@@ -33,10 +33,7 @@ export class AnimeController {
     @Param('id') id: string,
     @Body() updateAnimeDto: UpdateAnimeDto,
   ) {
-    const result = await this.updateAnimeUseCase.execute({
-      ...updateAnimeDto,
-      id,
-    });
+    const result = await this.updateAnimeUseCase.execute(id, updateAnimeDto);
 
     if (result.isErr()) throw result.error;
 
@@ -44,7 +41,7 @@ export class AnimeController {
   }
 
   @Delete('delete/:id')
-  async delete(@Param() id: string) {
+  async delete(@Param('id') id: string) {
     const result = await this.deleteAnimeUseCase.execute(id);
 
     if (result.isErr()) throw result.error;

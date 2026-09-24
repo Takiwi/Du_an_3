@@ -19,17 +19,17 @@ import {
 import { AuthResponseDto } from '../dto/responses/authResponse.dto';
 import { AuthMapper } from '../mappers/auth.mapper';
 import { AppError } from '@packages/pattern';
-import { Request, Response } from 'express';
+import { type Request, type Response } from 'express';
 import { LogoutUseCase } from '@application/useCases/logout/logout.usecase';
 import { RefreshTokenUseCase } from '@application/useCases/refreshToken/refreshToken.usecase';
 import { ConfigService } from '@nestjs/config';
-import { ILogger, LOGGER_TOKEN } from '@packages/logging';
+import { type ILogger, LOGGER_TOKEN } from '@packages/logging';
 import { LoginDto } from '../dto/requests/login.dto';
 import { LoginUseCase } from '@application/useCases/login/login.usecase';
 import { ChangePasswordUseCase } from '@application/useCases/changePassword/changePassword.usecase';
 import { ChangePasswordDto } from '../dto/requests/changePassword.dto';
 import {
-  BaseJwtPayload,
+  type BaseJwtPayload,
   JwtAuthGuard,
 } from '@presentation/guards/jwtAuth.guard';
 import { ERROR_DEFINITIONS } from '@presentation/configs/error.config';
