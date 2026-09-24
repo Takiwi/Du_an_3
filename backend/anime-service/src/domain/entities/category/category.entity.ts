@@ -3,12 +3,12 @@ import { AppError } from '@packages/pattern';
 import { err, ok, Result } from 'neverthrow';
 
 export class Category {
-  private readonly _id: CategoryId;
-  private _name: string;
+  private readonly id: CategoryId;
+  private name: string;
 
   private constructor(id: CategoryId, name: string) {
-    this._id = id;
-    this._name = name;
+    this.id = id;
+    this.name = name;
   }
 
   static create(id: string, name: string): Result<Category, AppError> {
@@ -26,10 +26,10 @@ export class Category {
   }
 
   getId() {
-    return this._id;
+    return this.id;
   }
 
   getName() {
-    return this._name;
+    return this.name;
   }
 }

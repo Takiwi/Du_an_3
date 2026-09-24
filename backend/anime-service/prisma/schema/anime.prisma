@@ -4,18 +4,18 @@ enum Status {
     COMPLETED
 }
 
-enum Type {
-    TV_SHOW
-    MOVIE
-    OVE
-    SPECIAL
-}
-
 enum Season {
     Spring
     Summer
     Fall
     Winter
+}
+
+enum Type {
+    TV_SHOW
+    MOVIE
+    OVE
+    SPECIAL
 }
 
 model Anime {
@@ -40,8 +40,7 @@ model Anime {
   
   categories AnimeCategory[]
 
-  relationFrom AnimeRelation[] @relation("FromAnime")
-  relationTo AnimeRelation[] @relation("ToAnime")
+  franchises AnimeFranchise[]
 
   @@unique([title, season, author, studio])
   @@map("Anime")

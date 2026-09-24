@@ -1,0 +1,10 @@
+model Franchise {
+  id          String   @id @default(uuid())
+  name        String    
+  description String?  @db.Text
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  animes      AnimeFranchise[]
+}

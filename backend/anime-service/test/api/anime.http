@@ -2,7 +2,7 @@ POST http://localhost:3002/api/v1/anime/create
 Content-Type: application/json
 
 {
-    "title": "Anime 2",
+    "title": "Anime 6",
     "author": ["Nito"],
     "studio": ["Ghibli"],
     "season": "Summer",
@@ -13,18 +13,19 @@ Content-Type: application/json
     "categories": ["6c60b719-d06c-45b1-abca-c3287bda1a77"],
     "releaseDate": "2026-06-24",
     "isPublished": true,
-    "description": "This anime is too PEAK bro!"
+    "description": "This anime is too PEAK bro!",
+    "franchiseId": "79fbbb70-9cd3-41dd-b99d-baaef4fbc394"
 }
 
 ###
-
-PATCH http://localhost:3002/api/v1/anime/update/c7dcc21d-31dd-4643-b2d0-c5f9c1566cd1
+PATCH http://localhost:3002/api/v1/anime/update/c5181797-6984-4eeb-96a2-fa2fed6c163c
 Content-Type: application/json
 
 {
+    "title": "Violet Evergarden",
     "description": "I Love my waifu!!!"
 }
 
 ###
-DELETE  http://localhost:3002/api/v1/anime/delete/e1e17900-a55b-4bd3-bf45-c39aab9258cd
+DELETE  http://localhost:3002/api/v1/anime/delete/c5181797-6984-4eeb-96a2-fa2fed6c163c
 Content-Type: application/json

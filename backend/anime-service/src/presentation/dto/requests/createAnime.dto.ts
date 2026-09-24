@@ -34,13 +34,13 @@ export class CreateAnimeDto implements CreateAnimeInput {
   @MinLength(3, { message: 'The title must have at least 3 characters' })
   season: string;
 
-  @ApiProperty({ example: 'COMING_SOON' })
-  @IsString({ message: 'This field must be a string' })
-  status: string;
-
   @ApiProperty({ example: 'MOVIE' })
   @IsString({ message: 'This field must be a string' })
   type: string;
+
+  @ApiProperty({ example: 'COMING_SOON' })
+  @IsString({ message: 'This field must be a string' })
+  status: string;
 
   @ApiProperty({ example: 100 })
   @IsNumber({ allowInfinity: false, allowNaN: false })
@@ -73,34 +73,42 @@ export class CreateAnimeDto implements CreateAnimeInput {
   isPublished: boolean;
 
   @ApiProperty({ example: 'Anime 1 ...' })
+  @IsOptional()
   @IsString({ message: 'This is must be a string' })
-  description: string;
+  franchiseId?: string;
+
+  @ApiProperty({ example: 'Anime 1 ...' })
+  @IsOptional()
+  @IsString({ message: 'This is must be a string' })
+  description?: string;
 
   constructor(
     title: string,
     author: string[],
     studio: string[],
     season: string,
-    status: string,
     type: string,
+    status: string,
     views: number,
     rating: number,
     categories: string[],
     releaseDate: Date | null,
     isPublished: boolean,
-    description: string,
+    franchiseId?: string,
+    description?: string,
   ) {
     this.title = title;
     this.author = author;
     this.studio = studio;
     this.season = season;
-    this.status = status;
     this.type = type;
+    this.status = status;
     this.views = views;
     this.rating = rating;
     this.categories = categories;
     this.releaseDate = releaseDate;
     this.isPublished = isPublished;
+    this.franchiseId = franchiseId;
     this.description = description;
   }
 }

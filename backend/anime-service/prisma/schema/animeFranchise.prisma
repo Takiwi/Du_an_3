@@ -1,0 +1,10 @@
+model AnimeFranchise {
+  animeId      String
+  franchiseId  String
+
+  anime        Anime      @relation(fields: [animeId], references: [id], onDelete: Cascade)
+  franchise    Franchise  @relation(fields: [franchiseId], references: [id], onDelete: Cascade)
+
+  @@id([animeId, franchiseId])
+  @@index([franchiseId])
+}

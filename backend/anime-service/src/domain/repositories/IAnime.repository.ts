@@ -20,16 +20,16 @@ export interface IAnimeRepository {
     description: string | undefined,
   ): Promise<Result<void, AppError>>;
 
+  insertAnimeWithFranchise(
+    franchiseId: string,
+    anime: Anime,
+    description: string | undefined,
+  ): Promise<Result<void, AppError>>;
+
   updateAnime(
     anime: Anime,
     description: string | undefined,
   ): Promise<Result<void, AppError>>;
 
   deleteAnimeById(animeId: AnimeId): Promise<Result<void, AppError>>;
-
-  isExistsOrInsert(
-    anime: Anime,
-    description: string | undefined,
-  ): Promise<Result<Anime, AppError>>;
-  isExistsManyId(ids: AnimeId[]): Promise<string[]>;
 }

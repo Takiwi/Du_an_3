@@ -19,6 +19,7 @@ import {
   CATEGORY_REPOSITORY_TOKEN,
   type ICategoryRepository,
 } from '@domain/repositories/ICategory.repository';
+import { FranchiseId } from '@domain/value-objects/franchiseId.vo';
 
 @Injectable()
 export class CreateAnimeUseCase {
@@ -51,6 +52,19 @@ export class CreateAnimeUseCase {
       );
 
       if (result.isErr()) return err(result.error);
+
+      // Use this if it is part of a franchise system.
+      if (dto.franchiseId) {
+        const franchiseId = FranchiseId.create(dto.franchiseId);
+
+        if (franchiseId.isErr()) return err(franchiseId.error);
+
+        return await this.animeRepository.insertAnimeWithFranchise(
+          dto.franchiseId,
+          anime,
+          dto.description,
+        );
+      }
 
       return await this.animeRepository.insertAnime(anime, dto.description);
     });

@@ -3,8 +3,6 @@ import { ApiCommonErrors } from '@packages/api-docs';
 import { CreateAnimeDto } from '../dto/requests/createAnime.dto';
 import { CreateAnimeUseCase } from '@application/usecase/anime/createAnime.usecase';
 import { animeMapper } from '@presentation/mapper/anime.mapper';
-import { RelationAnimeDto } from '@presentation/dto/requests/relationAnime.dto';
-import { CreateAnimeRelationUseCase } from '@application/usecase/animeRelation/createAnimeRelation.usecase';
 import { UpdateAnimeUseCase } from '@application/usecase/anime/updateAnime.usecase';
 import { UpdateAnimeDto } from '@presentation/dto/requests/updateAnime.dto';
 import { DeleteAnimeUseCase } from '@application/usecase/anime/deleteAnime.usecase';
@@ -16,7 +14,6 @@ export class AnimeController {
     private readonly createAnimeUseCase: CreateAnimeUseCase,
     private readonly updateAnimeUseCase: UpdateAnimeUseCase,
     private readonly deleteAnimeUseCase: DeleteAnimeUseCase,
-    private readonly createAnimeRelationUseCase: CreateAnimeRelationUseCase,
   ) {}
 
   @Post('create')
@@ -45,16 +42,5 @@ export class AnimeController {
     const result = await this.deleteAnimeUseCase.execute(id);
 
     if (result.isErr()) throw result.error;
-  }
-
-  // Anime relation
-  @Post('create-relation')
-  async createRelation(@Body() createRelationDto: RelationAnimeDto) {
-    const result =
-      await this.createAnimeRelationUseCase.execute(createRelationDto);
-
-    if (result.isErr()) throw result.error;
-
-    return result.value;
   }
 }

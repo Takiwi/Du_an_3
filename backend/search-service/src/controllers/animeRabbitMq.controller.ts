@@ -8,10 +8,10 @@ import {
 import {
   CreatedAnimeEventSchema,
   UpdatedAnimeEventSchema,
+  DeletedAnimeEventSchema,
   type UpdatedAnimeEvent,
   type CreatedAnimeEvent,
   type DeletedAnimeEvent,
-  DeletedAnimeEventSchema,
 } from '@packages/contracts';
 import { LOGGER_TOKEN } from '@packages/logging';
 import type { ILogger } from '@packages/logging';
@@ -42,6 +42,8 @@ export class AnimeRabbitMqController {
     }
 
     await this.animeService.indexAnime(anime.data);
+
+    this.logger.info(`Create ${anime.data.data.id}`);
   }
 
   @MessagePattern('anime.updated')
@@ -62,6 +64,8 @@ export class AnimeRabbitMqController {
     }
 
     await this.animeService.updateAnime(anime.data);
+
+    this.logger.info(`Update ${anime.data.data.id}`);
   }
 
   @MessagePattern('anime.deleted')
@@ -82,5 +86,7 @@ export class AnimeRabbitMqController {
     }
 
     await this.animeService.deleteAnime(anime.data);
+
+    this.logger.info(`Delete ${anime.data.data.id}`);
   }
 }

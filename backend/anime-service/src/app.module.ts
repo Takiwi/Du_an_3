@@ -7,11 +7,8 @@ import appConfig from './config/app.config';
 import rabbitmqConfig from './config/rabbitmq.config';
 import { AnimeController } from '@presentation/controllers/anime.controller';
 import { CreateAnimeUseCase } from '@application/usecase/anime/createAnime.usecase';
-import { CreateAnimeRelationUseCase } from '@application/usecase/animeRelation/createAnimeRelation.usecase';
 import { ANIME_REPOSITORY } from '@domain/repositories/IAnime.repository';
 import { AnimeRepository } from '@infrastructure/repositories/anime.respository';
-import { ANIME_RELATION_REPOSITORY } from '@domain/repositories/IAnimeRelation.repository';
-import { AnimeRelationRepository } from '@infrastructure/repositories/animeRelation.repository';
 import { TRANSACTION_ROLLBACK_ERROR } from '@application/ports/IUnitOfWork.port';
 import { PrismaUnitOfWork } from '@infrastructure/services/prismaUnitOfWork.service';
 import { AnimeSearch } from '@infrastructure/services/animeSearch.service';
@@ -46,7 +43,6 @@ import { CategoryRepository } from '@infrastructure/repositories/category.reposi
   providers: [
     { provide: APP_FILTER, useClass: AnimeExceptionFilter },
     { provide: ANIME_REPOSITORY, useClass: AnimeRepository },
-    { provide: ANIME_RELATION_REPOSITORY, useClass: AnimeRelationRepository },
     { provide: TRANSACTION_ROLLBACK_ERROR, useClass: PrismaUnitOfWork },
     { provide: ANIME_SEARCH, useClass: AnimeSearch },
     { provide: ANIME_EVENT_TOKEN, useClass: AnimeEventService },
@@ -57,7 +53,6 @@ import { CategoryRepository } from '@infrastructure/repositories/category.reposi
     CreateAnimeUseCase,
     UpdateAnimeUseCase,
     DeleteAnimeUseCase,
-    CreateAnimeRelationUseCase,
   ],
   exports: [PrismaService],
 })

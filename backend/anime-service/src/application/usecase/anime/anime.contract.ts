@@ -10,6 +10,7 @@ export interface CreateAnimeInput {
   categories: string[];
   releaseDate: Date | null;
   isPublished: boolean;
+  franchiseId?: string;
   description?: string;
 }
 
