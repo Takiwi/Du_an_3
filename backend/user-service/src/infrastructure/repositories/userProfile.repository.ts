@@ -3,15 +3,21 @@ import { IUserProfileRepository } from '@domain/repositories/IUserProfile.reposi
 import { UserProfile } from '@domain/entities/userProfile.entity';
 import { UserId } from '@domain/value-objects/userId.vo';
 import { PrismaService } from '../database/prisma.service';
-import { asyncHandlerError } from '../helpers/asyncHandlerError.helper';
+import { asyncHandlerPrismaError } from '../helpers/asyncHandlerPrismaError.helper';
 import { Username } from '@domain/value-objects/username.vo';
+import { err, ok, Result } from 'neverthrow';
+import { AppError } from '@packages/pattern';
+import { PrismaTransaction } from '@infrastructure/services/prisma-transaction-context.service';
 
 @Injectable()
 export class UserProfileRepository implements IUserProfileRepository {
-  constructor(private readonly prismaService: PrismaService) {}
+  constructor(
+    private readonly prismaService: PrismaService,
+    private readonly prismaTransaction: PrismaTransaction,
+  ) {}
 
   async findByEmail(email: string): Promise<UserProfile | null> {
-    const result = await this.prismaService.user.findUnique({
+    const result = await this.client.user.findUnique({
       where: {
         email,
       },
@@ -20,9 +26,9 @@ export class UserProfileRepository implements IUserProfileRepository {
     return result ? UserProfile.reconstitute(result) : null;
   }
 
-  async deleteProfile(userId: UserId): Promise<void> {
-    await asyncHandlerError(async () => {
-      await this.prismaService.user.delete({
+  async deleteProfile(userId: UserId): Promise<Result<void, AppError>> {
+    return await asyncHandlerPrismaError(async () => {
+      await this.client.user.delete({
         where: {
           id: userId.toString(),
         },
@@ -31,7 +37,7 @@ export class UserProfileRepository implements IUserProfileRepository {
   }
 
   async findById(id: UserId): Promise<UserProfile | null> {
-    const user = await this.prismaService.user.findUnique({
+    const user = await this.client.user.findUnique({
       where: {
         id: id.toString(),
       },
@@ -41,7 +47,7 @@ export class UserProfileRepository implements IUserProfileRepository {
   }
 
   async findByUsername(username: Username): Promise<UserProfile | null> {
-    const user = await this.prismaService.user.findUnique({
+    const user = await this.client.user.findUnique({
       where: {
         username: username.toString(),
       },
@@ -51,7 +57,7 @@ export class UserProfileRepository implements IUserProfileRepository {
   }
 
   async existsByUsername(username: Username): Promise<boolean> {
-    const user = await this.prismaService.user.findUnique({
+    const user = await this.client.user.findUnique({
       where: {
         username: username.toString(),
       },
@@ -62,33 +68,36 @@ export class UserProfileRepository implements IUserProfileRepository {
   }
 
   async updateUsernameById(
-    id: UserId,
-    updates: { username: Username; lastUsernameChangedAt: Date },
-  ): Promise<UserProfile> {
-    const result = await asyncHandlerError(async () => {
-      return await this.prismaService.user.update({
+    userProfile: UserProfile,
+  ): Promise<Result<UserProfile, AppError>> {
+    const result = await asyncHandlerPrismaError(async () => {
+      return await this.client.user.update({
         where: {
-          id: id.toString(),
+          id: userProfile.getId().toString(),
         },
         data: {
-          username: updates.username.toString(),
-          lastUsernameChangedAt: updates.lastUsernameChangedAt,
+          username: userProfile.getUsername().toString(),
+          lastUsernameChangedAt: userProfile
+            .getUsername()
+            .getLastUsernameChangedAt(),
         },
       });
     });
 
-    return UserProfile.reconstitute(result);
+    return result.isOk()
+      ? ok(UserProfile.reconstitute(result.value))
+      : err(result.error);
   }
 
-  async insertProfile(profile: UserProfile): Promise<void> {
-    // In current shared DB, if record doesn't exist yet, insert profile fields
-    // or update if account record already created it
-    await asyncHandlerError(async () => {
-      await this.prismaService.user.upsert({
+  async insertProfile(profile: UserProfile): Promise<Result<void, AppError>> {
+    return await asyncHandlerPrismaError(async () => {
+      await this.client.user.upsert({
         where: { id: profile.getId().toString() },
         update: {
           username: profile.getUsername().toString(),
-          lastUsernameChangedAt: profile.getLastUsernameChangedAt(),
+          lastUsernameChangedAt: profile
+            .getUsername()
+            .getLastUsernameChangedAt(),
         },
         create: {
           id: profile.getId().toString(),
@@ -98,5 +107,8 @@ export class UserProfileRepository implements IUserProfileRepository {
         },
       });
     });
+  }
+  private get client() {
+    return this.prismaTransaction.getPrismaClient(this.prismaService);
   }
 }

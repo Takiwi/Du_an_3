@@ -22,6 +22,10 @@ import jwtConfig from './config/jwt.config';
 import { UserExceptionFilter } from './presentation/filters/userExceptions.filter';
 import { APP_FILTER } from '@nestjs/core/constants';
 import { ClsModule } from '@packages/request-context';
+import { RabbitMqController } from '@presentation/controllers/rabbitMq.controller';
+import { PrismaUnitOfWork } from '@infrastructure/services/prismaUnitOfWork.service';
+import { PrismaTransaction } from '@infrastructure/services/prisma-transaction-context.service';
+import { TRANSACTION_ROLLBACK_ERROR } from '@application/ports/IUnitOfWork.port';
 
 @Module({
   imports: [
@@ -39,8 +43,9 @@ import { ClsModule } from '@packages/request-context';
     RabbitMQModule,
     ClsModule,
   ],
-  controllers: [UserController, UserGRpcController],
+  controllers: [UserController, UserGRpcController, RabbitMqController],
   providers: [
+    { provide: TRANSACTION_ROLLBACK_ERROR, useClass: PrismaUnitOfWork },
     {
       provide: USER_PROFILE_REPOSITORY_TOKEN,
       useClass: UserProfileRepository,
@@ -59,6 +64,8 @@ import { ClsModule } from '@packages/request-context';
     GetProfileUseCase,
     UpdateProfileUseCase,
     CreateProfileUseCase,
+
+    PrismaTransaction,
   ],
   exports: [GetProfileUseCase],
 })

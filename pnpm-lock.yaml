@@ -192,6 +192,9 @@ importers:
       '@packages/authorization':
         specifier: workspace:*
         version: link:../../packages/authorization
+      '@packages/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
       '@packages/grpc-contracts':
         specifier: workspace:*
         version: link:../../packages/grpc-contracts
@@ -491,6 +494,9 @@ importers:
       '@packages/common':
         specifier: workspace:*
         version: link:../../packages/common
+      '@packages/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
       '@packages/grpc-contracts':
         specifier: workspace:*
         version: link:../../packages/grpc-contracts

@@ -1,23 +1,8 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { STATUS } from '@generated/prisma/enums';
+import { IdResponseDto } from '@packages/api-docs';
+import { CreateProfileDto } from '../requests/createProfile.dto';
+import { IntersectionType } from '@nestjs/swagger';
 
-export class UserProfileResponseDto {
-  @ApiProperty({ example: '123' })
-  id: string;
-
-  @ApiProperty({ example: 'Nguyen Van A' })
-  username: string;
-
-  @ApiProperty({ format: 'email', example: 'example@gmail.com' })
-  email: string;
-
-  @ApiProperty({ enum: STATUS, example: STATUS.ACTIVE })
-  status: string;
-
-  constructor(id: string, username: string, email: string, status: string) {
-    this.id = id;
-    this.email = email;
-    this.username = username;
-    this.status = status;
-  }
-}
+export class UserProfileResponseDto extends IntersectionType(
+  IdResponseDto,
+  CreateProfileDto,
+) {}

@@ -2,14 +2,18 @@ import { AppError } from '@packages/pattern';
 import { ok, err, Result } from 'neverthrow';
 import { UserId } from '../value-objects/userId.vo';
 import { Username } from '../value-objects/username.vo';
-import { BaseUserProfile, PureUserProfile } from './userProfile.contract';
+import {
+  BaseUserProfile,
+  PureUserProfile,
+  UpdateUserProfile,
+} from './userProfile.contract';
 import { UserStatus } from '@domain/value-objects/userStatus.vo';
 
 export class UserProfile {
-  private readonly _id: UserId;
-  private _username: Username;
-  private _email: string;
-  private _status: UserStatus;
+  private readonly id: UserId;
+  private username: Username;
+  private email: string;
+  private status: UserStatus;
 
   private constructor(
     id: UserId,
@@ -17,14 +21,14 @@ export class UserProfile {
     email: string,
     status: UserStatus,
   ) {
-    this._id = id;
-    this._username = username;
-    this._email = email;
-    this._status = status;
+    this.id = id;
+    this.username = username;
+    this.email = email;
+    this.status = status;
   }
 
   static create(props: BaseUserProfile): Result<UserProfile, AppError> {
-    const id = UserId.create();
+    const id = props.id ? UserId.create(props.id) : UserId.createId();
     const usernameResult = Username.firstUsername(props.username);
     const userStatus = UserStatus.active();
 
@@ -32,8 +36,16 @@ export class UserProfile {
       return err(usernameResult.error);
     }
 
+    if (id instanceof UserId) {
+      return ok(
+        new UserProfile(id, usernameResult.value, props.email, userStatus),
+      );
+    }
+
+    if (id.isErr()) return err(id.error);
+
     return ok(
-      new UserProfile(id, usernameResult.value, props.email, userStatus),
+      new UserProfile(id.value, usernameResult.value, props.email, userStatus),
     );
   }
 
@@ -48,27 +60,38 @@ export class UserProfile {
     return new UserProfile(id, username, props.email, userStatus);
   }
 
+  update(props: UpdateUserProfile): Result<UserProfile, AppError> {
+    if (props.username) {
+      const username = this.username.changeUsername(props.username, new Date());
+
+      if (username.isErr()) return err(username.error);
+      this.changeUsername(username.value);
+    }
+
+    return ok(this);
+  }
+
   getId(): UserId {
-    return this._id;
+    return this.id;
   }
 
   getUsername(): Username {
-    return this._username;
+    return this.username;
+  }
+
+  changeUsername(username: Username) {
+    this.username = username;
   }
 
   getEmail(): string {
-    return this._email;
+    return this.email;
   }
 
   getStatus() {
-    return this._status;
-  }
-
-  getLastUsernameChangedAt(): Date | null {
-    return this._username.getLastUsernameChangedAt();
+    return this.status;
   }
 
   updateUsername(newUsername: Username): void {
-    this._username = newUsername;
+    this.username = newUsername;
   }
 }

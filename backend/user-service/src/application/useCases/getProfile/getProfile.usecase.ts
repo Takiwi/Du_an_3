@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import {
-  IUserProfileRepository,
+  type IUserProfileRepository,
   USER_PROFILE_REPOSITORY_TOKEN,
 } from '@domain/repositories/IUserProfile.repository';
 import { AppError } from '@packages/pattern';

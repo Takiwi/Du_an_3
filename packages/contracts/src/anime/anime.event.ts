@@ -1,9 +1,9 @@
 import z from "zod";
-import { baseEventSchema } from "../base/base.event";
+import { createEventSchema } from "../base/base.event";
 
 export const ANIME_CREATED_EVENT_VERSION = 1;
 
-export const animeDataSchema = z.object({
+export const createdAnimeSchema = z.object({
   id: z.uuidv4(),
   title: z.string(),
   authors: z.array(z.string()),
@@ -18,41 +18,18 @@ export const animeDataSchema = z.object({
   releaseDate: z.coerce.date().nullable(),
 });
 
-export const CreatedAnimeEventSchema = (eventId: string, eventName: string) => {
-  return baseEventSchema(
-    eventId,
-    ANIME_CREATED_EVENT_VERSION,
-    eventName,
-    animeDataSchema,
-  );
-};
+// created anime
+export const createdAnimeEvent = createEventSchema(createdAnimeSchema);
+export type CreatedAnimeEvent = z.infer<typeof createdAnimeEvent>;
 
-export type CreatedAnimeEvent = z.infer<
-  ReturnType<typeof CreatedAnimeEventSchema>
->;
+// updated anime
+export const updatedAnimeEvent = createEventSchema(
+  createdAnimeSchema.partial().required({ id: true }),
+);
+export type UpdateAnimeEvent = z.infer<typeof updatedAnimeEvent>;
 
-export const UpdatedAnimeEventSchema = (eventId: string, eventName: string) => {
-  return baseEventSchema(
-    eventId,
-    ANIME_CREATED_EVENT_VERSION,
-    eventName,
-    animeDataSchema.partial().required({ id: true }),
-  );
-};
-
-export type UpdatedAnimeEvent = z.infer<
-  ReturnType<typeof UpdatedAnimeEventSchema>
->;
-
-export const DeletedAnimeEventSchema = (eventId: string, eventName: string) => {
-  return baseEventSchema(
-    eventId,
-    ANIME_CREATED_EVENT_VERSION,
-    eventName,
-    animeDataSchema.pick({ id: true }),
-  );
-};
-
-export type DeletedAnimeEvent = z.infer<
-  ReturnType<typeof DeletedAnimeEventSchema>
->;
+// deleted anime
+export const deletedAnimeEvent = createEventSchema(
+  createdAnimeSchema.pick({ id: true }),
+);
+export type DeletedAnimeEvent = z.infer<typeof deletedAnimeEvent>;

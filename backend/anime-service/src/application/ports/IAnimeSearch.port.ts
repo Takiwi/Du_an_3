@@ -6,6 +6,6 @@ export const ANIME_SEARCH = 'IAnimeSearch';
 export interface IAnimeSearch {
   index(anime: Anime): Promise<void>;
   remove(animeId: AnimeId): Promise<void>;
-  search(query: string): Promise<Anime[]>;
+  search(event: string, query: string): Promise<Anime[]>;
   checkDuplicate(title: string): Promise<Anime[]>;
 }

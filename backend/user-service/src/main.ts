@@ -27,6 +27,17 @@ async function bootstrap() {
     },
   });
 
+  app.connectMicroservice<MicroserviceOptions>({
+    transport: Transport.RMQ,
+    options: {
+      urls: ['amqp://admin:admin@localhost:5672'],
+      queue: 'auth queue',
+      queueOptions: {
+        durable: true,
+      },
+    },
+  });
+
   app.useGlobalPipes(
     new ValidationPipe({
       transform: true,

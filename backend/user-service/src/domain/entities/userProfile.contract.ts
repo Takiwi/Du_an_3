@@ -1,13 +1,15 @@
 export interface BaseUserProfile {
+  id?: string;
   username: string;
   email: string;
-  lastUsernameChangedAt?: Date | null;
-}
-
-export interface PureUserProfile {
-  id: string;
-  username: string;
-  email: string;
-  status: string;
   lastUsernameChangedAt: Date | null;
 }
+
+export interface PureUserProfile extends BaseUserProfile {
+  id: string;
+  status: string;
+}
+
+export type UpdateUserProfile = Partial<
+  Omit<BaseUserProfile, 'email' | 'lastUsernameChangedAt' | 'id'>
+>;

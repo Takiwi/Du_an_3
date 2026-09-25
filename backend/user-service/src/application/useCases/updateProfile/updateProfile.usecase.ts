@@ -1,68 +1,55 @@
 import { Inject, Injectable } from '@nestjs/common';
 import {
-  IUserProfileRepository,
+  type IUserProfileRepository,
   USER_PROFILE_REPOSITORY_TOKEN,
 } from '@domain/repositories/IUserProfile.repository';
 import { UserProfile } from '@domain/entities/userProfile.entity';
 import { AppError } from '@packages/pattern';
 import { err, ok, Result } from 'neverthrow';
 import { UpdateProfileInput } from './updateProfile.contract';
-import { GetProfileUseCase } from '../getProfile/getProfile.usecase';
+import {
+  type IUnitOfWork,
+  TRANSACTION_ROLLBACK_ERROR,
+} from '@application/ports/IUnitOfWork.port';
+import { UserId } from '@domain/value-objects/userId.vo';
 
 @Injectable()
 export class UpdateProfileUseCase {
   constructor(
     @Inject(USER_PROFILE_REPOSITORY_TOKEN)
     private readonly userProfileRepository: IUserProfileRepository,
-    private readonly getProfileUseCase: GetProfileUseCase,
+    @Inject(TRANSACTION_ROLLBACK_ERROR)
+    private readonly unitOfWork: IUnitOfWork,
   ) {}
 
   async execute(
     input: UpdateProfileInput,
   ): Promise<Result<UserProfile, AppError>> {
-    const profileResult = await this.getProfileUseCase.execute(input.id);
+    const userId = UserId.create(input.id);
 
-    if (profileResult.isErr()) {
-      return err(profileResult.error);
-    }
+    if (userId.isErr()) return err(userId.error);
 
-    const profile = profileResult.value;
+    // check user profile
+    const profile = await this.userProfileRepository.findById(userId.value);
 
-    if (input.username !== undefined) {
-      const now = new Date();
-      const newUsernameResult = profile
-        .getUsername()
-        .changeUsername(input.username, now);
-
-      if (newUsernameResult.isErr()) return err(newUsernameResult.error);
-
-      const existingUser = await this.userProfileRepository.findByUsername(
-        newUsernameResult.value,
+    if (!profile)
+      return err(
+        new AppError('USER_NOT_FOUND', `User ${input.id} is not found`),
       );
 
-      if (
-        existingUser &&
-        existingUser.getId().toString() !== profile.getId().toString()
-      ) {
-        return err(
-          new AppError(
-            'USERNAME_ALREADY_EXISTS',
-            `Username ${input.username} already exists`,
-          ),
-        );
-      }
+    // check input
+    const userUpdate = profile.update(input);
 
-      profile.updateUsername(newUsernameResult.value);
+    if (userUpdate.isErr()) return err(userUpdate.error);
 
-      const updatedProfile =
-        await this.userProfileRepository.updateUsernameById(profile.getId(), {
-          username: newUsernameResult.value,
-          lastUsernameChangedAt: now,
-        });
+    const updatedProfile = await this.unitOfWork.runInTransaction(async () => {
+      return await this.userProfileRepository.updateUsernameById(
+        userUpdate.value,
+      );
+    });
 
-      return ok(updatedProfile);
-    }
+    if (updatedProfile.isErr()) return err(updatedProfile.error);
 
-    return ok(profile);
+    return ok(updatedProfile.value);
   }
 }
