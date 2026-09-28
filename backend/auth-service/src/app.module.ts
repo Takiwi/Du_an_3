@@ -62,6 +62,7 @@ import gRpcConfig from './config/gRpc.config';
 import rabbitMQConfig from './config/rabbitMQ.config';
 import { MESSAGE_PUBLISHER_TOKEN } from '@application/ports/IMessagePublisher.port';
 import { RabbitMQPublisherAdaptor } from '@infrastructure/messaging/rabbitmq-publisher.adapter';
+import { UserProfileService } from '@infrastructure/services/userProfile.service';
 @Module({
   imports: [
     ClsModule,
@@ -96,7 +97,7 @@ import { RabbitMQPublisherAdaptor } from '@infrastructure/messaging/rabbitmq-pub
     JwksController,
   ],
   providers: [
-    { provide: MESSAGE_PUBLISHER_TOKEN, useClass: RabbitMQPublisherAdaptor },
+    { provide: MESSAGE_PUBLISHER_TOKEN, useClass: UserProfileService },
     {
       provide: PERMISSION_REPOSITORY_TOKEN,
       useClass: PermissionRepository,

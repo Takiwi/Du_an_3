@@ -2,23 +2,12 @@ import {
   IsEmail,
   IsString,
   IsStrongPassword,
-  Matches,
   MaxLength,
-  MinLength,
 } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { CreateAccountInput } from '@application/sagas/account/account.contract';
 
 export class CreateUserDto implements CreateAccountInput {
-  @ApiProperty({ example: 'Nguyen Van A' })
-  @IsString({ message: 'This field must be a string' })
-  @MinLength(3, { message: 'The username must have at least 3 characters' })
-  @MaxLength(30, { message: 'The username must not exceed 30 characters' })
-  @Matches(/^[a-zA-Z0-9]+$/, {
-    message: 'Usernames may only contain letters and numbers.',
-  })
-  username: string;
-
   @ApiProperty({ format: 'email', example: 'example@gmail.com' })
   @IsEmail({}, { message: 'Invalid email format' })
   email: string;
@@ -35,9 +24,8 @@ export class CreateUserDto implements CreateAccountInput {
   @IsStrongPassword({}, { message: 'Password is not strong enough.' })
   password: string;
 
-  constructor(username: string, email: string, password: string) {
+  constructor(email: string, password: string) {
     this.email = email;
-    this.username = username;
     this.password = password;
   }
 }

@@ -1,19 +1,14 @@
+import { RegisterOutputUseCase } from '@application/useCases/register/register.contract';
 import { AuthResponseDto } from '../dto/responses/authResponse.dto';
 
 export class AuthMapper {
-  static toResponseDto(props: {
-    id: string;
-    username?: string;
-    email?: string;
-    role?: string[];
-    status?: string;
-  }): AuthResponseDto {
+  static toResponseDto(props: RegisterOutputUseCase): AuthResponseDto {
     return {
-      id: props.id,
-      email: props.email,
-      username: props.username,
-      status: props.status,
-      role: props.role,
+      id: props.account.getId().toString(),
+      email: props.account.getEmail(),
+      status: props.account.getStatus().toString(),
+      role: props.roles,
+      permission: props.permissions,
     };
   }
 }

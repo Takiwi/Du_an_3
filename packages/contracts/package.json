@@ -19,6 +19,7 @@
     "clean": "tsc -b --clean"
   },
   "devDependencies": {
+    "@types/amqplib": "^0.10.8",
     "@types/node": "^24.13.3",
     "typescript": "^5.9.3"
   },

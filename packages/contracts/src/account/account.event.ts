@@ -23,6 +23,7 @@ export const updatedAccountEvent = createEventSchema(
 export type UpdateAccountEvent = z.infer<typeof updatedAccountEvent>;
 
 // deleted event
-export const deletedAccountSchema = createdAccountSchema.pick({ id: true });
+const deletedAccountSchema = createdAccountSchema.pick({ id: true });
+export const deletedAccountEvent = createEventSchema(deletedAccountSchema);
 
-export type DeletedAccountEvent = z.infer<typeof deletedAccountSchema>;
+export type DeletedAccountEvent = z.infer<typeof deletedAccountEvent>;

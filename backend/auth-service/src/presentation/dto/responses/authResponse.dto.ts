@@ -5,9 +5,6 @@ export class AuthResponseDto {
   @ApiProperty({ example: '123' })
   id: string;
 
-  @ApiProperty({ example: 'Nguyen Van A' })
-  username?: string;
-
   @ApiProperty({ format: 'email', example: 'example@gmail.com' })
   email?: string;
 
@@ -17,17 +14,20 @@ export class AuthResponseDto {
   @ApiProperty({ example: ['USER'] })
   role?: string[];
 
+  @ApiProperty({ example: ['USER'] })
+  permission?: string[];
+
   constructor(
     id: string,
     email: string,
     status: string,
     role: string[],
-    username?: string,
+    permission: string[],
   ) {
     this.id = id;
     this.email = email;
     this.status = status;
     this.role = role;
-    this.username = username;
+    this.permission = permission;
   }
 }

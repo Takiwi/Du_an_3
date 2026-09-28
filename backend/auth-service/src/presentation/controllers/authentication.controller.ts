@@ -35,14 +35,14 @@ import {
 import { ERROR_DEFINITIONS } from '@presentation/configs/error.config';
 import { Public } from '@presentation/decorators/public.decorator';
 import { CurrentUser } from '@presentation/decorators/currentUser.decorator';
-import { CreateAccountSaga } from '@application/sagas/account/createAccount.saga';
+import { RegisterUseCase } from '@application/useCases/register/register.usecase';
 
 @ApiCommonErrors()
 @UseGuards(JwtAuthGuard)
 @Controller('auth/')
 export class AuthenticationController {
   constructor(
-    private readonly createAccountSaga: CreateAccountSaga,
+    private readonly registerUseCase: RegisterUseCase,
     private readonly logoutUseCase: LogoutUseCase,
     private readonly loginUseCase: LoginUseCase,
     private readonly refreshTokenUseCase: RefreshTokenUseCase,
@@ -70,7 +70,7 @@ export class AuthenticationController {
   @Public()
   @Post('register')
   async register(@Body() createUserDto: CreateUserDto) {
-    const result = await this.createAccountSaga.execute(createUserDto);
+    const result = await this.registerUseCase.execute(createUserDto);
 
     if (result.isErr()) throw result.error;
 
@@ -116,7 +116,7 @@ export class AuthenticationController {
       path: 'auth/',
     });
 
-    return AuthMapper.toResponseDto({ id: result.value.accountId });
+    return result.value.accountId;
   }
 
   @ApiSuccessResponse({
