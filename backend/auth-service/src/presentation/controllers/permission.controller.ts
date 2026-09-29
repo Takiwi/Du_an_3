@@ -37,7 +37,7 @@ export class PermissionController {
   }
 
   @Delete('delete/:id')
-  async delete(@Param() id: string) {
+  async delete(@Param('id') id: string) {
     const result = await this.deletePermissionUseCase.execute(id);
 
     if (result.isErr()) throw result.error;
@@ -45,7 +45,7 @@ export class PermissionController {
 
   @Patch('update/:id')
   async update(
-    @Param() id: string,
+    @Param('id') id: string,
     @Body() updatePermissionDto: UpdatePermissionDto,
   ) {
     const result = await this.updatePermissionUseCase.execute(

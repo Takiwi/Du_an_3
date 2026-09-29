@@ -40,7 +40,6 @@ import { PrismaTransaction } from '@infrastructure/services/prisma-transaction-c
 import { TRANSACTION_ROLLBACK_ERROR } from './application/ports/IUnitOfWork.port';
 import { RedisService } from '@infrastructure/database/redis.service';
 import { RabbitMQModule } from './modules/rabbitMQ.module';
-import { GRpcModule } from './modules/gRpc.module';
 import { ROLE_REPOSITORY_TOKEN } from '@domain/repositories/IRole.repository';
 import { RoleRepository } from '@infrastructure/repositories/role.repository';
 import { CreateRoleUseCase } from '@application/useCases/role/createRole.usecase';
@@ -55,13 +54,11 @@ import { UpdatePermissionUseCase } from '@application/useCases/permission/update
 import { DeletePermissionUseCase } from '@application/useCases/permission/deletePermission.usecase';
 import { GetPermissionListUseCase } from '@application/useCases/permission/getPermissionList.usecase';
 import { CreatePermissionUseCase } from '@application/useCases/permission/createPermission.usecase';
-import { CreateAccountSaga } from '@application/sagas/account/createAccount.saga';
 import { DeleteAccountUseCase } from '@application/useCases/account/deleteAccount.usecase';
 import { AuthExceptionFilter } from '@presentation/filters/authExceptions.filter';
 import gRpcConfig from './config/gRpc.config';
 import rabbitMQConfig from './config/rabbitMQ.config';
-import { MESSAGE_PUBLISHER_TOKEN } from '@application/ports/IMessagePublisher.port';
-import { RabbitMQPublisherAdaptor } from '@infrastructure/messaging/rabbitmq-publisher.adapter';
+import { USER_FACADE_TOKEN } from '@application/ports/IUserFacade.port';
 import { UserProfileService } from '@infrastructure/services/userProfile.service';
 @Module({
   imports: [
@@ -80,7 +77,6 @@ import { UserProfileService } from '@infrastructure/services/userProfile.service
     }),
     AppLoggerModule.forRoot('auth-service'),
     PassportModule,
-    GRpcModule,
     RabbitMQModule,
     JwtModule.registerAsync({
       useFactory: (configService: ConfigService) => ({
@@ -97,7 +93,7 @@ import { UserProfileService } from '@infrastructure/services/userProfile.service
     JwksController,
   ],
   providers: [
-    { provide: MESSAGE_PUBLISHER_TOKEN, useClass: UserProfileService },
+    { provide: USER_FACADE_TOKEN, useClass: UserProfileService },
     {
       provide: PERMISSION_REPOSITORY_TOKEN,
       useClass: PermissionRepository,
@@ -164,7 +160,6 @@ import { UserProfileService } from '@infrastructure/services/userProfile.service
     UpdatePermissionUseCase,
     DeletePermissionUseCase,
     GetPermissionListUseCase,
-    CreateAccountSaga,
     DeleteAccountUseCase,
   ],
 })

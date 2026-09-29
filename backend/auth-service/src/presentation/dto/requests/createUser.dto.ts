@@ -5,9 +5,9 @@ import {
   MaxLength,
 } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
-import { CreateAccountInput } from '@application/sagas/account/account.contract';
+import { RegisterInputUseCase } from '@application/useCases/register/register.contract';
 
-export class CreateUserDto implements CreateAccountInput {
+export class CreateUserDto implements RegisterInputUseCase {
   @ApiProperty({ format: 'email', example: 'example@gmail.com' })
   @IsEmail({}, { message: 'Invalid email format' })
   email: string;

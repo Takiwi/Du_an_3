@@ -1,10 +1,19 @@
-export default {
+import { defineConfig } from "orval";
+
+export default defineConfig({
   auth: {
-    input: "http://localhost:3000/docs-json",
+    input: "./swaggers/auth.openapi.json",
     output: {
-      target: "./src/api/auth.ts",
-      client: "react-query",
-      schemas: "./src/api/model",
+      mode: "tags-split", // tách file theo tag của controller
+      target: "./src/api/generated/auth",
+      schemas: "./src/api/generated/auth/model",
+      client: "zod",
+      override: {
+        mutator: {
+          path: "./src/api/axios-instance.ts",
+          name: "customInstance",
+        },
+      },
     },
   },
-};
+});

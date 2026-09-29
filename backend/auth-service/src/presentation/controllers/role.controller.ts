@@ -39,14 +39,14 @@ export class RoleController {
   }
 
   @Patch('update/:id')
-  async update(@Param() id: string, @Body() updateRoleDto: UpdateRoleDto) {
+  async update(@Param('id') id: string, @Body() updateRoleDto: UpdateRoleDto) {
     const result = await this.updateRoleInfoUseCase.execute(id, updateRoleDto);
 
     if (result.isErr()) throw result.error;
   }
 
   @Delete('delete/:id')
-  async delete(@Param() id: string) {
+  async delete(@Param('id') id: string) {
     const result = await this.deleteRoleUseCase.execute(id);
 
     if (result.isErr()) throw result.error;
