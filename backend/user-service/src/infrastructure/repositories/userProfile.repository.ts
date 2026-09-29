@@ -91,23 +91,21 @@ export class UserProfileRepository implements IUserProfileRepository {
 
   async insertProfile(profile: UserProfile): Promise<Result<void, AppError>> {
     return await asyncHandlerPrismaError(async () => {
-      await this.client.user.upsert({
-        where: { id: profile.getId().toString() },
-        update: {
+      await this.client.user.create({
+        data: {
+          id: profile.getId().toString(),
           username: profile.getUsername().toString(),
+          displayName: profile.getUsername().toString(),
+          email: profile.getEmail(),
+          status: profile.getStatus().getUserStatus(),
           lastUsernameChangedAt: profile
             .getUsername()
             .getLastUsernameChangedAt(),
         },
-        create: {
-          id: profile.getId().toString(),
-          email: profile.getEmail(),
-          username: profile.getUsername().toString(),
-          status: profile.getStatus().getUserStatus(),
-        },
       });
     });
   }
+
   private get client() {
     return this.prismaTransaction.getPrismaClient(this.prismaService);
   }

@@ -1,3 +1,4 @@
+import { ROLE } from '@domain/entities/authorization/role.contract';
 import { Role } from '@domain/entities/authorization/role.entity';
 import { RoleId } from '@domain/value-objects/roleId.vo';
 
@@ -7,7 +8,7 @@ export interface IRoleRepository {
   findAll(): Promise<Role[]>;
   findById(roleId: RoleId): Promise<Role | null>;
   findByName(name: string): Promise<Role | null>;
-  findManyRoleAndPermissionById(ids: RoleId[]): Promise<Role[]>;
+  findManyRoleAndPermissionByName(names: ROLE[]): Promise<Role[]>;
 
   insertRoleById(role: Role): Promise<void>;
 

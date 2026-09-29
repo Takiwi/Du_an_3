@@ -1,10 +1,11 @@
 model RefreshToken {
     id String @id
-    account Account @relation(fields: [accountId], references: [id])
+    account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
     accountId String
     token String @unique
     tokensUsed String[]
     expiresAt DateTime
+    
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
 

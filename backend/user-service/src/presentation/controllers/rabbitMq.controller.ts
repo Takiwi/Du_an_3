@@ -1,29 +1,34 @@
 import { CreateProfileUseCase } from '@application/useCases/createProfile/createProfile.usecase';
 import { Controller } from '@nestjs/common';
+import { Ctx, EventPattern, Payload, RmqContext } from '@nestjs/microservices';
 import {
-  Ctx,
-  MessagePattern,
-  Payload,
-  RmqContext,
-} from '@nestjs/microservices';
-import { createdAccountEvent } from '@packages/contracts';
+  ACCOUNT_EVENT,
+  createdAccountEvent,
+  RabbitMqService,
+} from '@packages/messaging';
 
 @Controller()
 export class RabbitMqController {
-  constructor(private readonly createProfileUseCase: CreateProfileUseCase) {}
+  constructor(
+    private readonly rabbitMqService: RabbitMqService,
+    private readonly createProfileUseCase: CreateProfileUseCase,
+  ) {}
 
-  @MessagePattern('auth.CreatedAccount')
+  @EventPattern(ACCOUNT_EVENT.CREATED)
   async createdAccount(@Payload() data: unknown, @Ctx() context: RmqContext) {
-    const originalMsg = context.getMessage();
-    const channel = context.getChannelRef();
+    const decode = createdAccountEvent.safeParse(data);
 
-    const result = createdAccountEvent.safeParse(data);
-
-    if (result.error) {
-      channel.nack(originalMsg);
+    if (decode.error) {
+      this.rabbitMqService.nack(context);
       return;
     }
 
-    await this.createProfileUseCase.execute(result.data.data);
+    const result = await this.createProfileUseCase.execute(decode.data.data);
+
+    if (result.isErr()) {
+      throw result.error;
+    }
+
+    this.rabbitMqService.ack(context);
   }
 }

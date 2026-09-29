@@ -4,7 +4,7 @@ import { RESERVED_USERNAMES } from '../constants/username.blacklist';
 
 export class Username extends ValueObject<{
   username: string;
-  _lastUsernameChangedAt: Date | null;
+  lastUsernameChangedAt: Date | null;
 }> {
   static readonly MINIMUM_LENGTH = 3;
   static readonly MAXIMUM_LENGTH = 30;
@@ -12,7 +12,7 @@ export class Username extends ValueObject<{
   static readonly GRACE_PERIOD = 30 * 24 * 60 * 60 * 1000;
 
   private constructor(username: string, changeAt: Date | null) {
-    super({ username, _lastUsernameChangedAt: changeAt });
+    super({ username, lastUsernameChangedAt: changeAt });
   }
 
   static create(
@@ -46,8 +46,8 @@ export class Username extends ValueObject<{
     return ok(new Username(trimmedUsername, changeAt));
   }
 
-  static firstUsername(username: string): Result<Username, AppError> {
-    return this.create(username, null);
+  static defaultUsername(username: string): Username {
+    return new Username(username, null);
   }
 
   static reconstitute(username: string, changeAt: Date | null) {
@@ -55,9 +55,9 @@ export class Username extends ValueObject<{
   }
 
   private canChangeUsername(now: Date): Result<void, AppError> {
-    if (this.props._lastUsernameChangedAt) {
+    if (this.props.lastUsernameChangedAt) {
       const elapsed =
-        now.getTime() - this.props._lastUsernameChangedAt.getTime();
+        now.getTime() - this.props.lastUsernameChangedAt.getTime();
 
       if (elapsed < Username.GRACE_PERIOD) {
         const remainingDays = Math.ceil(
@@ -92,6 +92,6 @@ export class Username extends ValueObject<{
   }
 
   getLastUsernameChangedAt() {
-    return this.props._lastUsernameChangedAt;
+    return this.props.lastUsernameChangedAt;
   }
 }

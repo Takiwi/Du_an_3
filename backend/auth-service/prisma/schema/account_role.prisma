@@ -1,9 +1,9 @@
 model AccountRole{
-    account Account @relation(fields: [accountId], references: [id])
+    account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
     accountId String
 
     roleId String
-    role Role @relation(fields: [roleId], references: [id])
+    role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
 
     @@id([accountId, roleId])
 }

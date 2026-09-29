@@ -13,3 +13,8 @@ export interface PureUserProfile extends BaseUserProfile {
 export type UpdateUserProfile = Partial<
   Omit<BaseUserProfile, 'email' | 'lastUsernameChangedAt' | 'id'>
 >;
+
+export interface DefaultUserProfile {
+  email: string;
+  username: string;
+}

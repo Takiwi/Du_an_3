@@ -4,38 +4,50 @@ import { Password } from '../../value-objects/password.vo';
 import { AppError } from '@packages/pattern';
 import { ok, err, Result } from 'neverthrow';
 import { BaseAccount, PureAccount, FullAccount } from './account.contract';
-import { RoleId } from '@domain/value-objects/roleId.vo';
+import { ROLE } from '../authorization/role.contract';
+import { Role } from '../authorization/role.entity';
 
 export class Account {
-  private readonly _id: AccountId;
-  private _email: string;
-  private _password: Password;
-  private _status: AccountStatus;
-  private _roles: RoleId[];
+  private readonly id: AccountId;
+  private email: string;
+  private password: Password;
+  private status: AccountStatus;
+  private roles: ROLE[];
 
   private constructor(
     id: AccountId,
     email: string,
     password: Password,
     status: AccountStatus,
-    role: RoleId[],
+    role: ROLE[],
   ) {
-    this._id = id;
-    this._email = email;
-    this._password = password;
-    this._status = status;
-    this._roles = role;
+    this.id = id;
+    this.email = email;
+    this.password = password;
+    this.status = status;
+    this.roles = role;
   }
 
   static create(props: FullAccount): Result<Account, AppError> {
     const accountId = props.id
       ? AccountId.reconstitute(props.id)
       : AccountId.createId();
+
     const password = Password.create(props.password);
 
     if (password.isErr()) {
       return err(password.error);
     }
+
+    const combined = Result.combine(
+      props.roles.map((role) =>
+        Role.create({ name: role, max_members: null, permission: [] }),
+      ),
+    );
+
+    if (combined.isErr()) return err(combined.error);
+
+    const rolesName = combined.value.map((role) => role.getRoleName());
 
     return ok(
       new Account(
@@ -43,45 +55,50 @@ export class Account {
         props.email,
         password.value,
         props.status,
-        props.role,
+        rolesName as ROLE[],
       ),
     );
   }
 
   static baseEntity(props: BaseAccount): Result<Account, AppError> {
     const defaultStatus = AccountStatus.active();
-    const defaultRole = [];
+    const defaultRole = ['USER'];
 
-    return this.create({ ...props, status: defaultStatus, role: defaultRole });
+    return this.create({ ...props, status: defaultStatus, roles: defaultRole });
   }
 
   static reconstitute(props: PureAccount): Account {
     const userStatus = AccountStatus.reconstitute(props.status);
     const accountId = AccountId.reconstitute(props.id);
     const password = Password.reconstitute(props.password);
-    const roles = RoleId.toRoleIdArray(props.role);
 
-    return new Account(accountId, props.email, password, userStatus, roles);
+    return new Account(
+      accountId,
+      props.email,
+      password,
+      userStatus,
+      props.roles as ROLE[],
+    );
   }
 
   getId(): AccountId {
-    return this._id;
+    return this.id;
   }
 
   getEmail(): string {
-    return this._email;
+    return this.email;
   }
 
   getStatus(): AccountStatus {
-    return this._status;
+    return this.status;
   }
 
   updateStatus(status: AccountStatus): void {
-    this._status = status;
+    this.status = status;
   }
 
   getPassword(): Password {
-    return this._password;
+    return this.password;
   }
 
   updatePassword(plainPassword: string) {
@@ -89,10 +106,10 @@ export class Account {
 
     if (password.isErr()) return err(password.error);
 
-    this._password = password.value;
+    this.password = password.value;
   }
 
-  getRole(): RoleId[] {
-    return this._roles;
+  getRole(): ROLE[] {
+    return this.roles;
   }
 }

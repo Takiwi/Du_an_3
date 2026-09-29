@@ -39,7 +39,7 @@ export class AccountRepository implements IAccountRepository {
 
     const roleId = user.account_role.map((role) => role.roleId);
 
-    return Account.reconstitute({ ...user, role: roleId });
+    return Account.reconstitute({ ...user, roles: roleId });
   }
 
   async findById(id: AccountId): Promise<Account | null> {
@@ -52,7 +52,7 @@ export class AccountRepository implements IAccountRepository {
 
     const roleId = user.account_role.map((role) => role.roleId);
 
-    return Account.reconstitute({ ...user, role: roleId });
+    return Account.reconstitute({ ...user, roles: roleId });
   }
 
   async existsByEmail(email: string): Promise<boolean> {
@@ -88,9 +88,9 @@ export class AccountRepository implements IAccountRepository {
     });
   }
 
-  async insertAccount(account: Account): Promise<Result<void, AppError>> {
+  async insertAccount(account: Account): Promise<Result<Account, AppError>> {
     return await asyncHandlerPrismaError(async () => {
-      await this.client.account.create({
+      const result = await this.client.account.create({
         data: {
           id: account.getId().toString(),
           email: account.getEmail(),
@@ -99,12 +99,19 @@ export class AccountRepository implements IAccountRepository {
           account_role: {
             create: account.getRole().map((role) => ({
               role: {
-                connect: { id: role.toString() },
+                connect: { name: role.toString() },
               },
             })),
           },
         },
+        include: {
+          account_role: { include: { role: { select: { name: true } } } },
+        },
       });
+
+      const roles = result.account_role.map((role) => role.role.name);
+
+      return Account.reconstitute({ roles: roles, ...result });
     });
   }
 

@@ -1,5 +1,5 @@
 {
-  "name": "@packages/contracts",
+  "name": "@packages/messaging",
   "version": "1.0.0",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -17,6 +17,12 @@
     "build": "tsc -b",
     "dev": "tsc -b --watch",
     "clean": "tsc -b --clean"
+  },
+  "peerDependencies": {
+    "@nestjs/common": "^11.0.1",
+    "@nestjs/microservices": "11.1.28",
+    "@nestjs/config": "^4.0.4",
+    "amqplib": "^2.0.1"
   },
   "devDependencies": {
     "@types/amqplib": "^0.10.8",

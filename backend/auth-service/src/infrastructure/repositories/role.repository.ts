@@ -1,3 +1,4 @@
+import { ROLE } from '@domain/entities/authorization/role.contract';
 import { Role } from '@domain/entities/authorization/role.entity';
 import { IRoleRepository } from '@domain/repositories/IRole.repository';
 import { RoleId } from '@domain/value-objects/roleId.vo';
@@ -72,11 +73,11 @@ export class RoleRepository implements IRoleRepository {
     });
   }
 
-  async findManyRoleAndPermissionById(id: RoleId[]): Promise<Role[]> {
+  async findManyRoleAndPermissionByName(names: ROLE[]): Promise<Role[]> {
     const results = await this.prismaService.role.findMany({
       where: {
-        id: {
-          in: id.map((role) => role.toString()),
+        name: {
+          in: names.map((role) => role.toString()),
         },
       },
       include: {

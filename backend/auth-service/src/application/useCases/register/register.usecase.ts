@@ -26,6 +26,7 @@ import {
   type IUserFacade,
   USER_FACADE_TOKEN,
 } from '@application/ports/IUserFacade.port';
+import { type ILogger, LOGGER_TOKEN } from '@packages/logging';
 
 @Injectable()
 export class RegisterUseCase {
@@ -40,12 +41,26 @@ export class RegisterUseCase {
     private readonly unitOfWork: IUnitOfWork,
     @Inject(USER_FACADE_TOKEN)
     private readonly userEvent: IUserFacade,
+    @Inject(LOGGER_TOKEN)
+    private readonly logger: ILogger,
   ) {}
 
   async execute(
     dto: RegisterInputUseCase,
   ): Promise<Result<RegisterOutputUseCase, AppError>> {
-    // 1. Create Account entity
+    // 1. check email
+    const isExists = await this.accountRepository.findByEmail(dto.email);
+
+    if (isExists) {
+      return err(
+        new AppError(
+          'ACCOUNT_ALREADY_EXISTED',
+          `Account ${dto.email} is already existed`,
+        ),
+      );
+    }
+
+    // 2. Create Account entity
     const accountResult = Account.baseEntity({
       email: dto.email,
       password: dto.password,
@@ -57,19 +72,23 @@ export class RegisterUseCase {
 
     const account = accountResult.value;
 
-    // 2. Hash password
+    // 3. Hash password
     const hashedPassword = await this.passwordHasher.hash(dto.password);
 
-    // 3. update password
+    // 4. update password
     account.updatePassword(hashedPassword);
 
     const result = await this.unitOfWork.runInTransaction(async () => {
-      // 4. Insert account
-      await this.accountRepository.insertAccount(account);
+      // 5. Insert account
+      const result = await this.accountRepository.insertAccount(account);
 
-      // 5. get roles and permissions
-      const roles = await this.roleRepository.findManyRoleAndPermissionById(
-        account.getRole(),
+      if (result.isErr()) {
+        throw result.error;
+      }
+
+      // 6. get roles and permissions
+      const roles = await this.roleRepository.findManyRoleAndPermissionByName(
+        result.value.getRole(),
       );
 
       if (roles.length === 0)
@@ -96,8 +115,12 @@ export class RegisterUseCase {
       return err(result.error);
     }
 
-    // 6. sent event
-    this.userEvent.createUserProfile(account);
+    // 7. sent event
+    const event = this.userEvent.createUserProfile(account);
+
+    if (event.isErr()) {
+      return err(event.error);
+    }
 
     return ok({
       account: account,

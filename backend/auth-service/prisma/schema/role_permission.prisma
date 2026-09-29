@@ -1,9 +1,9 @@
 model RolePermission {
     permissionId String
-    permission Permission @relation(fields: [permissionId], references: [id])
+    permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
 
     roleId String
-    role Role @relation(fields: [roleId], references: [id])
+    role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
 
     @@id([permissionId, roleId])
 }

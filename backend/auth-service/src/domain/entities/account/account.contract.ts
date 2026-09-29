@@ -1,4 +1,3 @@
-import { RoleId } from '@domain/value-objects/roleId.vo';
 import { AccountStatus } from '../../value-objects/accountStatus.vo';
 
 export interface BaseAccount {
@@ -12,7 +11,7 @@ export interface PureAccount {
   email: string;
   password: string;
   status: string;
-  role: string[];
+  roles: string[];
 }
 
 export interface FullAccount {
@@ -20,5 +19,5 @@ export interface FullAccount {
   email: string;
   password: string;
   status: AccountStatus;
-  role: RoleId[];
+  roles: string[];
 }

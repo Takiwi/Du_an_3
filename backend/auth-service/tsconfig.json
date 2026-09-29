@@ -22,7 +22,8 @@
       "@packages/logging/*": ["../../packages/logging/src/*"],
       "@packages/api-docs/*": ["../../packages/api-docs/src/*"],
       "@packages/grpc-contracts": ["../../packages/grpc-contracts/src/*"],
-      "@packages/authorization": ["../../packages/authorization/src/*"]
+      "@packages/authorization": ["../../packages/authorization/src/*"],
+      "@packages/messaging": ["../../packages/messaging/src/*"]
     }
   },
   "references": [

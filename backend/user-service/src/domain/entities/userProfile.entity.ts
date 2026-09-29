@@ -4,6 +4,7 @@ import { UserId } from '../value-objects/userId.vo';
 import { Username } from '../value-objects/username.vo';
 import {
   BaseUserProfile,
+  DefaultUserProfile,
   PureUserProfile,
   UpdateUserProfile,
 } from './userProfile.contract';
@@ -29,7 +30,7 @@ export class UserProfile {
 
   static create(props: BaseUserProfile): Result<UserProfile, AppError> {
     const id = props.id ? UserId.create(props.id) : UserId.createId();
-    const usernameResult = Username.firstUsername(props.username);
+    const usernameResult = Username.create(props.username);
     const userStatus = UserStatus.active();
 
     if (usernameResult.isErr()) {
@@ -47,6 +48,14 @@ export class UserProfile {
     return ok(
       new UserProfile(id.value, usernameResult.value, props.email, userStatus),
     );
+  }
+
+  static defaultProfile(props: DefaultUserProfile): UserProfile {
+    const id = UserId.createId();
+    const defaultUsername = Username.defaultUsername(props.username);
+    const defaultStatus = UserStatus.active();
+
+    return new UserProfile(id, defaultUsername, props.email, defaultStatus);
   }
 
   static reconstitute(props: PureUserProfile): UserProfile {

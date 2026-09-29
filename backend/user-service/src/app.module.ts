@@ -10,7 +10,6 @@ import { CreateProfileUseCase } from './application/useCases/createProfile/creat
 import { UserController } from './presentation/controllers/user.controller';
 import { PrismaService } from './infrastructure/database/prisma.service';
 import { RedisService } from './infrastructure/database/redis.service';
-import { RabbitMQModule } from './modules/rabbitmq.module';
 import appConfig from './config/app.config';
 import prismaDatabaseConfig from './config/prismaDatabase.config';
 import redisDatabaseConfig from './config/redisDatabase.config';
@@ -26,6 +25,10 @@ import { RabbitMqController } from '@presentation/controllers/rabbitMq.controlle
 import { PrismaUnitOfWork } from '@infrastructure/services/prismaUnitOfWork.service';
 import { PrismaTransaction } from '@infrastructure/services/prisma-transaction-context.service';
 import { TRANSACTION_ROLLBACK_ERROR } from '@application/ports/IUnitOfWork.port';
+import { RabbitMqModule } from '@packages/messaging';
+import rabbitConfig from './config/rabbit.config';
+import { GENERATE_USERNAME } from '@application/ports/IGenerateUsername.port';
+import { GenerateUsername } from '@infrastructure/services/generateUsername.service';
 
 @Module({
   imports: [
@@ -37,14 +40,16 @@ import { TRANSACTION_ROLLBACK_ERROR } from '@application/ports/IUnitOfWork.port'
         redisDatabaseConfig,
         jwksConfig,
         jwtConfig,
+        rabbitConfig,
       ],
     }),
     AppLoggerModule.forRoot('user-service'),
-    RabbitMQModule,
+    RabbitMqModule.register({ name: 'USER_SERVICE' }),
     ClsModule,
   ],
   controllers: [UserController, UserGRpcController, RabbitMqController],
   providers: [
+    { provide: GENERATE_USERNAME, useClass: GenerateUsername },
     { provide: TRANSACTION_ROLLBACK_ERROR, useClass: PrismaUnitOfWork },
     {
       provide: USER_PROFILE_REPOSITORY_TOKEN,
@@ -64,7 +69,6 @@ import { TRANSACTION_ROLLBACK_ERROR } from '@application/ports/IUnitOfWork.port'
     GetProfileUseCase,
     UpdateProfileUseCase,
     CreateProfileUseCase,
-
     PrismaTransaction,
   ],
   exports: [GetProfileUseCase],

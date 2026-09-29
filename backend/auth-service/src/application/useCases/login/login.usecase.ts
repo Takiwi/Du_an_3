@@ -117,7 +117,7 @@ export class LoginUseCase {
     await this.failedLoginTracker.resetCounter(account.getId());
 
     // get account role and permission
-    const roles = await this.roleRepository.findManyRoleAndPermissionById(
+    const roles = await this.roleRepository.findManyRoleAndPermissionByName(
       account.getRole(),
     );
 

@@ -12,4 +12,7 @@ model Account {
     
     refreshToken RefreshToken[]
     account_role AccountRole[]
+
+    createAt DateTime @default(now())
+    updateAt DateTime @updatedAt()
 }

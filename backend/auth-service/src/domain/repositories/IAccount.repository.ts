@@ -19,6 +19,6 @@ export interface IAccountRepository {
     id: AccountId,
     password: Password,
   ): Promise<Result<void, AppError>>;
-  insertAccount(account: Account): Promise<Result<void, AppError>>;
+  insertAccount(account: Account): Promise<Result<Account, AppError>>;
   deleteAccount(accountId: AccountId): Promise<Result<void, AppError>>;
 }

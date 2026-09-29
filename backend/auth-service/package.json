@@ -34,7 +34,7 @@
     "@nestjs/swagger": "^11.4.6",
     "@packages/api-docs": "workspace:*",
     "@packages/authorization": "workspace:*",
-    "@packages/contracts": "workspace:*",
+    "@packages/messaging": "workspace:*",
     "@packages/grpc-contracts": "workspace:*",
     "@packages/logging": "workspace:*",
     "@packages/pattern": "workspace:*",

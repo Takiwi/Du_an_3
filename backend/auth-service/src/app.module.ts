@@ -39,7 +39,6 @@ import { PrismaUnitOfWork } from '@infrastructure/services/prismaUnitOfWork.serv
 import { PrismaTransaction } from '@infrastructure/services/prisma-transaction-context.service';
 import { TRANSACTION_ROLLBACK_ERROR } from './application/ports/IUnitOfWork.port';
 import { RedisService } from '@infrastructure/database/redis.service';
-import { RabbitMQModule } from './modules/rabbitMQ.module';
 import { ROLE_REPOSITORY_TOKEN } from '@domain/repositories/IRole.repository';
 import { RoleRepository } from '@infrastructure/repositories/role.repository';
 import { CreateRoleUseCase } from '@application/useCases/role/createRole.usecase';
@@ -59,7 +58,8 @@ import { AuthExceptionFilter } from '@presentation/filters/authExceptions.filter
 import gRpcConfig from './config/gRpc.config';
 import rabbitMQConfig from './config/rabbitMQ.config';
 import { USER_FACADE_TOKEN } from '@application/ports/IUserFacade.port';
-import { UserProfileService } from '@infrastructure/services/userProfile.service';
+import { UserProfileService } from '@infrastructure/messaging/userProfile.message';
+import { RabbitMqModule } from '@packages/messaging';
 @Module({
   imports: [
     ClsModule,
@@ -77,7 +77,7 @@ import { UserProfileService } from '@infrastructure/services/userProfile.service
     }),
     AppLoggerModule.forRoot('auth-service'),
     PassportModule,
-    RabbitMQModule,
+    RabbitMqModule.register({ name: 'AUTH_SERVICE' }),
     JwtModule.registerAsync({
       useFactory: (configService: ConfigService) => ({
         privateKey: configService.getOrThrow<string>('JWT_PRIVATE_KEY'),

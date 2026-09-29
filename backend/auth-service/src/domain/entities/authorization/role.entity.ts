@@ -4,13 +4,11 @@ import { err, ok, Result } from 'neverthrow';
 import { BaseRole, prismaRole, UpdateRoleProps } from './role.contract';
 import { Permission } from './permission.entity';
 
-export type ROLE = 'ADMIN' | 'USER';
-
 export class Role {
   private readonly id: RoleId;
-  private _name: string;
-  private _permission: Permission[];
-  private _max_members: number | null;
+  private name: string;
+  private permission: Permission[];
+  private max_members: number | null;
 
   private constructor(
     id: RoleId,
@@ -19,13 +17,17 @@ export class Role {
     max_members: number | null,
   ) {
     this.id = id;
-    this._name = name;
-    this._permission = permission;
-    this._max_members = max_members;
+    this.name = name;
+    this.permission = permission;
+    this.max_members = max_members;
   }
 
   static create(props: BaseRole): Result<Role, AppError> {
     const id = RoleId.createId();
+
+    if (!['ADMIN', 'USER'].includes(props.name)) {
+      return err(new AppError('INVALID_ROLE', `Role ${props.name} is invalid`));
+    }
 
     if (props.permission.length === 0) {
       return ok(new Role(id, props.name, [], props.max_members));
@@ -73,23 +75,23 @@ export class Role {
   }
 
   getRoleName() {
-    return this._name;
+    return this.name;
   }
 
   updateRoleName(name: string) {
-    this._name = name;
+    this.name = name;
   }
 
   getPermission() {
-    return this._permission;
+    return this.permission;
   }
 
   getMax_members() {
-    return this._max_members;
+    return this.max_members;
   }
 
   updateMax_members(max_members: number | null) {
-    if (max_members && this._max_members && max_members < this._max_members) {
+    if (max_members && this.max_members && max_members < this.max_members) {
       return err(
         new AppError(
           'INVALID_VALUE',
@@ -98,15 +100,15 @@ export class Role {
       );
     }
 
-    this._max_members = max_members;
+    this.max_members = max_members;
   }
 
   update(props: UpdateRoleProps): Role {
     return new Role(
       this.id,
-      props.name ?? this._name,
-      this._permission,
-      props.max_members !== undefined ? props.max_members : this._max_members,
+      props.name ?? this.name,
+      this.permission,
+      props.max_members !== undefined ? props.max_members : this.max_members,
     );
   }
 }

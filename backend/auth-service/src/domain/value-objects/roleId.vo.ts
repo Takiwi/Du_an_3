@@ -24,10 +24,6 @@ export class RoleId extends EntityId {
     return new RoleId(id);
   }
 
-  static toRoleIdArray(roles: string[]) {
-    return roles.map((role) => new RoleId(role));
-  }
-
   getRoleId() {
     return this.id;
   }

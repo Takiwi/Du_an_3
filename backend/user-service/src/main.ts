@@ -7,9 +7,11 @@ import { Logger } from 'nestjs-pino';
 import { ValidationError, ValidationPipe } from '@nestjs/common';
 import { ValidationFieldException } from './presentation/errors/validationField.error';
 import '@packages/common';
+import { RabbitMqService } from '@packages/messaging';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
+  const rabbitMqService = app.get(RabbitMqService);
 
   app.useLogger(app.get(Logger));
   app.use(cookieParser());
@@ -27,16 +29,9 @@ async function bootstrap() {
     },
   });
 
-  app.connectMicroservice<MicroserviceOptions>({
-    transport: Transport.RMQ,
-    options: {
-      urls: ['amqp://admin:admin@localhost:5672'],
-      queue: 'auth queue',
-      queueOptions: {
-        durable: true,
-      },
-    },
-  });
+  app.connectMicroservice<MicroserviceOptions>(
+    rabbitMqService.getOptions('AUTH_SERVICE_QUEUE', false),
+  );
 
   app.useGlobalPipes(
     new ValidationPipe({

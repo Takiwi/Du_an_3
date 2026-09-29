@@ -1,5 +1,5 @@
 import z from "zod";
-import { createEventSchema } from "../base/base.event";
+import { createEventSchema } from "./base.event";
 
 export const ANIME_CREATED_EVENT_VERSION = 1;
 

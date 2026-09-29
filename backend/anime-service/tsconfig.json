@@ -20,7 +20,7 @@
       "@packages/request-context/*": ["../../packages/request-context/src/*"],
       "@packages/logging/*": ["../../packages/logging/src/*"],
       "@packages/api-docs/*": ["../../packages/api-docs/src/*"],
-      "@packages/contracts/*": ["../../packages/contracts/src/*"]
+      "@packages/messaging/*": ["../../packages/messaging/src/*"]
     }
   },
   "references": [
