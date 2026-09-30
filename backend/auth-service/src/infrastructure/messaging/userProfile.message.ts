@@ -15,11 +15,7 @@ export class UserProfileService implements IUserFacade {
   ) {}
 
   createUserProfile(account: Account): Result<void, AppError> {
-    const event = EventMapper.toCreatedAccountEvent(
-      'auth-service',
-      ACCOUNT_EVENT.CREATED,
-      account,
-    );
+    const event = EventMapper.toCreatedAccountEvent(account);
 
     if (event.isErr()) {
       return err(event.error);
@@ -30,11 +26,7 @@ export class UserProfileService implements IUserFacade {
   }
 
   deleteUserProfile(accountId: string): Result<void, AppError> {
-    const event = EventMapper.toDeletedAccountEvent(
-      'auth-service',
-      ACCOUNT_EVENT.DELETED,
-      accountId,
-    );
+    const event = EventMapper.toDeletedAccountEvent(accountId);
 
     if (event.isErr()) {
       return err(event.error);

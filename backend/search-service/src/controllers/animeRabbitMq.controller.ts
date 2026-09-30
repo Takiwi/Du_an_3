@@ -6,13 +6,15 @@ import {
   RmqContext,
 } from '@nestjs/microservices';
 import {
-  CreatedAnimeEventSchema,
-  UpdatedAnimeEventSchema,
-  DeletedAnimeEventSchema,
-  type UpdatedAnimeEvent,
+  ANIME_EVENT,
+  createdAnimeEvent,
   type CreatedAnimeEvent,
+  deletedAnimeEvent,
   type DeletedAnimeEvent,
-} from '@packages/contracts';
+  RabbitMqService,
+  updatedAnimeEvent,
+  type UpdatedAnimeEvent,
+} from '@packages/messaging';
 import { LOGGER_TOKEN } from '@packages/logging';
 import type { ILogger } from '@packages/logging';
 import { AnimeService } from 'src/services/anime.service';
@@ -22,22 +24,18 @@ export class AnimeRabbitMqController {
   constructor(
     private readonly animeService: AnimeService,
     @Inject(LOGGER_TOKEN) private readonly logger: ILogger,
+    private readonly rabbitMqService: RabbitMqService,
   ) {}
 
-  @MessagePattern('anime.created')
+  @MessagePattern(ANIME_EVENT.CREATED)
   async animeCreated(
     @Payload() data: CreatedAnimeEvent, // It still defaults to a JSON string instead of the configured data type.
     @Ctx() context: RmqContext,
   ) {
-    const originalMsg = context.getMessage();
-    const channel = context.getChannelRef();
-
-    const anime = CreatedAnimeEventSchema(data.eventId, data.event).safeParse(
-      data,
-    );
+    const anime = createdAnimeEvent.safeParse(data);
 
     if (anime.error) {
-      channel.nack(originalMsg);
+      this.rabbitMqService.nack(context);
       return;
     }
 
@@ -46,20 +44,15 @@ export class AnimeRabbitMqController {
     this.logger.info(`Create ${anime.data.data.id}`);
   }
 
-  @MessagePattern('anime.updated')
+  @MessagePattern(ANIME_EVENT.UPDATED)
   async animeUpdated(
     @Payload() data: UpdatedAnimeEvent,
     @Ctx() context: RmqContext,
   ) {
-    const originalMsg = context.getMessage();
-    const channel = context.getChannelRef();
-
-    const anime = UpdatedAnimeEventSchema(data.eventId, data.event).safeParse(
-      data,
-    );
+    const anime = updatedAnimeEvent.safeParse(data);
 
     if (anime.error) {
-      channel.nack(originalMsg);
+      this.rabbitMqService.nack(context);
       return;
     }
 
@@ -68,20 +61,16 @@ export class AnimeRabbitMqController {
     this.logger.info(`Update ${anime.data.data.id}`);
   }
 
-  @MessagePattern('anime.deleted')
+  @MessagePattern(ANIME_EVENT.DELETED)
   async animeDeleted(
     @Payload() data: DeletedAnimeEvent,
     @Ctx() context: RmqContext,
   ) {
-    const originalMsg = context.getMessage();
-    const channel = context.getChannelRef();
-
-    const anime = DeletedAnimeEventSchema(data.eventId, data.event).safeParse(
-      data,
-    );
+    const anime = deletedAnimeEvent.safeParse(data);
 
     if (anime.error) {
-      channel.nack(originalMsg);
+      this.rabbitMqService.nack(context);
+
       return;
     }
 

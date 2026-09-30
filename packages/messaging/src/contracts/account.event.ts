@@ -3,12 +3,12 @@ import { createEventSchema } from "./base.event";
 
 export const ACCOUNT_EVENT_SCHEMA_VERSION = 1;
 
-export const EXCHANGE = {
-  AUTH_EXCHANGE: "auth.topic",
+export const AUTH_EXCHANGE = {
+  AUTH_TOPIC: "auth.topic",
 };
 
-export const QUEUES = {
-  ACCOUNT_EVENT: "account_queue",
+export const AUTH_QUEUES = {
+  ACCOUNT_EVENT: "AUTH_SERVICE_QUEUE",
 };
 
 export const ACCOUNT_EVENT = {

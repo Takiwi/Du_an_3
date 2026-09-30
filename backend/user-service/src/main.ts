@@ -7,7 +7,7 @@ import { Logger } from 'nestjs-pino';
 import { ValidationError, ValidationPipe } from '@nestjs/common';
 import { ValidationFieldException } from './presentation/errors/validationField.error';
 import '@packages/common';
-import { RabbitMqService } from '@packages/messaging';
+import { AUTH_QUEUES, RabbitMqService } from '@packages/messaging';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
@@ -30,7 +30,7 @@ async function bootstrap() {
   });
 
   app.connectMicroservice<MicroserviceOptions>(
-    rabbitMqService.getOptions('AUTH_SERVICE_QUEUE', false),
+    rabbitMqService.getOptions(AUTH_QUEUES.ACCOUNT_EVENT, false),
   );
 
   app.useGlobalPipes(

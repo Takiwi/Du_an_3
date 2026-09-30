@@ -8,9 +8,12 @@ import { ClientProxy } from '@nestjs/microservices';
 export class AnimeEventService implements IAnimeEvent {
   constructor(@Inject('ANIME_EVENT') private readonly rabbitMQ: ClientProxy) {}
 
-  updated(anime: Anime, categoriesName: string[], description: string) {
+  updated(
+    anime: Anime,
+    categoriesName: string[],
+    description: string | null | undefined,
+  ) {
     const data = EventMapper.updatedAnimeEventMapper(
-      'anime.updated',
       anime,
       categoriesName,
       description,
@@ -20,14 +23,13 @@ export class AnimeEventService implements IAnimeEvent {
   }
 
   deleted(animeId: string) {
-    const data = EventMapper.DeletedAnimeEventMapper(animeId, 'anime.deleted');
+    const data = EventMapper.DeletedAnimeEventMapper(animeId);
 
     this.rabbitMQ.emit(data.event, data);
   }
 
-  created(anime: Anime, categoriesName: string[], description: string) {
+  created(anime: Anime, categoriesName: string[], description: string | null) {
     const data = EventMapper.createdAnimeEventMapper(
-      'anime.created',
       anime,
       categoriesName,
       description,

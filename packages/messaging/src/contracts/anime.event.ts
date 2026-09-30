@@ -3,6 +3,20 @@ import { createEventSchema } from "./base.event";
 
 export const ANIME_CREATED_EVENT_VERSION = 1;
 
+export const ANIME_EXCHANGE = {
+  ANIME_TOPIC: "anime.topic",
+};
+
+export const ANIME_QUEUES = {
+  ANIME_EVENT: "ANIME_SERVICE_QUEUE",
+};
+
+export const ANIME_EVENT = {
+  CREATED: "anime.created",
+  UPDATED: "anime.updated",
+  DELETED: "anime.deleted",
+};
+
 export const createdAnimeSchema = z.object({
   id: z.uuidv4(),
   title: z.string(),
@@ -26,7 +40,7 @@ export type CreatedAnimeEvent = z.infer<typeof createdAnimeEvent>;
 export const updatedAnimeEvent = createEventSchema(
   createdAnimeSchema.partial().required({ id: true }),
 );
-export type UpdateAnimeEvent = z.infer<typeof updatedAnimeEvent>;
+export type UpdatedAnimeEvent = z.infer<typeof updatedAnimeEvent>;
 
 // deleted anime
 export const deletedAnimeEvent = createEventSchema(

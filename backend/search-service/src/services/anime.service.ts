@@ -4,7 +4,7 @@ import {
   CreatedAnimeEvent,
   DeletedAnimeEvent,
   UpdatedAnimeEvent,
-} from '@packages/contracts';
+} from '@packages/messaging';
 
 @Injectable()
 export class AnimeService implements OnModuleInit {

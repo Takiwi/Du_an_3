@@ -5,6 +5,7 @@ import {
   CreatedAccountEvent,
   deletedAccountEvent,
   DeletedAccountEvent,
+  ACCOUNT_EVENT,
 } from '@packages/messaging';
 import { AppError } from '@packages/pattern';
 import { randomUUID } from 'crypto';
@@ -12,11 +13,9 @@ import { err, ok, Result } from 'neverthrow';
 
 export class EventMapper {
   static toDeletedAccountEvent(
-    source: string,
-    event: string,
     accountId: string,
   ): Result<DeletedAccountEvent, AppError> {
-    const envelope = this.enveloper(source, event);
+    const envelope = this.enveloper(ACCOUNT_EVENT.DELETED);
 
     const eventData = deletedAccountEvent.safeParse({
       data: {
@@ -32,11 +31,9 @@ export class EventMapper {
   }
 
   static toCreatedAccountEvent(
-    source: string,
-    event: string,
     account: Account,
   ): Result<CreatedAccountEvent, AppError> {
-    const envelope = this.enveloper(source, event);
+    const envelope = this.enveloper(ACCOUNT_EVENT.CREATED);
 
     const eventData = createdAccountEvent.safeParse({
       data: {
@@ -52,14 +49,14 @@ export class EventMapper {
     return ok(eventData.data);
   }
 
-  private static enveloper(source: string, event: string) {
+  private static enveloper(event: string) {
     const eventId = randomUUID();
 
     return {
       eventId,
       version: ACCOUNT_EVENT_SCHEMA_VERSION,
       event,
-      source,
+      source: 'Auth-service',
       occurredAt: new Date().toLocaleDateString(),
     };
   }

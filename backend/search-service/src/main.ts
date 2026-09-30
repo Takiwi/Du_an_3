@@ -3,9 +3,11 @@ import { AppModule } from './app.module';
 import { MicroserviceOptions, Transport } from '@nestjs/microservices';
 import { PROTO_PACKAGES, PROTO_PATHS } from '@packages/grpc-contracts';
 import { Logger } from 'nestjs-pino';
+import { ANIME_QUEUES, RabbitMqService } from '@packages/messaging';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
+  const rabbitMqService = app.get(RabbitMqService);
 
   app.useLogger(app.get(Logger));
 
@@ -18,16 +20,9 @@ async function bootstrap() {
     },
   });
 
-  app.connectMicroservice<MicroserviceOptions>({
-    transport: Transport.RMQ,
-    options: {
-      urls: ['amqp://admin:admin@localhost:5672'],
-      queue: 'Search queue',
-      queueOptions: {
-        durable: true,
-      },
-    },
-  });
+  app.connectMicroservice<MicroserviceOptions>(
+    rabbitMqService.getOptions(ANIME_QUEUES.ANIME_EVENT, false),
+  );
 
   await app.startAllMicroservices();
   await app.listen(process.env.PORT ?? 3004);

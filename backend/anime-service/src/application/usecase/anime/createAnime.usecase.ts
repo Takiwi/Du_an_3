@@ -19,7 +19,7 @@ import {
   CATEGORY_REPOSITORY_TOKEN,
   type ICategoryRepository,
 } from '@domain/repositories/ICategory.repository';
-import { FranchiseId } from '@domain/value-objects/franchiseId.vo';
+import { CreateFranchiseUseCase } from '../franchise/createFranchise.usecase';
 
 @Injectable()
 export class CreateAnimeUseCase {
@@ -32,6 +32,7 @@ export class CreateAnimeUseCase {
     private readonly unitOfWork: IUnitOfWork,
     @Inject(ANIME_EVENT_TOKEN)
     private readonly animeEvent: IAnimeEvent,
+    private readonly createFranchiseUseCase: CreateFranchiseUseCase,
   ) {}
 
   async execute(dto: CreateAnimeInput): Promise<Result<Anime, AppError>> {
@@ -54,19 +55,22 @@ export class CreateAnimeUseCase {
       if (result.isErr()) return err(result.error);
 
       // Use this if it is part of a franchise system.
-      if (dto.franchiseId) {
-        const franchiseId = FranchiseId.create(dto.franchiseId);
+      if (dto.franchiseName) {
+        const result = await this.createFranchiseUseCase.execute({
+          anime: [],
+          description: dto.franchiseDescription,
+          name: dto.franchiseName,
+        });
 
-        if (franchiseId.isErr()) return err(franchiseId.error);
-
-        return await this.animeRepository.insertAnimeWithFranchise(
-          dto.franchiseId,
-          anime,
-          dto.description,
-        );
+        if (result.isErr()) {
+          return err(result.error);
+        }
       }
 
-      return await this.animeRepository.insertAnime(anime, dto.description);
+      return await this.animeRepository.insertAnime(
+        anime,
+        dto.animeDescription,
+      );
     });
 
     if (result.isErr()) return err(result.error);
@@ -84,7 +88,11 @@ export class CreateAnimeUseCase {
 
     const categoriesName = categories.map((cate) => cate.getName());
 
-    this.animeEvent.created(rawAnime.value, categoriesName, dto.description);
+    this.animeEvent.created(
+      rawAnime.value,
+      categoriesName,
+      dto.animeDescription,
+    );
 
     return ok(rawAnime.value);
   }

@@ -19,7 +19,7 @@ export class AnimeRepository implements IAnimeRepository {
   async insertAnimeWithFranchise(
     franchiseId: string,
     anime: Anime,
-    description: string | undefined,
+    description: string | null,
   ): Promise<Result<void, AppError>> {
     const season = anime.getReleaseSchedule().getSeason();
     const releaseDate = anime.getReleaseSchedule().getReleaseDate();
@@ -92,7 +92,7 @@ export class AnimeRepository implements IAnimeRepository {
 
   async updateAnime(
     anime: Anime,
-    description: string | undefined,
+    description: string | null,
   ): Promise<Result<void, AppError>> {
     const releaseDate = anime.getReleaseSchedule().getReleaseDate();
     const season = anime.getReleaseSchedule().getSeason();

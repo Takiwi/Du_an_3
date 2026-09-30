@@ -14,7 +14,6 @@ import { PrismaUnitOfWork } from '@infrastructure/services/prismaUnitOfWork.serv
 import { AnimeSearch } from '@infrastructure/services/animeSearch.service';
 import { ANIME_SEARCH } from '@application/ports/IAnimeSearch.port';
 import { PrismaTransaction } from '@infrastructure/services/prisma-transaction-context.service';
-import { RabbitMqModule } from './modules/rabbitMq.module';
 import { APP_FILTER } from '@nestjs/core';
 import { AnimeExceptionFilter } from '@presentation/filters/animeExceptions.filter';
 import { AppLoggerModule } from '@packages/logging';
@@ -27,20 +26,25 @@ import { ANIME_EVENT_TOKEN } from '@application/ports/IAnimeEvent.port';
 import { AnimeEventService } from '@infrastructure/services/animeEvent.service';
 import { CATEGORY_REPOSITORY_TOKEN } from '@domain/repositories/ICategory.repository';
 import { CategoryRepository } from '@infrastructure/repositories/category.repository';
+import { FRANCHISE_REPOSITORY } from '@domain/repositories/IFranchise.repository';
+import { FranchiseRepository } from '@infrastructure/repositories/franchise.repository';
+import { CreateFranchiseUseCase } from '@application/usecase/franchise/createFranchise.usecase';
+import { RabbitMqModule } from '@packages/messaging';
 
 @Module({
   imports: [
     ClsModule,
-    RabbitMqModule,
     AppLoggerModule.forRoot('anime-service'),
     ConfigModule.forRoot({
       isGlobal: true,
       load: [appConfig, prismaDatabaseConfig, rabbitmqConfig, redisConfig],
     }),
     RedisModule.registerAsync(),
+    RabbitMqModule.register({ name: 'ANIME_SERVICE' }),
   ],
   controllers: [AnimeController],
   providers: [
+    { provide: FRANCHISE_REPOSITORY, useClass: FranchiseRepository },
     { provide: APP_FILTER, useClass: AnimeExceptionFilter },
     { provide: ANIME_REPOSITORY, useClass: AnimeRepository },
     { provide: TRANSACTION_ROLLBACK_ERROR, useClass: PrismaUnitOfWork },
@@ -53,6 +57,7 @@ import { CategoryRepository } from '@infrastructure/repositories/category.reposi
     CreateAnimeUseCase,
     UpdateAnimeUseCase,
     DeleteAnimeUseCase,
+    CreateFranchiseUseCase,
   ],
   exports: [PrismaService],
 })

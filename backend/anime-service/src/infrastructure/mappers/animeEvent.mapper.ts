@@ -1,26 +1,23 @@
 import { Anime } from '@domain/entities/anime/anime.entity';
 import {
   ANIME_CREATED_EVENT_VERSION,
-  CreatedAnimeEventSchema,
-  DeletedAnimeEventSchema,
-  UpdatedAnimeEventSchema,
-} from '@packages/contracts';
+  ANIME_EVENT,
+  createdAnimeEvent,
+  deletedAnimeEvent,
+  updatedAnimeEvent,
+} from '@packages/messaging';
 import { AppError } from '@packages/pattern';
 import { randomUUID } from 'crypto';
 
 export class EventMapper {
   static createdAnimeEventMapper = (
-    event: string,
     anime: Anime,
     categoriesName: string[],
-    description: string,
+    description: string | null,
   ) => {
-    const eventId = randomUUID();
+    const envelope = this.enveloper(ANIME_EVENT.CREATED);
 
-    const createdEvent = CreatedAnimeEventSchema(eventId, event).safeParse({
-      eventId,
-      version: ANIME_CREATED_EVENT_VERSION,
-      event: event,
+    const createdEvent = createdAnimeEvent.safeParse({
       data: {
         id: anime.getId().toString(),
         title: anime.getTitle(),
@@ -35,6 +32,7 @@ export class EventMapper {
         releaseDate: anime.getReleaseSchedule().getReleaseDate(),
         description: description,
       },
+      ...envelope,
     });
 
     if (createdEvent.error)
@@ -44,17 +42,13 @@ export class EventMapper {
   };
 
   static updatedAnimeEventMapper = (
-    event: string,
     anime: Anime,
     categoriesName: string[],
-    description: string,
+    description: string | null | undefined,
   ) => {
-    const eventId = randomUUID();
+    const envelope = this.enveloper(ANIME_EVENT.UPDATED);
 
-    const updatedEvent = UpdatedAnimeEventSchema(eventId, event).safeParse({
-      eventId,
-      version: ANIME_CREATED_EVENT_VERSION,
-      event: event,
+    const updatedEvent = updatedAnimeEvent.safeParse({
       data: {
         id: anime.getId().toString(),
         title: anime.getTitle(),
@@ -69,6 +63,7 @@ export class EventMapper {
         releaseDate: anime.getReleaseSchedule().getReleaseDate(),
         description: description,
       },
+      ...envelope,
     });
 
     if (updatedEvent.error) {
@@ -78,16 +73,14 @@ export class EventMapper {
     return updatedEvent.data;
   };
 
-  static DeletedAnimeEventMapper = (id: string, event: string) => {
-    const eventId = randomUUID();
+  static DeletedAnimeEventMapper = (id: string) => {
+    const envelope = this.enveloper(ANIME_EVENT.DELETED);
 
-    const deletedEvent = DeletedAnimeEventSchema(eventId, event).safeParse({
-      eventId,
-      event,
-      version: ANIME_CREATED_EVENT_VERSION,
+    const deletedEvent = deletedAnimeEvent.safeParse({
       data: {
         id,
       },
+      ...envelope,
     });
 
     if (deletedEvent.error)
@@ -95,4 +88,16 @@ export class EventMapper {
 
     return deletedEvent.data;
   };
+
+  private static enveloper(event: string) {
+    const eventId = randomUUID();
+
+    return {
+      eventId,
+      version: ANIME_CREATED_EVENT_VERSION,
+      event,
+      source: 'Anime-service',
+      occurredAt: new Date().toLocaleDateString(),
+    };
+  }
 }
