@@ -75,12 +75,17 @@ export class CreateAnimeDto implements CreateAnimeInput {
   @ApiProperty({ example: 'Anime 1 ...' })
   @IsOptional()
   @IsString({ message: 'This is must be a string' })
-  franchiseId?: string;
+  description: string | null;
 
-  @ApiProperty({ example: 'Anime 1 ...' })
+  @ApiProperty({ example: `Franchise anime ...` })
   @IsOptional()
   @IsString({ message: 'This is must be a string' })
-  description?: string;
+  franchiseName: string | null;
+
+  @ApiProperty({ example: `This anime is too PEAK ...` })
+  @IsOptional()
+  @IsString({ message: 'This is must be a string' })
+  franchiseDescription: string | null;
 
   constructor(
     title: string,
@@ -94,8 +99,9 @@ export class CreateAnimeDto implements CreateAnimeInput {
     categories: string[],
     releaseDate: Date | null,
     isPublished: boolean,
-    franchiseId?: string,
-    description?: string,
+    description: string | null,
+    franchiseName: string | null,
+    franchiseDescription: string | null,
   ) {
     this.title = title;
     this.author = author;
@@ -108,7 +114,8 @@ export class CreateAnimeDto implements CreateAnimeInput {
     this.categories = categories;
     this.releaseDate = releaseDate;
     this.isPublished = isPublished;
-    this.franchiseId = franchiseId;
     this.description = description;
+    this.franchiseName = franchiseName;
+    this.franchiseDescription = franchiseDescription;
   }
 }

@@ -21,4 +21,8 @@ export class AnimeId extends EntityId {
   static reconstitute(id: string) {
     return new AnimeId(id);
   }
+
+  toString(): string {
+    return this.id;
+  }
 }

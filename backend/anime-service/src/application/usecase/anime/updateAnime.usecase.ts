@@ -50,7 +50,7 @@ export class UpdateAnimeUseCase {
     }
 
     // check business logic
-    const { animeDescription, ...newData } = input;
+    const { description, ...newData } = input;
     const updateAnime = anime.update(newData);
 
     if (updateAnime.isErr()) return err(updateAnime.error);
@@ -59,7 +59,7 @@ export class UpdateAnimeUseCase {
     const result = await this.unitOfWork.runInTransaction(async () => {
       return await this.animeRepository.updateAnime(
         updateAnime.value,
-        animeDescription,
+        description,
       );
     });
 
@@ -79,11 +79,7 @@ export class UpdateAnimeUseCase {
     const categoriesName = categories.map((cate) => cate.getName());
 
     // event
-    this.animeEvent.updated(
-      updateAnime.value,
-      categoriesName,
-      animeDescription,
-    );
+    this.animeEvent.updated(updateAnime.value, categoriesName, description);
 
     return ok(anime);
   }

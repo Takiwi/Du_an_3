@@ -6,7 +6,9 @@ import { ClientProxy } from '@nestjs/microservices';
 
 @Injectable()
 export class AnimeEventService implements IAnimeEvent {
-  constructor(@Inject('ANIME_EVENT') private readonly rabbitMQ: ClientProxy) {}
+  constructor(
+    @Inject('ANIME_SERVICE') private readonly rabbitMQ: ClientProxy,
+  ) {}
 
   updated(
     anime: Anime,

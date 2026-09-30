@@ -10,11 +10,12 @@ export interface CreateAnimeInput {
   categories: string[];
   releaseDate: Date | null;
   isPublished: boolean;
-  animeDescription: string | null;
-  franchiseDescription: string | null;
-  franchiseName: string | null;
+  description: string | null;
 }
 
-export type UpdateAnimeInput = Partial<
-  Omit<CreateAnimeInput, 'franchiseDescription' | 'franchiseName'>
->;
+export type UpdateAnimeInput = Partial<CreateAnimeInput>;
+
+export interface AnimeWithFranchiseInput extends CreateAnimeInput {
+  franchiseName: string | null;
+  franchiseDescription: string | null;
+}

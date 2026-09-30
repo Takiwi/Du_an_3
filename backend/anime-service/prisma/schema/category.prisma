@@ -3,7 +3,7 @@ model Category {
 
     animeCategories AnimeCategory[]
 
-    title String @db.VarChar(255)
+    title String @db.VarChar(255) @unique
     description String? @db.VarChar(255)
 
     @@map("Categories")

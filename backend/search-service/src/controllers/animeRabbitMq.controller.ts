@@ -1,10 +1,5 @@
 import { Controller, Inject } from '@nestjs/common';
-import {
-  Ctx,
-  MessagePattern,
-  Payload,
-  RmqContext,
-} from '@nestjs/microservices';
+import { Ctx, EventPattern, Payload, RmqContext } from '@nestjs/microservices';
 import {
   ANIME_EVENT,
   createdAnimeEvent,
@@ -27,7 +22,7 @@ export class AnimeRabbitMqController {
     private readonly rabbitMqService: RabbitMqService,
   ) {}
 
-  @MessagePattern(ANIME_EVENT.CREATED)
+  @EventPattern(ANIME_EVENT.CREATED)
   async animeCreated(
     @Payload() data: CreatedAnimeEvent, // It still defaults to a JSON string instead of the configured data type.
     @Ctx() context: RmqContext,
@@ -41,10 +36,12 @@ export class AnimeRabbitMqController {
 
     await this.animeService.indexAnime(anime.data);
 
+    this.rabbitMqService.ack(context);
+
     this.logger.info(`Create ${anime.data.data.id}`);
   }
 
-  @MessagePattern(ANIME_EVENT.UPDATED)
+  @EventPattern(ANIME_EVENT.UPDATED)
   async animeUpdated(
     @Payload() data: UpdatedAnimeEvent,
     @Ctx() context: RmqContext,
@@ -61,7 +58,7 @@ export class AnimeRabbitMqController {
     this.logger.info(`Update ${anime.data.data.id}`);
   }
 
-  @MessagePattern(ANIME_EVENT.DELETED)
+  @EventPattern(ANIME_EVENT.DELETED)
   async animeDeleted(
     @Payload() data: DeletedAnimeEvent,
     @Ctx() context: RmqContext,

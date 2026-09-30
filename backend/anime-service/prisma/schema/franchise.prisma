@@ -1,6 +1,6 @@
 model Franchise {
   id          String   @id @default(uuid())
-  name        String    
+  name        String   @unique
   description String?  @db.Text
 
   createdAt   DateTime @default(now())

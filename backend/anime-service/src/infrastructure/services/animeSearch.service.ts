@@ -7,7 +7,9 @@ import { lastValueFrom } from 'rxjs';
 
 @Injectable()
 export class AnimeSearch implements IAnimeSearch {
-  constructor(@Inject('ANIME_EVENT') private readonly rabbitMQ: ClientProxy) {}
+  constructor(
+    @Inject('ANIME_SERVICE') private readonly rabbitMQ: ClientProxy,
+  ) {}
 
   index(anime: Anime): Promise<void> {
     throw new Error('Method not implemented.');

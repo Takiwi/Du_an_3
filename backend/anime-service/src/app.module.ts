@@ -12,7 +12,7 @@ import { AnimeRepository } from '@infrastructure/repositories/anime.respository'
 import { TRANSACTION_ROLLBACK_ERROR } from '@application/ports/IUnitOfWork.port';
 import { PrismaUnitOfWork } from '@infrastructure/services/prismaUnitOfWork.service';
 import { AnimeSearch } from '@infrastructure/services/animeSearch.service';
-import { ANIME_SEARCH } from '@application/ports/IAnimeSearch.port';
+import { ANIME_SEARCH_EVENT } from '@application/ports/IAnimeSearch.port';
 import { PrismaTransaction } from '@infrastructure/services/prisma-transaction-context.service';
 import { APP_FILTER } from '@nestjs/core';
 import { AnimeExceptionFilter } from '@presentation/filters/animeExceptions.filter';
@@ -23,13 +23,16 @@ import { RedisCache } from '@infrastructure/services/redisCache.service';
 import { UpdateAnimeUseCase } from '@application/usecase/anime/updateAnime.usecase';
 import { DeleteAnimeUseCase } from '@application/usecase/anime/deleteAnime.usecase';
 import { ANIME_EVENT_TOKEN } from '@application/ports/IAnimeEvent.port';
-import { AnimeEventService } from '@infrastructure/services/animeEvent.service';
 import { CATEGORY_REPOSITORY_TOKEN } from '@domain/repositories/ICategory.repository';
 import { CategoryRepository } from '@infrastructure/repositories/category.repository';
 import { FRANCHISE_REPOSITORY } from '@domain/repositories/IFranchise.repository';
 import { FranchiseRepository } from '@infrastructure/repositories/franchise.repository';
 import { CreateFranchiseUseCase } from '@application/usecase/franchise/createFranchise.usecase';
 import { RabbitMqModule } from '@packages/messaging';
+import { CqrsModule } from '@nestjs/cqrs';
+import { UpdateFranchiseUseCase } from '@application/usecase/franchise/updateFranchise.usecase';
+import { CreateAnimeWithFranchiseUseCase } from '@application/usecase/anime/createAnimeWithFranchise.usecase';
+import { AnimeEventService } from '@infrastructure/messaging/animeEvent.service';
 
 @Module({
   imports: [
@@ -41,6 +44,7 @@ import { RabbitMqModule } from '@packages/messaging';
     }),
     RedisModule.registerAsync(),
     RabbitMqModule.register({ name: 'ANIME_SERVICE' }),
+    CqrsModule.forRoot(),
   ],
   controllers: [AnimeController],
   providers: [
@@ -48,7 +52,7 @@ import { RabbitMqModule } from '@packages/messaging';
     { provide: APP_FILTER, useClass: AnimeExceptionFilter },
     { provide: ANIME_REPOSITORY, useClass: AnimeRepository },
     { provide: TRANSACTION_ROLLBACK_ERROR, useClass: PrismaUnitOfWork },
-    { provide: ANIME_SEARCH, useClass: AnimeSearch },
+    { provide: ANIME_SEARCH_EVENT, useClass: AnimeSearch },
     { provide: ANIME_EVENT_TOKEN, useClass: AnimeEventService },
     { provide: CATEGORY_REPOSITORY_TOKEN, useClass: CategoryRepository },
     RedisCache,
@@ -58,6 +62,8 @@ import { RabbitMqModule } from '@packages/messaging';
     UpdateAnimeUseCase,
     DeleteAnimeUseCase,
     CreateFranchiseUseCase,
+    UpdateFranchiseUseCase,
+    CreateAnimeWithFranchiseUseCase,
   ],
   exports: [PrismaService],
 })

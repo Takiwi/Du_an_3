@@ -1,8 +1,9 @@
 import { FranchiseId } from '@domain/value-objects/franchiseId.vo';
 import {
   BaseFranchise,
-  CreateWithoutAnime,
+  CreateWithoutId,
   PureFranchise,
+  UpdateFranchiseProps,
 } from './franchise.contract';
 import { err, ok, Result } from 'neverthrow';
 import { AppError } from '@packages/pattern';
@@ -35,7 +36,7 @@ export class Franchise {
     return ok(new Franchise(id.value, props.name, combined.value));
   }
 
-  static createWithoutId(props: CreateWithoutAnime) {
+  static createWithoutId(props: CreateWithoutId) {
     const id = FranchiseId.createId();
 
     if (props.anime.length > 0) {
@@ -59,6 +60,20 @@ export class Franchise {
     const animeIds = props.anime.map((id) => AnimeId.reconstitute(id));
 
     return new Franchise(id, props.name, animeIds);
+  }
+
+  update(props: UpdateFranchiseProps): Result<Franchise, AppError> {
+    const rawData = Object.assign(this, props);
+
+    const newFranchise = Franchise.create({
+      id: rawData.id.toString(),
+      name: rawData.name,
+      anime: rawData.anime,
+    });
+
+    if (newFranchise.isErr()) return err(newFranchise.error);
+
+    return ok(newFranchise.value);
   }
 
   getId() {

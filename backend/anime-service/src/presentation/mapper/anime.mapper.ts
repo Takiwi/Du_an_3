@@ -3,7 +3,7 @@ import { AnimeResponseDto } from '@presentation/dto/responses/animeResponse.dto'
 
 export const animeMapper = (
   anime: Anime,
-  description: string | undefined,
+  description: string | null,
 ): AnimeResponseDto => {
   return {
     id: anime.getId().toString(),

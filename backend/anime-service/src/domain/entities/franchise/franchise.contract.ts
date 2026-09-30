@@ -8,4 +8,6 @@ export interface PureFranchise extends BaseFranchise {
   id: string;
 }
 
-export type CreateWithoutAnime = Omit<BaseFranchise, 'id'>;
+export type CreateWithoutId = Omit<BaseFranchise, 'id'>;
+
+export type UpdateFranchiseProps = Partial<CreateWithoutId>;

@@ -1,6 +1,5 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
-import { Transport, MicroserviceOptions } from '@nestjs/microservices';
 import { ValidationError, ValidationPipe } from '@nestjs/common';
 import { ValidationFieldException } from '@presentation/errors/validationField.error';
 import { Logger } from 'nestjs-pino';
@@ -30,20 +29,6 @@ async function bootstrap() {
       },
     }),
   );
-
-  app.connectMicroservice<MicroserviceOptions>({
-    transport: Transport.RMQ,
-    options: {
-      urls: ['amqp://admin:admin@localhost:5672'],
-      queue: 'Anime queue',
-      queueOptions: {
-        durable: true,
-      },
-    },
-  });
-
-  // rabbitMQ
-  await app.startAllMicroservices();
 
   await app.listen(process.env.PORT ?? 3002);
 }

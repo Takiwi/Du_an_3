@@ -1,24 +1,25 @@
 import { Body, Controller, Delete, Param, Patch, Post } from '@nestjs/common';
 import { ApiCommonErrors } from '@packages/api-docs';
 import { CreateAnimeDto } from '../dto/requests/createAnime.dto';
-import { CreateAnimeUseCase } from '@application/usecase/anime/createAnime.usecase';
 import { animeMapper } from '@presentation/mapper/anime.mapper';
 import { UpdateAnimeUseCase } from '@application/usecase/anime/updateAnime.usecase';
 import { UpdateAnimeDto } from '@presentation/dto/requests/updateAnime.dto';
 import { DeleteAnimeUseCase } from '@application/usecase/anime/deleteAnime.usecase';
+import { CreateAnimeWithFranchiseUseCase } from '@application/usecase/anime/createAnimeWithFranchise.usecase';
 
 @ApiCommonErrors()
 @Controller('anime')
 export class AnimeController {
   constructor(
-    private readonly createAnimeUseCase: CreateAnimeUseCase,
+    private readonly createAnimeWithFranchiseUseCase: CreateAnimeWithFranchiseUseCase,
     private readonly updateAnimeUseCase: UpdateAnimeUseCase,
     private readonly deleteAnimeUseCase: DeleteAnimeUseCase,
   ) {}
 
   @Post('create')
   async create(@Body() createAnimeDto: CreateAnimeDto) {
-    const result = await this.createAnimeUseCase.execute(createAnimeDto);
+    const result =
+      await this.createAnimeWithFranchiseUseCase.execute(createAnimeDto);
 
     if (result.isErr()) throw result.error;
 

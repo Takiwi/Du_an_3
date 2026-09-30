@@ -16,6 +16,21 @@ export class AnimeRepository implements IAnimeRepository {
     private readonly prismaTransaction: PrismaTransaction,
   ) {}
 
+  async findMyById(ids: AnimeId[]): Promise<Anime[]> {
+    const results = await this.client.anime.findMany({
+      where: { id: { in: ids.map((id) => id.toString()) } },
+      include: { categories: { select: { categoryId: true } } },
+    });
+
+    // const categories = results.map((result) => result.categories);
+
+    return results.map((result) => {
+      const categories = result.categories.map((cate) => cate.categoryId);
+
+      return Anime.reconstitute({ ...result, categories });
+    });
+  }
+
   async insertAnimeWithFranchise(
     franchiseId: string,
     anime: Anime,

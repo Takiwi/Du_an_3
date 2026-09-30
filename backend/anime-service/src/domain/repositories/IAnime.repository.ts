@@ -14,6 +14,7 @@ export interface IAnimeRepository {
     author: string[],
     studio: string[],
   ): Promise<Result<Anime | null, AppError>>;
+  findMyById(ids: AnimeId[]): Promise<Anime[]>;
 
   insertAnime(
     anime: Anime,
