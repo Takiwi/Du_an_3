@@ -10,7 +10,6 @@ import { err, ok, Result } from 'neverthrow';
 import { AppError } from '@packages/pattern';
 import { AnimeId } from '@domain/value-objects/animeId.vo';
 import { CategoryId } from '@domain/value-objects/categoryId.vo';
-import { FranchiseId } from '@domain/value-objects/franchiseId.vo';
 import { ReleaseSchedule } from '@domain/value-objects/releaseSchedule.vo';
 
 export class Anime {
@@ -25,7 +24,6 @@ export class Anime {
   private views: number;
   private rating: number;
   private isPublished: boolean;
-  private franchiseId: FranchiseId | null;
 
   private constructor(
     id: AnimeId,
@@ -39,7 +37,6 @@ export class Anime {
     views: number,
     rating: number,
     isPublished: boolean,
-    franchiseId: FranchiseId | null,
   ) {
     this.id = id;
     this.title = title.toLowerCase();
@@ -52,7 +49,6 @@ export class Anime {
     this.views = views;
     this.rating = rating;
     this.isPublished = isPublished;
-    this.franchiseId = franchiseId;
   }
 
   static create(props: FullAnime): Result<Anime, AppError> {
@@ -81,15 +77,6 @@ export class Anime {
       return err(new AppError('INVALIDtype', `Invalid type ${props.type}`));
     }
 
-    let franchiseId: FranchiseId | null = null;
-
-    if (props.franchiseId) {
-      const franchiseIdResult = FranchiseId.create(props.franchiseId);
-
-      if (franchiseIdResult.isErr()) return err(franchiseIdResult.error);
-      franchiseId = franchiseIdResult.value;
-    }
-
     return ok(
       new Anime(
         id,
@@ -103,7 +90,6 @@ export class Anime {
         props.views,
         props.rating,
         props.isPublished,
-        franchiseId,
       ),
     );
   }
@@ -133,7 +119,6 @@ export class Anime {
         defaultView,
         defaultRating,
         defaultIsPublic,
-        null,
       ),
     );
   }
@@ -147,9 +132,6 @@ export class Anime {
       props.season,
       props.releaseDate,
     );
-    const franchiseId = props.franchiseId
-      ? FranchiseId.reconstitute(props.franchiseId)
-      : null;
 
     return new Anime(
       id,
@@ -163,7 +145,6 @@ export class Anime {
       props.views,
       props.rating,
       props.isPublished,
-      franchiseId,
     );
   }
 
@@ -255,9 +236,5 @@ export class Anime {
 
   getIsPublic() {
     return this.isPublished;
-  }
-
-  getFranchiseId() {
-    return this.franchiseId;
   }
 }

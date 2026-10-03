@@ -15,7 +15,6 @@ export interface FullAnime extends BaseAnime {
   rating: number;
   isPublished: boolean;
   releaseDate: Date | null;
-  franchiseId?: string | null;
 }
 
 export interface PureAnime extends FullAnime {

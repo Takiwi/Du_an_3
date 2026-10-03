@@ -1,0 +1,14 @@
+model Episode {
+    id String @id
+    title String?
+
+    duration Int
+    episodeNumber Decimal
+    url String?
+
+    animeId String
+    anime Anime @relation(fields: [animeId], references: [id], onDelete: Cascade)
+
+    @@unique([animeId, episodeNumber])
+    @@index([animeId])
+}

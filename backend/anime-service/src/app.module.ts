@@ -33,6 +33,10 @@ import { CqrsModule } from '@nestjs/cqrs';
 import { UpdateFranchiseUseCase } from '@application/usecase/franchise/updateFranchise.usecase';
 import { CreateAnimeWithFranchiseUseCase } from '@application/usecase/anime/createAnimeWithFranchise.usecase';
 import { AnimeEventService } from '@infrastructure/messaging/animeEvent.service';
+import { CreateEpisodeUseCase } from '@application/usecase/episode/createEpisode.use.case';
+import { UpdateEpisodeUseCase } from '@application/usecase/episode/updateEpisode.usecase';
+import { EPISODE_REPOSITORY } from '@domain/repositories/IEpisode.repository';
+import { EpisodeRepository } from '@infrastructure/repositories/episode.repository';
 
 @Module({
   imports: [
@@ -48,6 +52,7 @@ import { AnimeEventService } from '@infrastructure/messaging/animeEvent.service'
   ],
   controllers: [AnimeController],
   providers: [
+    { provide: EPISODE_REPOSITORY, useClass: EpisodeRepository },
     { provide: FRANCHISE_REPOSITORY, useClass: FranchiseRepository },
     { provide: APP_FILTER, useClass: AnimeExceptionFilter },
     { provide: ANIME_REPOSITORY, useClass: AnimeRepository },
@@ -64,6 +69,8 @@ import { AnimeEventService } from '@infrastructure/messaging/animeEvent.service'
     CreateFranchiseUseCase,
     UpdateFranchiseUseCase,
     CreateAnimeWithFranchiseUseCase,
+    CreateEpisodeUseCase,
+    UpdateEpisodeUseCase,
   ],
   exports: [PrismaService],
 })

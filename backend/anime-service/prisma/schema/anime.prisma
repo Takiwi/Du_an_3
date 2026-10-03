@@ -42,6 +42,8 @@ model Anime {
 
   franchises AnimeFranchise[]
 
+  episodes Episode[]
+
   @@unique([title, season, author, studio])
   @@map("Anime")
 }
