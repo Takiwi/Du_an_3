@@ -72,12 +72,12 @@ export class CreateEpisodeUseCase {
         animeId,
         1,
       );
+    } else {
+      isExisted = await this.episodeRepository.findByAnimeIdAndEpisodeNumber(
+        animeId,
+        episode.getEpisodeNumber(),
+      );
     }
-
-    isExisted = await this.episodeRepository.findByAnimeIdAndEpisodeNumber(
-      animeId,
-      episode.getEpisodeNumber(),
-    );
 
     if (isExisted) {
       return err(

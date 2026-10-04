@@ -22,7 +22,10 @@
     "@packages/pattern": "workspace:*"
   },
   "peerDependencies": {
-    "@grpc/grpc-js": "^1.14.4"
+    "@grpc/grpc-js": "^1.14.4",
+    "@nestjs/common": "^11.0.1",
+    "@nestjs/microservices": "11.1.28",
+    "@nestjs/config": "^4.0.4"
   },
   "devDependencies": {
     "@types/node": "^24.13.3",

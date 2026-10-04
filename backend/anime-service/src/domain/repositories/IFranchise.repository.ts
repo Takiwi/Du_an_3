@@ -20,4 +20,6 @@ export interface IFranchiseRepository {
     franchise: Franchise,
     description: string | null | undefined,
   ): Promise<Result<void, AppError>>;
+
+  deleteFranchise(franchiseId: FranchiseId): Promise<Result<void, AppError>>;
 }

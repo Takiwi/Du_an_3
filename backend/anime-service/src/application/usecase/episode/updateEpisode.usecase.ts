@@ -29,7 +29,7 @@ export class UpdateEpisodeUseCase {
     private readonly unitOfWork: IUnitOfWork,
   ) {}
   async execute(input: UpdateEpisodeInput): Promise<Result<Episode, AppError>> {
-    // check episode
+    // check episode id
     const id = EpisodeId.create(input.id);
 
     if (id.isErr()) return err(id.error);
@@ -42,39 +42,48 @@ export class UpdateEpisodeUseCase {
       );
     }
 
-    // check animeId
-    if (input.animeId) {
-      const animeId = AnimeId.create(input.animeId);
-
-      if (animeId.isErr()) return err(animeId.error);
-
-      const anime = await this.animeRepository.findById(animeId.value);
-
-      if (!anime)
-        return err(
-          new AppError('ANIME_NOT_FOUND', `Anime ${input.animeId} not found`),
-        );
-
-      if (anime.getType() === 'MOVIE') {
-        const episode =
-          await this.episodeRepository.findByAnimeIdAndEpisodeNumber(
-            animeId.value,
-            1,
-          );
-
-        if(episode && )
-      }
-
-      // get last episode
-      const lastEpisode = await this.episodeRepository.last(animeId.value);
-
-      input.episodeNumber = lastEpisode ? lastEpisode + 1 : 1;
-    }
-
     //check rule
     const episode = isExisted.update(input);
 
     if (episode.isErr()) return err(episode.error);
+
+    // check animeId
+    const animeId = AnimeId.create(input.animeId);
+
+    if (animeId.isErr()) return err(animeId.error);
+
+    const anime = await this.animeRepository.findById(animeId.value);
+
+    if (!anime)
+      return err(
+        new AppError('ANIME_NOT_FOUND', `Anime ${input.animeId} not found`),
+      );
+
+    // check episode number
+    if (input.episodeNumber) {
+      let episode: Result<Episode | null, AppError>;
+
+      if (anime.getType() === 'MOVIE') {
+        episode = await this.episodeRepository.findByAnimeIdAndEpisodeNumber(
+          animeId.value,
+          1,
+        );
+      } else {
+        episode = await this.episodeRepository.findByAnimeIdAndEpisodeNumber(
+          animeId.value,
+          input.episodeNumber,
+        );
+      }
+
+      if (episode) {
+        return err(
+          new AppError(
+            'UPDATE_MOVIE_CONFLICT',
+            'Each movie consists of only one episode.',
+          ),
+        );
+      }
+    }
 
     // update episode
     const result = await this.unitOfWork.runInTransaction(async () => {

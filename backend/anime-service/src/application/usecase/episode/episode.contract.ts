@@ -8,4 +8,5 @@ export interface CreateEpisodeInput {
 
 export type UpdateEpisodeInput = Partial<CreateEpisodeInput> & {
   id: string;
+  animeId: string;
 };

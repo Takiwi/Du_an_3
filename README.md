@@ -26,3 +26,7 @@
 
 - Elasticsearch: 9200
 - gRPC: 5003
+
+### media service (3005)
+
+- object storage: 8333

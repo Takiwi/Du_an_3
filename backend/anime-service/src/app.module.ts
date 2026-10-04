@@ -37,6 +37,8 @@ import { CreateEpisodeUseCase } from '@application/usecase/episode/createEpisode
 import { UpdateEpisodeUseCase } from '@application/usecase/episode/updateEpisode.usecase';
 import { EPISODE_REPOSITORY } from '@domain/repositories/IEpisode.repository';
 import { EpisodeRepository } from '@infrastructure/repositories/episode.repository';
+import { DeleteEpisodeUseCase } from '@application/usecase/episode/deleteEpisode.usecase';
+import { DeleteFranchiseUseCase } from '@application/usecase/franchise/deleteFranchise.usecase';
 
 @Module({
   imports: [
@@ -66,11 +68,13 @@ import { EpisodeRepository } from '@infrastructure/repositories/episode.reposito
     CreateAnimeUseCase,
     UpdateAnimeUseCase,
     DeleteAnimeUseCase,
+    CreateAnimeWithFranchiseUseCase,
     CreateFranchiseUseCase,
     UpdateFranchiseUseCase,
-    CreateAnimeWithFranchiseUseCase,
+    DeleteFranchiseUseCase,
     CreateEpisodeUseCase,
     UpdateEpisodeUseCase,
+    DeleteEpisodeUseCase,
   ],
   exports: [PrismaService],
 })

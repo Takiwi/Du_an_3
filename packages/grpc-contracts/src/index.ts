@@ -13,3 +13,5 @@ export const PROTO_PACKAGES = {
 };
 
 export * from "./mapper/gRPCError.mapper";
+
+export * from "./gRPC/gRPC.module";

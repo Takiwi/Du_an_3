@@ -1,0 +1,14 @@
+services:
+  object-storage:
+    image: chrislusf/seaweedfs:latest
+    container_name: object-storage
+    command: server -s3
+    ports:
+      - '8333:8333' # S3 API
+      - '9333:9333' # Master API
+      - '8888:8888' # Filer UI/API
+    volumes:
+      - object_storage_data:/data
+
+volumes:
+  object_storage_data:

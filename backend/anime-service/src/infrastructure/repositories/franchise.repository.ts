@@ -15,6 +15,16 @@ export class FranchiseRepository implements IFranchiseRepository {
     private readonly prismaTransaction: PrismaTransaction,
   ) {}
 
+  async deleteFranchise(
+    franchiseId: FranchiseId,
+  ): Promise<Result<void, AppError>> {
+    return await asyncHandlerPrismaError(async () => {
+      await this.client.franchise.delete({
+        where: { id: franchiseId.toString() },
+      });
+    });
+  }
+
   async findByName(name: string): Promise<Result<Franchise | null, AppError>> {
     return await asyncHandlerPrismaError(async () => {
       const result = await this.client.franchise.findUnique({
