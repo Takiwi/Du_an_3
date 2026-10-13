@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { RpcException } from '@nestjs/microservices';
 import { AppError } from '@packages/pattern';
-import { mapAppErrorToGrpc } from '@packages/grpc-contracts';
+import { mapAppErrorToGrpc } from '@packages/grpc';
 import { Observable, throwError } from 'rxjs';
 
 @Injectable()

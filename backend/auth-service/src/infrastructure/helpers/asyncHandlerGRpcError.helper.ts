@@ -1,4 +1,4 @@
-import { mapGRpcError } from '@packages/grpc-contracts';
+import { mapGRpcError } from '@packages/grpc';
 
 export async function asyncHandlerGRpcError<T>(operation: () => Promise<T>) {
   try {

@@ -1,5 +1,5 @@
 {
-  "name": "@packages/grpc-contracts",
+  "name": "@packages/grpc",
   "version": "1.0.0",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -14,7 +14,7 @@
     }
   },
   "scripts": {
-    "build": "tsc -b",
+    "build": "tsc -b && node -e \"require('node:fs').cpSync('src/proto', 'dist/proto', { recursive: true })\"",
     "dev": "tsc -b --watch",
     "clean": "tsc -b --clean"
   },

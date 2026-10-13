@@ -1,0 +1,32 @@
+enum MediaType {
+    IMAGE
+    VIDEO
+}
+
+enum PURPOSE {
+    AVATAR
+    POSTER
+    BANNER
+    EPISODE_VIDEO
+    THUMBNAIL
+}
+
+enum STATUS {
+    PENDING
+    UPLOADING
+    PROCESSING
+    READY
+    FAILED
+}
+
+model MediaAsset {
+    id String @id
+    mediaType MediaType @default(IMAGE)
+    purpose PURPOSE @default(BANNER)
+    status STATUS @default(PENDING)
+    originalObjectKey String 
+    mimeType String
+    size Int
+    createdAt DateTime @default(now())
+    updateAt DateTime @updatedAt
+}

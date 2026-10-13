@@ -33,7 +33,7 @@
     "@packages/authorization": "workspace:*",
     "@packages/common": "workspace:*",
     "@packages/messaging": "workspace:*",
-    "@packages/grpc-contracts": "workspace:*",
+    "@packages/grpc": "workspace:*",
     "@packages/logging": "workspace:*",
     "@packages/pattern": "workspace:*",
     "@packages/request-context": "workspace:*",

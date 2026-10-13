@@ -1,7 +1,7 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { MicroserviceOptions, Transport } from '@nestjs/microservices';
-import { PROTO_PACKAGES, PROTO_PATHS } from '@packages/grpc-contracts';
+import { PROTO_PACKAGES, PROTO_PATHS } from '@packages/grpc';
 import { Logger } from 'nestjs-pino';
 import { ANIME_QUEUES, RabbitMqService } from '@packages/messaging';
 

@@ -27,7 +27,7 @@
     "@nestjs/microservices": "11.1.28",
     "@nestjs/platform-express": "^11.0.1",
     "@packages/messaging": "workspace:*",
-    "@packages/grpc-contracts": "workspace:*",
+    "@packages/grpc": "workspace:*",
     "@packages/logging": "workspace:*",
     "nestjs-pino": "^4.6.1",
     "reflect-metadata": "^0.2.2",
