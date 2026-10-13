@@ -1,4 +1,12 @@
-import { Body, Controller, Delete, Param, Patch, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+} from '@nestjs/common';
 import { ApiCommonErrors } from '@packages/api-docs';
 import { CreateAnimeDto } from '../dto/requests/createAnime.dto';
 import { animeMapper } from '@presentation/mapper/anime.mapper';
@@ -44,4 +52,7 @@ export class AnimeController {
 
     if (result.isErr()) throw result.error;
   }
+
+  @Get('detail')
+  async detail(@Param('id') id: string) {}
 }

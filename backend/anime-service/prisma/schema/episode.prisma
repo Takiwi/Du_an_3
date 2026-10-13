@@ -1,10 +1,19 @@
+enum STATUS {
+    DRAFT
+    PROCESSING
+    READY
+    PUBLISHED
+    FAILED
+}
+
 model Episode {
     id String @id
     title String?
 
     duration Int
     episodeNumber Decimal
-    url String?
+    videoMediaId String?
+    status STATUS @default(DRAFT)
 
     animeId String
     anime Anime @relation(fields: [animeId], references: [id], onDelete: Cascade)

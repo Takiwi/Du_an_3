@@ -2,6 +2,7 @@ import { Episode } from '@domain/entities/episode/episode.entity';
 import { IEpisodeRepository } from '@domain/repositories/IEpisode.repository';
 import { AnimeId } from '@domain/value-objects/animeId.vo';
 import { EpisodeId } from '@domain/value-objects/episodeId.vo';
+import { STATUS } from '@generated/prisma/enums';
 import { PrismaService } from '@infrastructure/database/prisma.service';
 import { asyncHandlerPrismaError } from '@infrastructure/helpers/asyncHandlerPrismaError.helper';
 import { PrismaTransaction } from '@infrastructure/services/prisma-transaction-context.service';
@@ -49,8 +50,9 @@ export class EpisodeRepository implements IEpisodeRepository {
           title: episode.getTitle(),
           episodeNumber: episode.getEpisodeNumber(),
           duration: episode.getDuration(),
-          url: episode.getUrl(),
+          videoMediaId: episode.getVideoMediaId(),
           animeId: animeId.toString(),
+          status: episode.getStatus() as STATUS,
         },
       });
     });
@@ -72,7 +74,7 @@ export class EpisodeRepository implements IEpisodeRepository {
       return Episode.reconstitute({
         ...result,
         episodeNumber: result.episodeNumber.toNumber(),
-        url: result.url,
+        videoMediaId: result.videoMediaId,
       });
     });
   }
@@ -101,8 +103,8 @@ export class EpisodeRepository implements IEpisodeRepository {
           title: episode.getTitle(),
           episodeNumber: episode.getEpisodeNumber(),
           duration: episode.getDuration(),
-          url: episode.getUrl(),
           animeId: animeId.toString(),
+          status: episode.getStatus() as STATUS,
         },
       });
     });

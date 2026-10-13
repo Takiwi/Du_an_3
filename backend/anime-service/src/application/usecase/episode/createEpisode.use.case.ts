@@ -44,8 +44,9 @@ export class CreateEpisodeUseCase {
       Episode.create({
         title: input.title,
         duration: input.duration,
-        url: input.url,
+        videoMediaId: null,
         episodeNumber: input.episodeNumber,
+        status: null,
       }),
     ]);
 

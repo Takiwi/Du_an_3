@@ -11,21 +11,24 @@ export class Episode {
   private readonly id: EpisodeId;
   private title: string | null;
   private episodeNumber: number;
-  private url: string | null;
+  private videoMediaId: string | null;
   private duration: number;
+  private status: string;
 
   private constructor(
     id: EpisodeId,
     title: string | null,
     episodeNumber: number,
-    url: string | null,
+    videoMediaId: string | null,
     duration: number,
+    status: string,
   ) {
     this.id = id;
     this.title = title;
     this.episodeNumber = episodeNumber;
-    this.url = url;
+    this.videoMediaId = videoMediaId;
     this.duration = duration;
+    this.status = status;
   }
 
   static create(props: BaseEpisode): Result<Episode, AppError> {
@@ -49,13 +52,28 @@ export class Episode {
       );
     }
 
+    if (props.status) {
+      if (
+        !['DRAFT', 'PROCESSING', 'READY', 'PUBLISHED', 'FAILED'].includes(
+          props.status,
+        )
+      ) {
+        return err(
+          new AppError('INVALID_STATUS', `Status ${props.status} is invalid`),
+        );
+      }
+    } else {
+      props.status = 'DRAFT';
+    }
+
     return ok(
       new Episode(
         id,
         props.title,
         props.episodeNumber,
-        props.url,
+        props.videoMediaId,
         props.duration,
+        props.status,
       ),
     );
   }
@@ -67,8 +85,9 @@ export class Episode {
       id,
       props.title,
       props.episodeNumber,
-      props.url,
+      props.videoMediaId,
       props.duration,
+      props.status,
     );
   }
 
@@ -79,7 +98,8 @@ export class Episode {
       title: updateData.title,
       episodeNumber: updateData.episodeNumber,
       duration: updateData.duration,
-      url: updateData.url,
+      videoMediaId: updateData.videoMediaId,
+      status: updateData.status,
     });
 
     if (newEpisode.isErr()) return err(newEpisode.error);
@@ -99,11 +119,15 @@ export class Episode {
     return this.episodeNumber;
   }
 
-  getUrl() {
-    return this.url;
+  getVideoMediaId() {
+    return this.videoMediaId;
   }
 
   getDuration() {
     return this.duration;
+  }
+
+  getStatus() {
+    return this.status;
   }
 }

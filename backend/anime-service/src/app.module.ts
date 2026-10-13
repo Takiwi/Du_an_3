@@ -39,6 +39,12 @@ import { EPISODE_REPOSITORY } from '@domain/repositories/IEpisode.repository';
 import { EpisodeRepository } from '@infrastructure/repositories/episode.repository';
 import { DeleteEpisodeUseCase } from '@application/usecase/episode/deleteEpisode.usecase';
 import { DeleteFranchiseUseCase } from '@application/usecase/franchise/deleteFranchise.usecase';
+import {
+  GRpcModule,
+  PROTO_PACKAGES,
+  PROTO_PATHS,
+  GRPC_URL,
+} from '@packages/grpc';
 
 @Module({
   imports: [
@@ -51,6 +57,12 @@ import { DeleteFranchiseUseCase } from '@application/usecase/franchise/deleteFra
     RedisModule.registerAsync(),
     RabbitMqModule.register({ name: 'ANIME_SERVICE' }),
     CqrsModule.forRoot(),
+    GRpcModule.register(
+      'MEDIA_SERVICE',
+      PROTO_PACKAGES.MEDIA,
+      PROTO_PATHS.MEDIA,
+      GRPC_URL.MEDIA,
+    ),
   ],
   controllers: [AnimeController],
   providers: [
