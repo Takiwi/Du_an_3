@@ -1,0 +1,22 @@
+enum OutboxStatus {
+  PENDING
+  PUBLISHED
+}
+
+model OutboxEvent {
+  id            String       @id @default(uuid()) @db.Uuid
+  eventType     String
+  aggregateType String
+  aggregateId   String
+  payload       Json
+
+  status        OutboxStatus @default(PENDING)
+  createdAt     DateTime     @default(now())
+  publishedAt   DateTime?
+  attempts      Int          @default(0)
+  nextAttemptAt DateTime     @default(now())
+  lastError     String?
+
+  @@index([status, nextAttemptAt, createdAt])
+  @@map("outbox_events")
+}

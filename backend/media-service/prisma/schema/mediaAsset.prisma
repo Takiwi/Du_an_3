@@ -24,7 +24,7 @@ model MediaAsset {
     mediaType MediaType @default(IMAGE)
     purpose PURPOSE @default(BANNER)
     status STATUS @default(UPLOADING)
-    originalObjectKey String 
+    originalObjectKey String @unique()
     mimeType String
     size Int
     createdAt DateTime @default(now())

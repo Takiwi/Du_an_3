@@ -1,4 +1,5 @@
 import { MediaAssetEntity } from '@domain/entities/mediaAsset.entity';
+import { MediaAssetId } from '@domain/value-objects/mediaAssetId.vo';
 import { AppError } from '@packages/pattern';
 import { Result } from 'neverthrow';
 
@@ -8,6 +9,6 @@ export interface IMediaAssetRepository {
   findByObjectKey(objectKey: string): Promise<MediaAssetEntity | null>;
 
   changeStatusToUploaded(
-    media: MediaAssetEntity,
+    mediaId: MediaAssetId,
   ): Promise<Result<void, AppError>>;
 }

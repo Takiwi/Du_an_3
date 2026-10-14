@@ -6,7 +6,9 @@ import appConfig from './configs/app.config';
 import { S3Module } from '@packages/s3';
 import { AppLoggerModule } from '@packages/logging';
 import { SQSClient } from '@aws-sdk/client-sqs';
-import { S3UploadEventsConsumer } from './infrastructure/messaging/s3-upload-events.consumer';
+import { ScheduleModule } from '@nestjs/schedule';
+import { S3UploadEventsConsumer } from '@infrastructure/messaging/s3-upload-events.consumer';
+import { RabbitMqModule } from '@packages/messaging';
 
 @Module({
   imports: [
@@ -16,6 +18,8 @@ import { S3UploadEventsConsumer } from './infrastructure/messaging/s3-upload-eve
     }),
     S3Module.register({ name: 'S3_CLIENT' }),
     AppLoggerModule.forRoot('MEDIA_SERVICE'),
+    ScheduleModule.forRoot(),
+    RabbitMqModule.register({ name: 'MEDIA_SERVICE' }),
   ],
   providers: [
     {
