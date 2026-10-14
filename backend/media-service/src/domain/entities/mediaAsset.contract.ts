@@ -1,0 +1,17 @@
+export type MediaType = 'IMAGE' | 'VIDEO';
+export type Purpose =
+  'AVATAR' | 'POSTER' | 'BANNER' | 'EPISODE_VIDEO' | 'THUMBNAIL';
+export type Status =
+  'UPLOADED' | 'UPLOADING' | 'PROCESSING' | 'READY' | 'FAILED';
+
+export interface BaseMediaAsset {
+  mediaType: string;
+  purpose: string;
+  status: string;
+  mimeType: string;
+}
+
+export interface PureMediaAsset extends BaseMediaAsset {
+  id: string;
+  originalObjectKey: string;
+}

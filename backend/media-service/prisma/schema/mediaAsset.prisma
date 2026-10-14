@@ -12,7 +12,7 @@ enum PURPOSE {
 }
 
 enum STATUS {
-    PENDING
+    UPLOADED
     UPLOADING
     PROCESSING
     READY
@@ -23,7 +23,7 @@ model MediaAsset {
     id String @id
     mediaType MediaType @default(IMAGE)
     purpose PURPOSE @default(BANNER)
-    status STATUS @default(PENDING)
+    status STATUS @default(UPLOADING)
     originalObjectKey String 
     mimeType String
     size Int

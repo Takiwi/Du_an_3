@@ -1,0 +1,23 @@
+-- CreateEnum
+CREATE TYPE "MediaType" AS ENUM ('IMAGE', 'VIDEO');
+
+-- CreateEnum
+CREATE TYPE "PURPOSE" AS ENUM ('AVATAR', 'POSTER', 'BANNER', 'EPISODE_VIDEO', 'THUMBNAIL');
+
+-- CreateEnum
+CREATE TYPE "STATUS" AS ENUM ('UPLOADED', 'UPLOADING', 'PROCESSING', 'READY', 'FAILED');
+
+-- CreateTable
+CREATE TABLE "MediaAsset" (
+    "id" TEXT NOT NULL,
+    "mediaType" "MediaType" NOT NULL DEFAULT 'IMAGE',
+    "purpose" "PURPOSE" NOT NULL DEFAULT 'BANNER',
+    "status" "STATUS" NOT NULL DEFAULT 'UPLOADING',
+    "originalObjectKey" TEXT NOT NULL,
+    "mimeType" TEXT NOT NULL,
+    "size" INTEGER NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updateAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "MediaAsset_pkey" PRIMARY KEY ("id")
+);

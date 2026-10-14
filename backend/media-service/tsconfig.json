@@ -1,25 +1,38 @@
 {
+  "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "module": "nodenext",
-    "moduleResolution": "nodenext",
-    "resolvePackageJsonExports": true,
-    "esModuleInterop": true,
-    "isolatedModules": true,
-    "declaration": true,
-    "removeComments": true,
-    "emitDecoratorMetadata": true,
-    "experimentalDecorators": true,
-    "allowSyntheticDefaultImports": true,
-    "target": "ES2023",
-    "sourceMap": true,
     "outDir": "./dist",
+    "rootDir": "./src",
+    "tsBuildInfoFile": "./dist/tsconfig.tsbuildinfo",
+
+    // Thêm 2 mục này vào compilerOptions
     "baseUrl": "./",
-    "incremental": true,
-    "skipLibCheck": true,
-    "strictNullChecks": true,
-    "forceConsistentCasingInFileNames": true,
-    "noImplicitAny": false,
-    "strictBindCallApply": false,
-    "noFallthroughCasesInSwitch": false
-  }
+    "paths": {
+      // Path nội bộ của riêng auth-service (ngắn gọn vì baseUrl đã là ./)
+      "@application/*": ["src/application/*"],
+      "@domain/*": ["src/domain/*"],
+      "@presentation/*": ["src/presentation/*"],
+      "@infrastructure/*": ["src/infrastructure/*"],
+      "@generated/*": ["src/generated/*"],
+
+      // Path trỏ ra các package dùng chung bên ngoài
+      "@packages/pattern/*": ["../../packages/pattern/src/*"],
+      "@packages/request-context/*": ["../../packages/request-context/src/*"],
+      "@packages/logging/*": ["../../packages/logging/src/*"],
+      "@packages/api-docs/*": ["../../packages/api-docs/src/*"],
+      "@packages/grpc": ["../../packages/grpc/src/*"],
+      "@packages/authorization": ["../../packages/authorization/src/*"],
+      "@packages/messaging": ["../../packages/messaging/src/*"]
+    }
+  },
+  "references": [
+    { "path": "../../packages/pattern" },
+    { "path": "../../packages/request-context" },
+    { "path": "../../packages/logging" },
+    { "path": "../../packages/api-docs" },
+    { "path": "../../packages/grpc" },
+    { "path": "../../packages/authorization" }
+  ],
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "test", "dist", "**/*.spec.ts"]
 }

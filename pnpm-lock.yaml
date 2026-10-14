@@ -379,9 +379,18 @@ importers:
       '@nestjs/platform-express':
         specifier: ^11.0.1
         version: 11.1.28(@nestjs/common@11.1.28(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.1.28)
+      '@packages/api-docs':
+        specifier: workspace:*
+        version: link:../../packages/api-docs
       '@packages/logging':
         specifier: workspace:*
         version: link:../../packages/logging
+      '@packages/pattern':
+        specifier: workspace:*
+        version: link:../../packages/pattern
+      '@packages/request-context':
+        specifier: workspace:*
+        version: link:../../packages/request-context
       '@packages/s3':
         specifier: workspace:*
         version: link:../../packages/s3
@@ -394,12 +403,18 @@ importers:
       nestjs-pino:
         specifier: ^4.6.1
         version: 4.6.1(@nestjs/common@11.1.28(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(pino-http@11.0.0)(pino@10.3.1)(rxjs@7.8.2)
+      neverthrow:
+        specifier: ^8.2.0
+        version: 8.2.0
       reflect-metadata:
         specifier: ^0.2.2
         version: 0.2.2
       rxjs:
         specifier: ^7.8.1
         version: 7.8.2
+      sqs-consumer:
+        specifier: ^15.0.4
+        version: 15.0.4(@aws-sdk/client-sqs@3.1149.0)
     devDependencies:
       '@eslint/eslintrc':
         specifier: ^3.2.0
@@ -6484,6 +6499,12 @@ packages:
   sqlstring@2.3.3:
     resolution: {integrity: sha512-qC9iz2FlN7DQl3+wjwn3802RTyjCx7sDvfQEXchwa6CWOx07/WVfh91gBmQ9fahw8snwGEWU3xGzOt4tFyHLxg==}
     engines: {node: '>= 0.6'}
+
+  sqs-consumer@15.0.4:
+    resolution: {integrity: sha512-uK28jPhcwN4UIDh0u7aNTzFjHirMNibAW0folnkHhL8e3RGAt3j5Mh/0rxqmxinzKCOq5SO4dtNCL/lySDpfbQ==}
+    engines: {node: '>=22.0.0'}
+    peerDependencies:
+      '@aws-sdk/client-sqs': ^3.1136.0
 
   stable-hash@0.0.5:
     resolution: {integrity: sha512-+L3ccpzibovGXFK+Ap/f8LOS0ahMrHTf3xu7mMLSpEGU0EO9ucaysSylKo9eRDFNhWve/y275iPmIZ4z39a9iA==}
@@ -13085,6 +13106,13 @@ snapshots:
   sprintf-js@1.0.3: {}
 
   sqlstring@2.3.3: {}
+
+  sqs-consumer@15.0.4(@aws-sdk/client-sqs@3.1149.0):
+    dependencies:
+      '@aws-sdk/client-sqs': 3.1149.0
+      debug: 4.4.3
+    transitivePeerDependencies:
+      - supports-color
 
   stable-hash@0.0.5: {}
 
