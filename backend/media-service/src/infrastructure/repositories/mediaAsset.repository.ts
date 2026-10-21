@@ -1,4 +1,4 @@
-import { MediaAssetEntity } from '@domain/entities/mediaAsset.entity';
+import { MediaAsset } from '@domain/entities/mediaAsset.entity';
 import { IMediaAssetRepository } from '@domain/repositories/IMediaAsset.repository';
 import { MediaAssetId } from '@domain/value-objects/mediaAssetId.vo';
 import { PrismaService } from '@infrastructure/database/prisma.database';
@@ -15,14 +15,33 @@ export class MediaAssetRepository implements IMediaAssetRepository {
     private readonly prismaTransaction: PrismaTransaction,
   ) {}
 
-  async findByObjectKey(objectKey: string): Promise<MediaAssetEntity | null> {
+  async insertMediaAsset(
+    mediaAsset: MediaAsset,
+  ): Promise<Result<MediaAsset, AppError>> {
+    return await asyncHandlerPrismaError(async () => {
+      const result = await this.client.mediaAsset.create({
+        data: {
+          id: mediaAsset.getId().toString(),
+          mimeType: mediaAsset.getMimeType(),
+          originalObjectKey: mediaAsset.getOriginalObjectKey(),
+          mediaType: mediaAsset.getMediaType(),
+          purpose: mediaAsset.getPurpose(),
+          status: mediaAsset.getStatus(),
+        },
+      });
+
+      return MediaAsset.reconstitute(result);
+    });
+  }
+
+  async findByObjectKey(objectKey: string): Promise<MediaAsset | null> {
     const result = await this.client.mediaAsset.findUnique({
       where: {
         originalObjectKey: objectKey,
       },
     });
 
-    return result ? MediaAssetEntity.reconstitute(result) : null;
+    return result ? MediaAsset.reconstitute(result) : null;
   }
 
   async changeStatusToUploaded(

@@ -14,6 +14,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { MEDIA_EVENT } from '@packages/messaging';
 import { AppError } from '@packages/pattern';
 import { err, ok } from 'neverthrow';
+import { ApplicationErrorCode } from '../errors/application.error';
 
 @Injectable()
 export class HandlerUploadedUseCase {
@@ -27,21 +28,24 @@ export class HandlerUploadedUseCase {
   ) {}
 
   async execute(objectKey: string) {
+    // 1. find key
     const media = await this.mediaAssetRepository.findByObjectKey(objectKey);
 
     if (!media) {
       return err(
         new AppError(
-          'MEDIA_ASSET_NOT_FOUND',
+          ApplicationErrorCode.MEDIA_ASSET_NOT_FOUND,
           `Media asset ${objectKey} is not found`,
         ),
       );
     }
 
+    // idempotency
     if (media.getStatus() == 'UPLOADED') {
       return ok();
     }
 
+    // 2. update media asset status
     const result = await this.unitOfWork.runInTransaction(async () => {
       await this.mediaAssetRepository.changeStatusToUploaded(media.getId());
 

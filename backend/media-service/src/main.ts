@@ -1,6 +1,8 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { Logger } from 'nestjs-pino';
+import { ValidationError, ValidationPipe } from '@nestjs/common';
+import { ValidationFieldException } from '@presentation/errors/validationField.error';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
@@ -12,6 +14,23 @@ async function bootstrap() {
 
   // router
   app.setGlobalPrefix('/api/v1');
+
+  app.useGlobalPipes(
+    new ValidationPipe({
+      transform: true,
+      transformOptions: { enableImplicitConversion: true },
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      exceptionFactory: (errors: ValidationError[]) => {
+        const details = errors.map((error) => ({
+          field: error.property,
+          constraints: Object.values(error.constraints ?? {}),
+        }));
+
+        return new ValidationFieldException('Validation failed', details);
+      },
+    }),
+  );
 
   await app.listen(process.env.PORT ?? 3000);
 }

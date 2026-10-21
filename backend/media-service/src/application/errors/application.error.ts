@@ -1,0 +1,4 @@
+export const ApplicationErrorCode = {
+  MEDIA_ASSET_ALREADY_EXISTS: 'MEDIA_ASSET_ALREADY_EXISTS',
+  MEDIA_ASSET_NOT_FOUND: 'MEDIA_ASSET_NOT_FOUND',
+} as const;

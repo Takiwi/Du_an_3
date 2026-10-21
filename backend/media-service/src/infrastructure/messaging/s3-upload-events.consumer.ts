@@ -10,6 +10,7 @@ import { HeadObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { Consumer } from 'sqs-consumer';
 import { type ILogger, LOGGER_TOKEN } from '@packages/logging';
 import { HandlerUploadedUseCase } from '@application/usecases/handlerUploaded.usecase';
+import { AppError } from '@packages/pattern';
 
 @Injectable()
 export class S3UploadEventsConsumer implements OnModuleInit, OnModuleDestroy {
@@ -88,7 +89,10 @@ export class S3UploadEventsConsumer implements OnModuleInit, OnModuleDestroy {
       const bucket = record.s3?.bucket?.name;
       const encodedKey = record.s3?.object?.key;
       if (!bucket || !encodedKey) {
-        throw new Error('S3 upload event is missing its bucket or object key');
+        throw new AppError(
+          'UPLOAD_FAILED',
+          'S3 upload event is missing its bucket or object key',
+        );
       }
 
       const expectedBucket =

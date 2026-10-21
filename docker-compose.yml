@@ -6,3 +6,4 @@ include:
   - ./backend/media-service/docker/docker-compose.db.yml
   - ./backend/search-service/docker/docker-compose.elasticsearch.yml
   - ./docker/docker-compose.rabbitmq.yml
+  - ./backend/stream-service/docker/docker-compose.steam-service.yml

@@ -1,0 +1,11 @@
+**/node_modules
+**/dist
+.git
+frontend
+docs
+**/.env
+**/.vscode
+**/*.tsbuildinfo
+
+backend/*
+!backend/stream-service

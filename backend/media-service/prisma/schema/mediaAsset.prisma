@@ -21,12 +21,12 @@ enum STATUS {
 
 model MediaAsset {
     id String @id
-    mediaType MediaType @default(IMAGE)
-    purpose PURPOSE @default(BANNER)
+    mediaType MediaType
+    purpose PURPOSE
     status STATUS @default(UPLOADING)
     originalObjectKey String @unique()
     mimeType String
-    size Int
+    size BigInt?
     createdAt DateTime @default(now())
     updateAt DateTime @updatedAt
 }

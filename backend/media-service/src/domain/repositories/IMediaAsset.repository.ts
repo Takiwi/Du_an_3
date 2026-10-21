@@ -1,4 +1,4 @@
-import { MediaAssetEntity } from '@domain/entities/mediaAsset.entity';
+import { MediaAsset } from '@domain/entities/mediaAsset.entity';
 import { MediaAssetId } from '@domain/value-objects/mediaAssetId.vo';
 import { AppError } from '@packages/pattern';
 import { Result } from 'neverthrow';
@@ -6,9 +6,13 @@ import { Result } from 'neverthrow';
 export const MEDIA_ASSET_TOKEN = 'IMediaAssetRepository';
 
 export interface IMediaAssetRepository {
-  findByObjectKey(objectKey: string): Promise<MediaAssetEntity | null>;
+  findByObjectKey(objectKey: string): Promise<MediaAsset | null>;
 
   changeStatusToUploaded(
     mediaId: MediaAssetId,
   ): Promise<Result<void, AppError>>;
+
+  insertMediaAsset(
+    mediaAsset: MediaAsset,
+  ): Promise<Result<MediaAsset, AppError>>;
 }

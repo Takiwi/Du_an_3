@@ -15,12 +15,16 @@ import {
   ValidationErrorResponseDto,
 } from '@packages/api-docs';
 import { type ILogger, LOGGER_TOKEN } from '@packages/logging';
-import { ERROR_DEFINITIONS } from '../configs/error.config';
+import {
+  ERROR_DEFINITIONS,
+  ErrorCode,
+  isErrorCode,
+} from '../configs/error.config';
 import { Prisma } from '@generated/prisma/client';
 
 @Injectable()
 @Catch()
-export class AnimeExceptionFilter implements ExceptionFilter {
+export class MediaExceptionFilter implements ExceptionFilter {
   constructor(
     private readonly clsService: ClsService,
     @Inject(LOGGER_TOKEN) private readonly logger: ILogger,
@@ -33,12 +37,12 @@ export class AnimeExceptionFilter implements ExceptionFilter {
     const timestamp = new Date().toISOString();
 
     if (exception instanceof AppError) {
-      const code = exception.code as keyof typeof ERROR_DEFINITIONS;
+      const code = isErrorCode(exception.code)
+        ? exception.code
+        : ErrorCode.INTERNAL_SERVER_ERROR;
       const definition = ERROR_DEFINITIONS[code];
-      const status = definition?.status ?? 400;
-      const finalMessage = definition?.message ?? exception.message;
 
-      const result = new ApiErrorResponseDto(exception.code, finalMessage, {
+      const result = new ApiErrorResponseDto(code, definition.message, {
         requestId: requestId,
         timestamp: timestamp,
       });
@@ -47,7 +51,7 @@ export class AnimeExceptionFilter implements ExceptionFilter {
         `[${request.method}] ${request.url} - ${exception.code} - ${exception.message}`,
       );
 
-      return response.status(status).json(result);
+      return response.status(definition.status).json(result);
     }
 
     if (exception instanceof ValidationFieldException) {
@@ -78,7 +82,17 @@ export class AnimeExceptionFilter implements ExceptionFilter {
     ) {
       this.logger.error(exception.message, exception);
 
-      return response.status(500).json(exception.message);
+      const definition = ERROR_DEFINITIONS[ErrorCode.INTERNAL_SERVER_ERROR];
+
+      return response
+        .status(definition.status)
+        .json(
+          new ApiErrorResponseDto(
+            ErrorCode.INTERNAL_SERVER_ERROR,
+            definition.message,
+            { requestId: requestId, timestamp: timestamp },
+          ),
+        );
     }
 
     if (exception instanceof NotFoundException) {
@@ -90,8 +104,8 @@ export class AnimeExceptionFilter implements ExceptionFilter {
         .status(404)
         .json(
           new ApiErrorResponseDto(
-            'NOT_FOUND',
-            'Not found error',
+            ErrorCode.NOT_FOUND,
+            ERROR_DEFINITIONS[ErrorCode.NOT_FOUND].message,
             { requestId: requestId, timestamp: timestamp },
             true,
           ),
@@ -104,8 +118,8 @@ export class AnimeExceptionFilter implements ExceptionFilter {
       .status(500)
       .json(
         new ApiErrorResponseDto(
-          'INTERNAL_SERVER_ERROR',
-          'An unexpected error occurred. Please try again later.',
+          ErrorCode.INTERNAL_SERVER_ERROR,
+          ERROR_DEFINITIONS[ErrorCode.INTERNAL_SERVER_ERROR].message,
           { requestId: requestId, timestamp: timestamp },
           false,
         ),

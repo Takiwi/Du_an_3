@@ -1,25 +1,32 @@
 {
+  "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "module": "nodenext",
-    "moduleResolution": "nodenext",
-    "resolvePackageJsonExports": true,
-    "esModuleInterop": true,
-    "isolatedModules": true,
-    "declaration": true,
-    "removeComments": true,
-    "emitDecoratorMetadata": true,
-    "experimentalDecorators": true,
-    "allowSyntheticDefaultImports": true,
-    "target": "ES2023",
-    "sourceMap": true,
     "outDir": "./dist",
+    "rootDir": "./src",
+    "tsBuildInfoFile": "./dist/tsconfig.tsbuildinfo",
+
+    // Thêm 2 mục này vào compilerOptions
     "baseUrl": "./",
-    "incremental": true,
-    "skipLibCheck": true,
-    "strictNullChecks": true,
-    "forceConsistentCasingInFileNames": true,
-    "noImplicitAny": false,
-    "strictBindCallApply": false,
-    "noFallthroughCasesInSwitch": false
-  }
+    "paths": {
+      // Path nội bộ của riêng auth-service (ngắn gọn vì baseUrl đã là ./)
+      "@application/*": ["src/application/*"],
+      "@domain/*": ["src/domain/*"],
+      "@presentation/*": ["src/presentation/*"],
+      "@infrastructure/*": ["src/infrastructure/*"],
+      "@shared/*": ["src/shared/*"],
+      "@generated/*": ["src/generated/*"],
+
+      // Path trỏ ra các package dùng chung bên ngoài
+      "@packages/messaging/*": ["../../packages/messaging/src/*"],
+      "@packages/s3/*": ["../../packages/s3/src/*"],
+      "@packages/logging/*": ["../../packages/logging/src/*"]
+    }
+  },
+  "references": [
+    { "path": "../../packages/s3" },
+    { "path": "../../packages/messaging" },
+    { "path": "../../packages/logging" }
+  ],
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "test", "dist", "**/*.spec.ts"]
 }

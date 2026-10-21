@@ -5,6 +5,7 @@ import {
   uploadedMediaEvent,
 } from '@packages/messaging';
 import { AppError } from '@packages/pattern';
+import { InfrastructureErrorCode } from '../errors/infrastructure.error';
 
 export class EventMapper {
   static uploadedMediaMapper = (objectKey: string) => {
@@ -18,7 +19,10 @@ export class EventMapper {
     });
 
     if (uploadedEvent.error) {
-      throw new AppError('CONVERT_FAIL', `${uploadedEvent.error.message}`);
+      throw new AppError(
+        InfrastructureErrorCode.CONVERT_FAIL,
+        `${uploadedEvent.error.message}`,
+      );
     }
 
     return uploadedEvent.data;

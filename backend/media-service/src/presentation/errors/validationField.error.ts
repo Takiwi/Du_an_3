@@ -1,10 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
 import { ValidationDetailDto } from '@packages/api-docs';
-
-export const PresentationErrorCode = {
-  VALIDATION_ERROR: 'VALIDATION_ERROR',
-  VALIDATION_TOKEN_FALSE: 'VALIDATION_TOKEN_FALSE',
-} as const;
+import { PresentationErrorCode } from './presentation.error';
 
 export class ValidationFieldException extends BadRequestException {
   readonly code = PresentationErrorCode.VALIDATION_ERROR;

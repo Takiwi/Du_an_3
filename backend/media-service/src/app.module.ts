@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import s3Config from './configs/s3.config';
 import sqsConfig from './configs/sqs.config';
@@ -9,19 +9,42 @@ import { SQSClient } from '@aws-sdk/client-sqs';
 import { ScheduleModule } from '@nestjs/schedule';
 import { S3UploadEventsConsumer } from '@infrastructure/messaging/s3-upload-events.consumer';
 import { RabbitMqModule } from '@packages/messaging';
+import { S3Controller } from '@presentation/controllers/s3.controller';
+import { ClsModule, RequestIdMiddleware } from '@packages/request-context';
+import { APP_FILTER } from '@nestjs/core';
+import { MediaExceptionFilter } from '@presentation/filters/mediaExceptions.filter';
+import { HandlerUploadedUseCase } from '@application/usecases/handlerUploaded.usecase';
+import { CreateUploadUrlUseCase } from '@application/usecases/createUploadUrl.usecase';
+import { S3_TOKEN } from '@application/ports/IS3.port';
+import { S3Service } from '@infrastructure/services/s3.service';
+import { PrismaUnitOfWork } from '@infrastructure/services/prismaUnitOfWork.service';
+import { TRANSACTION_ROLLBACK_ERROR } from '@application/ports/IUnitOfWork.port';
+import { MediaAssetRepository } from '@infrastructure/repositories/mediaAsset.repository';
+import { OutboxEventRepository } from '@infrastructure/repositories/outboxEvent.repository';
+import { OUTBOX_EVENT_TOKEN } from '@domain/repositories/IOutboxEvent.repository';
+import { MEDIA_ASSET_TOKEN } from '@domain/repositories/IMediaAsset.repository';
+import { PrismaService } from '@infrastructure/database/prisma.database';
+import { PrismaTransaction } from '@infrastructure/services/prisma-transaction-context.service';
+import databaseConfig from './configs/database.config';
 
 @Module({
   imports: [
+    ClsModule,
     ConfigModule.forRoot({
       isGlobal: true,
-      load: [appConfig, s3Config, sqsConfig],
+      load: [appConfig, s3Config, sqsConfig, databaseConfig],
     }),
     S3Module.register({ name: 'S3_CLIENT' }),
     AppLoggerModule.forRoot('MEDIA_SERVICE'),
-    ScheduleModule.forRoot(),
     RabbitMqModule.register({ name: 'MEDIA_SERVICE' }),
+    ScheduleModule.forRoot(),
   ],
   providers: [
+    { provide: OUTBOX_EVENT_TOKEN, useClass: OutboxEventRepository },
+    { provide: MEDIA_ASSET_TOKEN, useClass: MediaAssetRepository },
+    { provide: TRANSACTION_ROLLBACK_ERROR, useClass: PrismaUnitOfWork },
+    { provide: S3_TOKEN, useClass: S3Service },
+    { provide: APP_FILTER, useClass: MediaExceptionFilter },
     {
       provide: 'SQS_CLIENT',
       inject: [ConfigService],
@@ -34,7 +57,16 @@ import { RabbitMqModule } from '@packages/messaging';
           },
         }),
     },
+    PrismaService,
+    PrismaTransaction,
     S3UploadEventsConsumer,
+    HandlerUploadedUseCase,
+    CreateUploadUrlUseCase,
   ],
+  controllers: [S3Controller],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer.apply(RequestIdMiddleware).forRoutes('*');
+  }
+}

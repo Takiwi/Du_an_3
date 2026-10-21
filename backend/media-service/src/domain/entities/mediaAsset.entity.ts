@@ -8,8 +8,9 @@ import {
   Status,
 } from './mediaAsset.contract';
 import { AppError } from '@packages/pattern';
+import { DomainErrorCode } from '../errors/domain.error';
 
-export class MediaAssetEntity {
+export class MediaAsset {
   private readonly id: MediaAssetId;
   private mediaType: MediaType;
   private purpose: Purpose;
@@ -33,11 +34,11 @@ export class MediaAssetEntity {
     this.mimeType = mimeType;
   }
 
-  static create(props: BaseMediaAsset): Result<MediaAssetEntity, AppError> {
+  static create(props: BaseMediaAsset): Result<MediaAsset, AppError> {
     if (!['IMAGE', 'VIDEO'].includes(props.mediaType)) {
       return err(
         new AppError(
-          'INVALID_MEDIA_TYPE',
+          DomainErrorCode.INVALID_MEDIA_TYPE,
           `Media type ${props.mediaType} is invalid`,
         ),
       );
@@ -49,7 +50,10 @@ export class MediaAssetEntity {
       )
     ) {
       return err(
-        new AppError('INVALID_PURPOSE', `Purpose ${props.purpose} is invalid`),
+        new AppError(
+          DomainErrorCode.INVALID_PURPOSE,
+          `Purpose ${props.purpose} is invalid`,
+        ),
       );
     }
 
@@ -59,7 +63,10 @@ export class MediaAssetEntity {
       )
     ) {
       return err(
-        new AppError('INVALID_STATUS', `Status ${props.status} is invalid`),
+        new AppError(
+          DomainErrorCode.INVALID_STATUS,
+          `Status ${props.status} is invalid`,
+        ),
       );
     }
 
@@ -67,7 +74,7 @@ export class MediaAssetEntity {
     const originalObjectKey = `episode/${id.toString()}/origin.mp4`;
 
     return ok(
-      new MediaAssetEntity(
+      new MediaAsset(
         id,
         props.mediaType as MediaType,
         props.purpose as Purpose,
@@ -81,7 +88,7 @@ export class MediaAssetEntity {
   static reconstitute(props: PureMediaAsset) {
     const id = MediaAssetId.reconstitute(props.id);
 
-    return new MediaAssetEntity(
+    return new MediaAsset(
       id,
       props.mediaType as MediaType,
       props.purpose as Purpose,
@@ -89,6 +96,32 @@ export class MediaAssetEntity {
       props.originalObjectKey,
       props.mimeType,
     );
+  }
+
+  static videoMediaAsset() {
+    return this.create({
+      mediaType: 'VIDEO',
+      purpose: 'EPISODE_VIDEO',
+      mimeType: 'video/mp4',
+      status: 'UPLOADING',
+    });
+  }
+
+  static imageMediaAsset(purpose: string) {
+    return this.create({
+      mediaType: 'IMAGE',
+      purpose,
+      mimeType: 'image/png',
+      status: 'UPLOADING',
+    });
+  }
+
+  static createDefaultMediaAsset(contentType: string, purpose: string) {
+    if (contentType === 'VIDEO') {
+      return this.videoMediaAsset();
+    }
+
+    return this.imageMediaAsset(purpose);
   }
 
   getId() {
