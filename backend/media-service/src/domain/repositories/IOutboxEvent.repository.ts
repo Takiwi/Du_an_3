@@ -31,4 +31,6 @@ export interface IOutboxEventRepository {
     id: string,
     error: string,
   ): Promise<Result<void, AppError>>;
+
+  findManyByPendingStatus(): Promise<{ id: string; objectKey: string }[]>;
 }

@@ -1,0 +1,119 @@
+import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
+import {
+  GetObjectCommand,
+  PutObjectCommand,
+  S3Client,
+} from '@aws-sdk/client-s3';
+import { pipeline } from 'stream/promises';
+import { mkdir } from 'fs/promises';
+import { createWriteStream } from 'fs';
+import path from 'path';
+import { AppError } from '@packages/pattern';
+import { IS3 } from '@application/ports/IS3.port';
+import { err, ok, Result } from 'neverthrow';
+import { ConfigService } from '@nestjs/config';
+import { createReadStream } from 'node:fs';
+import { readdir } from 'node:fs/promises';
+import pLimit from 'p-limit';
+import { getVideoId } from '../helpers/getVideoId.helper';
+
+const TYPES: Record<string, string> = {
+  '.m3u8': 'application/vnd.apple.mpegurl',
+  '.ts': 'video/mp2t',
+};
+
+@Injectable()
+export class S3Service implements IS3, OnModuleInit {
+  private bucketName!: string;
+
+  constructor(
+    @Inject('S3_CLIENT') private readonly s3: S3Client,
+    private readonly configService: ConfigService,
+  ) {}
+
+  async uploadFile(objectKey: string, filePath: string) {
+    const ext = path.extname(filePath);
+
+    const command = new PutObjectCommand({
+      Bucket: this.bucketName,
+      Key: objectKey,
+      Body: createReadStream(filePath),
+      ContentType: TYPES[ext] ?? 'application/octet-stream',
+      CacheControl:
+        ext === '.m3u8'
+          ? 'public, max-age=60'
+          : 'public, max-age=31536000, immutable',
+    });
+
+    await this.s3.send(command);
+  }
+
+  async uploadHls(objectKey: string): Promise<Result<void, AppError>> {
+    const id = getVideoId(objectKey);
+
+    if (id.isErr()) return err(id.error);
+
+    const dir = path.join(__dirname, '../../media/hls', id.value);
+    const files = await readdir(dir);
+    const segments = files.filter((f) => f.endsWith('.ts'));
+    const playlists = files.filter((f) => f.endsWith('.m3u8'));
+
+    const limit = pLimit(10);
+    const s3Prefix = `episode/${id.value}/hls`;
+
+    // 1. upload segments
+    await Promise.all(
+      segments.map((f) =>
+        limit(() => this.uploadFile(`${s3Prefix}/${f}`, path.join(dir, f))),
+      ),
+    );
+
+    // 2. upload playlist
+    await Promise.all(
+      playlists.map((f) =>
+        this.uploadFile(`${s3Prefix}/${f}`, path.join(dir, f)),
+      ),
+    );
+
+    return ok();
+  }
+
+  async downloadFileFromS3(objectKey: string): Promise<Result<void, AppError>> {
+    const id = getVideoId(objectKey);
+
+    if (id.isErr()) return err(id.error);
+
+    try {
+      const response = await this.s3.send(
+        new GetObjectCommand({ Key: objectKey, Bucket: this.bucketName }),
+      );
+
+      if (!response.Body) {
+        return err(
+          new AppError('DOWNLOAD_FAILED', 'S3 object response has no body'),
+        );
+      }
+
+      const videoDir = path.join(__dirname, '../../media/video', id.value);
+      await mkdir(videoDir, { recursive: true });
+
+      await pipeline(
+        response.Body as NodeJS.ReadableStream,
+        createWriteStream(path.join(videoDir, 'origin.mp4')),
+      );
+
+      return ok();
+    } catch (error) {
+      return err(
+        new AppError(
+          'DOWNLOAD_FAILED',
+          error instanceof Error ? error.message : String(error),
+        ),
+      );
+    }
+  }
+
+  onModuleInit() {
+    this.bucketName = this.configService.getOrThrow<string>('s3.bucketName');
+  }
+}

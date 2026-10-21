@@ -4,8 +4,10 @@
 frontend
 docs
 **/.env
+**/.env.example
 **/.vscode
 **/*.tsbuildinfo
+**/test
 
 backend/*
 !backend/stream-service

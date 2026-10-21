@@ -1,5 +1,8 @@
+import {
+  OUTBOX_EVENT_TOKEN,
+  type IOutboxEventRepository,
+} from '@domain/repositories/IOutboxEvent.repository';
 import { EventMapper } from '@infrastructure/mappers/mediaEvent.mapper';
-import { OutboxEventRepository } from '@infrastructure/repositories/outboxEvent.repository';
 import { Inject, Injectable } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import { Interval } from '@nestjs/schedule';
@@ -9,7 +12,8 @@ export class OutboxPublisher {
   private isRunning = false;
 
   constructor(
-    private readonly outboxEventRepository: OutboxEventRepository,
+    @Inject(OUTBOX_EVENT_TOKEN)
+    private readonly outboxEventRepository: IOutboxEventRepository,
     @Inject('MEDIA_SERVICE') private readonly rabbitClient: ClientProxy,
   ) {}
 

@@ -26,6 +26,7 @@ import { MEDIA_ASSET_TOKEN } from '@domain/repositories/IMediaAsset.repository';
 import { PrismaService } from '@infrastructure/database/prisma.database';
 import { PrismaTransaction } from '@infrastructure/services/prisma-transaction-context.service';
 import databaseConfig from './configs/database.config';
+import { OutboxPublisher } from '@infrastructure/schedulers/outbox-relay.scheduler';
 
 @Module({
   imports: [
@@ -62,6 +63,7 @@ import databaseConfig from './configs/database.config';
     S3UploadEventsConsumer,
     HandlerUploadedUseCase,
     CreateUploadUrlUseCase,
+    OutboxPublisher,
   ],
   controllers: [S3Controller],
 })
