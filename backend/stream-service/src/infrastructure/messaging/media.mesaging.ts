@@ -1,4 +1,5 @@
 import { IMediaAssetEvent } from '@application/ports/IMessaging.port';
+import { EventMapper } from '@infrastructure/mappers/event.mapper';
 import { Inject, Injectable } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 
@@ -8,7 +9,9 @@ export class MediaAssetMessaging implements IMediaAssetEvent {
     @Inject('RABBITMQ_CLIENT') private readonly rabbitMQ: ClientProxy,
   ) {}
 
-  transcodingSuccessful() {
-    throw new Error('Method not implemented.');
+  transcodingSuccessful(mediaAssetId: string) {
+    const data = EventMapper.toTranscodingSuccessesEvent(mediaAssetId);
+
+    this.rabbitMQ.emit(data.event, data);
   }
 }

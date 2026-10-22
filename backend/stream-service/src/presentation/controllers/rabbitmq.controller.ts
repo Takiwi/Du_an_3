@@ -1,3 +1,4 @@
+import { TranscodeVideoUseCase } from '@application/usecases/transcodeVideo.usecase';
 import { Controller } from '@nestjs/common';
 import { Ctx, EventPattern, Payload, RmqContext } from '@nestjs/microservices';
 import {
@@ -9,7 +10,10 @@ import {
 
 @Controller()
 export class RabbitMqController {
-  constructor(private readonly rabbitMqService: RabbitMqService) {}
+  constructor(
+    private readonly rabbitMqService: RabbitMqService,
+    private readonly transcodeVideoUseCase: TranscodeVideoUseCase,
+  ) {}
 
   @EventPattern(MEDIA_EVENT.UPLOADED)
   async mediaUploaded(
@@ -19,6 +23,15 @@ export class RabbitMqController {
     const media = uploadedMediaEvent.safeParse(data);
 
     if (media.error) {
+      this.rabbitMqService.nack(context);
+      return;
+    }
+
+    const result = await this.transcodeVideoUseCase.execute(
+      media.data.data.objectKey,
+    );
+
+    if (result.isErr()) {
       this.rabbitMqService.nack(context);
       return;
     }

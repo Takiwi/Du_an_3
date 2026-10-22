@@ -9,7 +9,7 @@ import { AppError } from '@packages/pattern';
 import { err, ok, Result } from 'neverthrow';
 
 @Injectable()
-export class TranscodeVideo {
+export class TranscodeVideoUseCase {
   constructor(
     @Inject(S3_TOKEN) private readonly s3: IS3,
     @Inject(FFMPEG_TOKEN) private readonly ffmpeg: IFfmpeg,
@@ -22,17 +22,29 @@ export class TranscodeVideo {
 
     if (video.isErr()) return err(video.error);
 
-    // 2. transcode video
+    // 2. validator video
+    const isVideo = await this.ffmpeg.validateVideo(objectKey);
+
+    if (isVideo.isErr()) return err(isVideo.error);
+
+    // 3. transcode video
     const transcode = await this.ffmpeg.transcodingVideo(objectKey);
 
     if (transcode.isErr()) return err(transcode.error);
 
-    // 3. upload hls
+    // 4. upload hls
     const result = await this.s3.uploadHls(objectKey);
 
     if (result.isErr()) return err(result.error);
 
-    // 4. emit event
+    // 5. emit event
+    const mediaAssetId = objectKey.split('/')[1];
+
+    const videoMetadata = await this.ffmpeg.getVideoMetadata(objectKey);
+
+    if (videoMetadata.isErr()) return err(videoMetadata.error);
+
+    this.event.transcodingSuccessful(mediaAssetId!);
 
     return ok();
   }

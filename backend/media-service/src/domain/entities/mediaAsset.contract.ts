@@ -15,3 +15,5 @@ export interface PureMediaAsset extends BaseMediaAsset {
   id: string;
   originalObjectKey: string;
 }
+
+export type UpdateMediaAssetProps = Partial<Omit<PureMediaAsset, 'id'>>;

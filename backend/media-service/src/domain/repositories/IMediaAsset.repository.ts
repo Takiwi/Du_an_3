@@ -7,6 +7,7 @@ export const MEDIA_ASSET_TOKEN = 'IMediaAssetRepository';
 
 export interface IMediaAssetRepository {
   findByObjectKey(objectKey: string): Promise<MediaAsset | null>;
+  findById(mediaAssetId: MediaAssetId): Promise<MediaAsset>;
 
   changeStatusToUploaded(
     mediaId: MediaAssetId,

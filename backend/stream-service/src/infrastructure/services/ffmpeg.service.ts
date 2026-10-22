@@ -1,15 +1,37 @@
-import { IFfmpeg } from '@application/ports/IFfmpeg.port';
+import { IFfmpeg, VideoMetadata } from '@application/ports/IFfmpeg.port';
 import { Inject, Injectable } from '@nestjs/common';
 import { type ILogger, LOGGER_TOKEN } from '@packages/logging';
 import { AppError } from '@packages/pattern';
-import { spawn } from 'child_process';
+import { spawn, execFile } from 'child_process';
 import { err, ok, Result } from 'neverthrow';
 import path from 'path';
 import { access, mkdir } from 'fs/promises';
-import { getVideoId } from 'src/helpers/getVideoId.helper';
+import { getVideoId } from '@infrastructure/helpers/getVideoId.helper';
+import { promisify } from 'node:util';
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isVideoMetadata(value: unknown): value is VideoMetadata {
+  if (!isRecord(value)) return false;
+
+  if (
+    value.streams !== undefined &&
+    (!Array.isArray(value.streams) || !value.streams.every(isRecord))
+  ) {
+    return false;
+  }
+
+  return value.format === undefined || isRecord(value.format);
+}
 
 @Injectable()
 export class FFmpegService implements IFfmpeg {
+  private readonly ALLOWED_FORMATS = [
+    'mov,mp4,m4a,3gp,3g2,mj2',
+    'matroska,webm',
+  ];
   private readonly INPUT_PATH = path.join(__dirname, '../../media/video');
   private readonly OUTPUT_PATH = path.join(__dirname, '../../media/hls');
 
@@ -84,6 +106,75 @@ export class FFmpegService implements IFfmpeg {
               'TRANSCODE_FAILED',
               error instanceof Error ? error.message : String(error),
             ),
+      );
+    }
+  }
+
+  async validateVideo(objectKey: string): Promise<Result<boolean, AppError>> {
+    const metadata = await this.getVideoMetadata(objectKey);
+
+    if (metadata.isErr()) return err(metadata.error);
+
+    const info = metadata.value;
+    const hasVideo = info.streams?.some(
+      (stream) => stream.codec_type === 'video',
+    );
+    const formatName =
+      typeof info.format?.format_name === 'string'
+        ? info.format.format_name
+        : '';
+    const duration = Number(info.format?.duration);
+    const isValid =
+      Boolean(hasVideo) &&
+      this.ALLOWED_FORMATS.includes(formatName) &&
+      Number.isFinite(duration) &&
+      duration > 0;
+
+    return ok(isValid);
+  }
+
+  async getVideoMetadata(
+    objectKey: string,
+  ): Promise<Result<VideoMetadata, AppError>> {
+    const id = getVideoId(objectKey);
+
+    if (id.isErr()) return err(id.error);
+
+    const run = promisify(execFile);
+    const videoPath = path.join(this.INPUT_PATH, id.value, 'origin.mp4');
+
+    try {
+      const { stdout } = await run(
+        'ffprobe',
+        [
+          '-v',
+          'error',
+          '-print_format',
+          'json',
+          '-show_format',
+          '-show_streams',
+          videoPath,
+        ],
+        { timeout: 15000 },
+      );
+
+      const metadata: unknown = JSON.parse(stdout);
+      if (!isVideoMetadata(metadata)) {
+        return err(
+          new AppError(
+            'VIDEO_METADATA_INVALID',
+            'FFprobe returned invalid video metadata',
+          ),
+        );
+      }
+
+      return ok(metadata);
+    } catch (error) {
+      return err(
+        new AppError(
+          'VIDEO_METADATA_FAILED',
+          error instanceof Error ? error.message : String(error),
+        ),
       );
     }
   }

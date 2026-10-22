@@ -6,6 +6,7 @@ import {
   PureMediaAsset,
   Purpose,
   Status,
+  UpdateMediaAssetProps,
 } from './mediaAsset.contract';
 import { AppError } from '@packages/pattern';
 import { DomainErrorCode } from '../errors/domain.error';
@@ -122,6 +123,33 @@ export class MediaAsset {
     }
 
     return this.imageMediaAsset(purpose);
+  }
+
+  update(mediaAsset: UpdateMediaAssetProps): Result<MediaAsset, AppError> {
+    if (
+      mediaAsset.mediaType &&
+      !['IMAGE', 'VIDEO'].includes(mediaAsset.mediaType)
+    ) {
+      this.mediaType = mediaAsset.mediaType as MediaType;
+    }
+
+    if (
+      mediaAsset.purpose &&
+      !['AVATAR', 'POSTER', 'BANNER', 'EPISODE_VIDEO', 'THUMBNAIL'].includes(
+        mediaAsset.purpose,
+      )
+    ) {
+      this.purpose = mediaAsset.purpose as Purpose;
+    }
+
+    if (
+      mediaAsset.status &&
+      !['UPLOADED', 'UPLOADING', 'PROCESSING', 'READY', 'FAILED'].includes(
+        mediaAsset.status,
+      )
+    ) {
+      this.status = mediaAsset.status as Status;
+    }
   }
 
   getId() {

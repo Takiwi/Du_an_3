@@ -3,3 +3,4 @@ export * from "./rabbitmq/rabbit.service";
 export * from "./contracts/account.event";
 export * from "./contracts/anime.event";
 export * from "./contracts/media.event";
+export * from "./contracts/stream.event";
