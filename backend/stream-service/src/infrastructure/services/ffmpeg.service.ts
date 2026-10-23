@@ -1,4 +1,8 @@
-import { IFfmpeg, VideoMetadata } from '@application/ports/IFfmpeg.port';
+import {
+  IFfmpeg,
+  ValidatedVideoInfo,
+  VideoMetadata,
+} from '@application/ports/IFfmpeg.port';
 import { Inject, Injectable } from '@nestjs/common';
 import { type ILogger, LOGGER_TOKEN } from '@packages/logging';
 import { AppError } from '@packages/pattern';
@@ -8,26 +12,14 @@ import path from 'path';
 import { access, mkdir } from 'fs/promises';
 import { getVideoId } from '@infrastructure/helpers/getVideoId.helper';
 import { promisify } from 'node:util';
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function isVideoMetadata(value: unknown): value is VideoMetadata {
-  if (!isRecord(value)) return false;
-
-  if (
-    value.streams !== undefined &&
-    (!Array.isArray(value.streams) || !value.streams.every(isRecord))
-  ) {
-    return false;
-  }
-
-  return value.format === undefined || isRecord(value.format);
-}
+import { videoMetadataSchema } from '@infrastructure/validators/ffprobe.schema';
 
 @Injectable()
 export class FFmpegService implements IFfmpeg {
+  private readonly FORMAT_TO_MIME: Record<string, string> = {
+    'mov,mp4,m4a,3gp,3g2,mj2': 'video/mp4',
+    'matroska,webm': 'video/webm',
+  };
   private readonly ALLOWED_FORMATS = [
     'mov,mp4,m4a,3gp,3g2,mj2',
     'matroska,webm',
@@ -110,27 +102,67 @@ export class FFmpegService implements IFfmpeg {
     }
   }
 
-  async validateVideo(objectKey: string): Promise<Result<boolean, AppError>> {
+  async validateVideo(
+    objectKey: string,
+  ): Promise<Result<ValidatedVideoInfo, AppError>> {
     const metadata = await this.getVideoMetadata(objectKey);
 
     if (metadata.isErr()) return err(metadata.error);
 
     const info = metadata.value;
-    const hasVideo = info.streams?.some(
+
+    const videoStream = info.streams?.find(
       (stream) => stream.codec_type === 'video',
     );
+
+    // find video
+    if (!videoStream) {
+      return err(
+        new AppError('INVALID_VIDEO', 'File does not contain a video stream'),
+      );
+    }
+
+    // Validate format
     const formatName =
       typeof info.format?.format_name === 'string'
         ? info.format.format_name
         : '';
-    const duration = Number(info.format?.duration);
-    const isValid =
-      Boolean(hasVideo) &&
-      this.ALLOWED_FORMATS.includes(formatName) &&
-      Number.isFinite(duration) &&
-      duration > 0;
+    if (!this.ALLOWED_FORMATS.includes(formatName)) {
+      return err(
+        new AppError('INVALID_VIDEO', `Unsupported format: ${formatName}`),
+      );
+    }
 
-    return ok(isValid);
+    // validate duration
+    const duration = Number(info.format?.duration);
+
+    if (!Number.isFinite(duration) || duration <= 0) {
+      return err(new AppError('INVALID_VIDEO', 'Video has invalid duration'));
+    }
+
+    const mimeType = this.FORMAT_TO_MIME[formatName];
+
+    // Resolve MIME type from format_name
+    if (!mimeType) {
+      return err(
+        new AppError(
+          'INVALID_VIDEO',
+          `Cannot determine MIME for format: ${formatName}`,
+        ),
+      );
+    }
+
+    return ok({
+      mimeType,
+      formatName,
+      durationSeconds: duration,
+      width: typeof videoStream.width === 'number' ? videoStream.width : 0,
+      height: typeof videoStream.height === 'number' ? videoStream.height : 0,
+      codecName:
+        typeof videoStream.codec_name === 'string'
+          ? videoStream.codec_name
+          : '',
+    });
   }
 
   async getVideoMetadata(
@@ -158,8 +190,8 @@ export class FFmpegService implements IFfmpeg {
         { timeout: 15000 },
       );
 
-      const metadata: unknown = JSON.parse(stdout);
-      if (!isVideoMetadata(metadata)) {
+      const metadata = videoMetadataSchema.safeParse(JSON.parse(stdout));
+      if (!metadata.success) {
         return err(
           new AppError(
             'VIDEO_METADATA_INVALID',
@@ -168,7 +200,7 @@ export class FFmpegService implements IFfmpeg {
         );
       }
 
-      return ok(metadata);
+      return ok(metadata.data);
     } catch (error) {
       return err(
         new AppError(

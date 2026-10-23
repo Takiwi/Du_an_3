@@ -1,3 +1,4 @@
+import { ValidatedVideoInfo } from '@application/ports/IFfmpeg.port';
 import { IMediaAssetEvent } from '@application/ports/IMessaging.port';
 import { EventMapper } from '@infrastructure/mappers/event.mapper';
 import { Inject, Injectable } from '@nestjs/common';
@@ -9,8 +10,11 @@ export class MediaAssetMessaging implements IMediaAssetEvent {
     @Inject('RABBITMQ_CLIENT') private readonly rabbitMQ: ClientProxy,
   ) {}
 
-  transcodingSuccessful(mediaAssetId: string) {
-    const data = EventMapper.toTranscodingSuccessesEvent(mediaAssetId);
+  transcodingSuccessful(mediaAssetId: string, metadata: ValidatedVideoInfo) {
+    const data = EventMapper.toTranscodingSuccessesEvent(
+      mediaAssetId,
+      metadata,
+    );
 
     this.rabbitMQ.emit(data.event, data);
   }

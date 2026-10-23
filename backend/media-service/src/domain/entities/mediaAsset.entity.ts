@@ -12,6 +12,39 @@ import { AppError } from '@packages/pattern';
 import { DomainErrorCode } from '../errors/domain.error';
 
 export class MediaAsset {
+  private readonly ALLOWED_IMAGE_FORMATS = [
+    'jpg',
+    'jpeg',
+    'png',
+    'webp',
+    'gif',
+  ];
+  private readonly ALLOWED_VIDEO_FORMATS = ['mp4', 'mov', 'webm'];
+
+  private static readonly EXT_TO_MIME: Record<string, string> = {
+    mp4: 'video/mp4',
+    mov: 'video/quicktime',
+    webm: 'video/webm',
+    jpg: 'image/jpeg',
+    jpeg: 'image/jpeg',
+    png: 'image/png',
+    webp: 'image/webp',
+    gif: 'image/gif',
+  };
+
+  private static readonly ALLOWED_VIDEO_MIMETYPES = [
+    'video/mp4',
+    'video/quicktime',
+    'video/webm',
+  ];
+
+  private static readonly ALLOWED_IMAGE_MIMETYPES = [
+    'image/jpeg',
+    'image/png',
+    'image/webp',
+    'image/gif',
+  ];
+
   private readonly id: MediaAssetId;
   private mediaType: MediaType;
   private purpose: Purpose;
@@ -71,6 +104,21 @@ export class MediaAsset {
       );
     }
 
+    // Validate mimeType against whitelist
+    const allowedMimes =
+      props.mediaType === 'VIDEO'
+        ? this.ALLOWED_VIDEO_MIMETYPES
+        : this.ALLOWED_IMAGE_MIMETYPES;
+
+    if (!allowedMimes.includes(props.mimeType)) {
+      return err(
+        new AppError(
+          DomainErrorCode.INVALID_FILE_FORMAT,
+          `MIME type ${props.mimeType} is not allowed for ${props.mediaType}`,
+        ),
+      );
+    }
+
     const id = MediaAssetId.createId();
     const originalObjectKey = `episode/${id.toString()}/origin.mp4`;
 
@@ -99,30 +147,34 @@ export class MediaAsset {
     );
   }
 
-  static videoMediaAsset() {
+  static videoMediaAsset(mimeType: string) {
     return this.create({
       mediaType: 'VIDEO',
       purpose: 'EPISODE_VIDEO',
-      mimeType: 'video/mp4',
+      mimeType,
       status: 'UPLOADING',
     });
   }
 
-  static imageMediaAsset(purpose: string) {
+  static imageMediaAsset(purpose: string, mimeType: string) {
     return this.create({
       mediaType: 'IMAGE',
       purpose,
-      mimeType: 'image/png',
+      mimeType,
       status: 'UPLOADING',
     });
   }
 
-  static createDefaultMediaAsset(contentType: string, purpose: string) {
+  static createDefaultMediaAsset(
+    contentType: string,
+    purpose: string,
+    mimeType: string,
+  ) {
     if (contentType === 'VIDEO') {
-      return this.videoMediaAsset();
+      return this.videoMediaAsset(mimeType);
     }
 
-    return this.imageMediaAsset(purpose);
+    return this.imageMediaAsset(purpose, mimeType);
   }
 
   update(mediaAsset: UpdateMediaAssetProps): Result<MediaAsset, AppError> {
@@ -150,6 +202,26 @@ export class MediaAsset {
     ) {
       this.status = mediaAsset.status as Status;
     }
+
+    return ok(Object.assign(this, mediaAsset));
+  }
+
+  isFormatInWhitelist(format: string) {
+    const allowedFormats =
+      this.mediaType === 'IMAGE'
+        ? this.ALLOWED_IMAGE_FORMATS
+        : this.ALLOWED_VIDEO_FORMATS;
+
+    if (!allowedFormats.includes(format.toLowerCase())) {
+      return err(
+        new AppError(
+          DomainErrorCode.INVALID_FILE_FORMAT,
+          `File format ${format} is not supported for ${this.mediaType}`,
+        ),
+      );
+    }
+
+    return ok(true);
   }
 
   getId() {

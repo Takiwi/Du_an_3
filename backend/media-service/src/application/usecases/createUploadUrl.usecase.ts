@@ -35,6 +35,7 @@ export class CreateUploadUrlUseCase {
     const media = MediaAsset.createDefaultMediaAsset(
       dto.contentType,
       dto.purpose,
+      dto.mimeType,
     );
 
     if (media.isErr()) return err(media.error);

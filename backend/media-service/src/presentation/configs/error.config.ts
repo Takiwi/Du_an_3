@@ -40,6 +40,13 @@ export const ERROR_DEFINITIONS: Record<
     message: 'Invalid media status',
     description: 'The media status is not supported',
   },
+  INVALID_FILE_FORMAT: {
+    code: ErrorCode.INVALID_FILE_FORMAT,
+    status: HttpStatus.BAD_REQUEST,
+    message: 'Invalid file format',
+    description:
+      'The uploaded file format is not supported for this media type',
+  },
   MEDIA_ASSET_ALREADY_EXISTS: {
     code: ErrorCode.MEDIA_ASSET_ALREADY_EXISTS,
     status: HttpStatus.CONFLICT,
@@ -51,6 +58,12 @@ export const ERROR_DEFINITIONS: Record<
     status: HttpStatus.NOT_FOUND,
     message: 'Media asset not found',
     description: 'The requested media asset does not exist',
+  },
+  INVALID_FILE_TYPE: {
+    code: ErrorCode.INVALID_FILE_TYPE,
+    status: HttpStatus.BAD_REQUEST,
+    message: 'Invalid file type',
+    description: 'The uploaded file type is not supported or does not match',
   },
   DATA_ALREADY_EXISTS: {
     code: ErrorCode.DATA_ALREADY_EXISTS,

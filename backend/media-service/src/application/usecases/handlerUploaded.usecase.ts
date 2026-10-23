@@ -15,6 +15,11 @@ import { MEDIA_EVENT } from '@packages/messaging';
 import { AppError } from '@packages/pattern';
 import { err, ok } from 'neverthrow';
 import { ApplicationErrorCode } from '../errors/application.error';
+import {
+  FILE_TYPE_TOKEN,
+  type IFileType,
+} from '@application/ports/IFileType.port';
+import { type IS3, S3_TOKEN } from '@application/ports/IS3.port';
 
 @Injectable()
 export class HandlerUploadedUseCase {
@@ -25,6 +30,9 @@ export class HandlerUploadedUseCase {
     private readonly outboxEventRepository: IOutboxEventRepository,
     @Inject(TRANSACTION_ROLLBACK_ERROR)
     private readonly unitOfWork: IUnitOfWork,
+    @Inject(FILE_TYPE_TOKEN)
+    private readonly fileType: IFileType,
+    @Inject(S3_TOKEN) private readonly s3: IS3,
   ) {}
 
   async execute(objectKey: string) {
@@ -41,14 +49,56 @@ export class HandlerUploadedUseCase {
     }
 
     // idempotency
-    if (media.getStatus() == 'UPLOADED') {
+    if (media.getStatus() != 'UPLOADING') {
       return ok();
     }
 
-    // 2. update media asset status
-    const result = await this.unitOfWork.runInTransaction(async () => {
-      await this.mediaAssetRepository.changeStatusToUploaded(media.getId());
+    // 2. check file type
+    const objectBuffer = await this.s3.getBufferObjectKey(objectKey);
 
+    if (objectBuffer.isErr()) {
+      return err(objectBuffer.error);
+    }
+
+    const objectType = await this.fileType.getFileTypeFromBuffer(
+      objectBuffer.value,
+    );
+
+    if (!objectType || objectType.mime !== media.getMimeType()) {
+      // delete object
+      await this.s3.deleteObject(objectKey);
+
+      return err(
+        new AppError(
+          ApplicationErrorCode.INVALID_FILE_TYPE,
+          objectType
+            ? `Uploaded file type ${objectType.mime} does not match expected type ${media.getMimeType()}`
+            : 'Uploaded file type could not be determined',
+        ),
+      );
+    }
+
+    // 3. check whitelist
+    const formatValidation = media.isFormatInWhitelist(objectType.ext);
+
+    if (formatValidation.isErr()) {
+      // delete object
+      await this.s3.deleteObject(objectKey);
+
+      return err(formatValidation.error);
+    }
+
+    // 4. get object size
+    const objectSize = await this.s3.getObjectSize(objectKey);
+
+    // 5. update media asset status
+    const result = await this.unitOfWork.runInTransaction(async () => {
+      await this.mediaAssetRepository.changeSizeAndStatusToUploaded(
+        media.getId(),
+        BigInt(objectSize),
+      );
+
+      // save event
       return await this.outboxEventRepository.insertOutboxEvent({
         eventType: MEDIA_EVENT.UPLOADED,
         aggregateType: 'MEDIA',

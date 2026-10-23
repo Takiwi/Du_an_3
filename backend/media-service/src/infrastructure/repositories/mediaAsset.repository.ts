@@ -15,6 +15,31 @@ export class MediaAssetRepository implements IMediaAssetRepository {
     private readonly prismaTransaction: PrismaTransaction,
   ) {}
 
+  async updateMimeTypeAndStatus(
+    mediaAssetId: MediaAssetId,
+    mimeType: string,
+  ): Promise<Result<void, AppError>> {
+    return await asyncHandlerPrismaError(async () => {
+      await this.client.mediaAsset.update({
+        where: { id: mediaAssetId.toString() },
+        data: {
+          mimeType,
+          status: 'READY',
+        },
+      });
+    });
+  }
+
+  async findById(mediaAssetId: MediaAssetId): Promise<MediaAsset | null> {
+    const result = await this.client.mediaAsset.findUnique({
+      where: {
+        id: mediaAssetId.toString(),
+      },
+    });
+
+    return result ? MediaAsset.reconstitute(result) : null;
+  }
+
   async insertMediaAsset(
     mediaAsset: MediaAsset,
   ): Promise<Result<MediaAsset, AppError>> {
@@ -44,8 +69,9 @@ export class MediaAssetRepository implements IMediaAssetRepository {
     return result ? MediaAsset.reconstitute(result) : null;
   }
 
-  async changeStatusToUploaded(
+  async changeSizeAndStatusToUploaded(
     mediaId: MediaAssetId,
+    size: bigint,
   ): Promise<Result<void, AppError>> {
     return await asyncHandlerPrismaError(async () => {
       await this.client.mediaAsset.update({
@@ -54,6 +80,7 @@ export class MediaAssetRepository implements IMediaAssetRepository {
         },
         data: {
           status: 'UPLOADED',
+          size,
         },
       });
     });

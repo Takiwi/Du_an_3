@@ -1,11 +1,38 @@
+import { HandleTranscodingSuccessUseCase } from '@application/usecases/handleTranscodingSuccess.usecase';
 import { Controller } from '@nestjs/common';
-import { EventPattern } from '@nestjs/microservices';
-import { STREAM_EVENT } from '@packages/messaging';
+import { Ctx, EventPattern, Payload, RmqContext } from '@nestjs/microservices';
+import {
+  RabbitMqService,
+  STREAM_EVENT,
+  transcodingVideoEvent,
+  type TranscodingVideoEvent,
+} from '@packages/messaging';
 
 @Controller()
 export class StreamEvent {
-  constructor() {}
+  constructor(
+    private readonly rabbitMqService: RabbitMqService,
+    private readonly handleTranscodingSuccessUseCase: HandleTranscodingSuccessUseCase,
+  ) {}
 
   @EventPattern(STREAM_EVENT.TRANSCODING_SUCCESSES)
-  async transcodingSuccesses() {}
+  async transcodingSuccesses(
+    @Payload() data: TranscodingVideoEvent,
+    @Ctx() context: RmqContext,
+  ) {
+    const event = transcodingVideoEvent.safeParse(data);
+
+    if (event.error) {
+      this.rabbitMqService.nack(context);
+      return;
+    }
+
+    const result = await this.handleTranscodingSuccessUseCase.execute({
+      data: event.data.data,
+    });
+
+    if (result.isErr()) throw result.error;
+
+    return { test: 'ok' };
+  }
 }

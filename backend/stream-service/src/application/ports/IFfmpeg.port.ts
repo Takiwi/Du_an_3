@@ -16,8 +16,19 @@ export interface VideoMetadata {
   [key: string]: unknown;
 }
 
+export interface ValidatedVideoInfo {
+  mimeType: string;
+  formatName: string;
+  durationSeconds: number;
+  width: number;
+  height: number;
+  codecName?: string;
+}
+
 export interface IFfmpeg {
   transcodingVideo(objectKey: string): Promise<Result<void, AppError>>;
-  validateVideo(objectKey: string): Promise<Result<boolean, AppError>>;
+  validateVideo(
+    objectKey: string,
+  ): Promise<Result<ValidatedVideoInfo, AppError>>;
   getVideoMetadata(objectKey: string): Promise<Result<VideoMetadata, AppError>>;
 }

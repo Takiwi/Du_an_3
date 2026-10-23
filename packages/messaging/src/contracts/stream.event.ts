@@ -15,11 +15,22 @@ export const STREAM_EVENT = {
   TRANSCODING_SUCCESSES: "TRANSCODING_SUCCESSES",
 };
 
+const videoMetadataPayload = z.object({
+  mimeType: z.string(),
+  formatName: z.string(),
+  durationSeconds: z.number(),
+  width: z.number(),
+  height: z.number(),
+  codecName: z.string().optional(),
+});
+
 // transcoding event
 const transcodingVideoSchema = z.object({
   mediaAssetId: z.uuidv4(),
+  metadata: videoMetadataPayload,
 });
 
 export const transcodingVideoEvent = createEventSchema(transcodingVideoSchema);
 
 export type TranscodingVideoEvent = z.infer<typeof transcodingVideoEvent>;
+export type VideoMetadataPayload = z.infer<typeof videoMetadataPayload>;

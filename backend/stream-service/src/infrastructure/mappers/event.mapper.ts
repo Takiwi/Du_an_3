@@ -1,3 +1,4 @@
+import { ValidatedVideoInfo } from '@application/ports/IFfmpeg.port';
 import { InfrastructureErrorCode } from '@infrastructure/errors/infrastrucures.erorr';
 import {
   STREAM_EVENT,
@@ -8,11 +9,14 @@ import { AppError } from '@packages/pattern';
 import { randomUUID } from 'crypto';
 
 export class EventMapper {
-  static toTranscodingSuccessesEvent(mediaAssetId: string) {
+  static toTranscodingSuccessesEvent(
+    mediaAssetId: string,
+    metadata: ValidatedVideoInfo,
+  ) {
     const envelop = this.enveloper(STREAM_EVENT.TRANSCODING_SUCCESSES);
 
     const transcodingEvent = transcodingVideoEvent.safeParse({
-      data: { mediaAssetId },
+      data: { mediaAssetId, metadata },
       ...envelop,
     });
 
