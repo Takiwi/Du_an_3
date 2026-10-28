@@ -1,3 +1,6 @@
+backend/*
+!backend/stream-service
+
 **/node_modules
 **/dist
 .git
@@ -8,6 +11,3 @@ docs
 **/.vscode
 **/*.tsbuildinfo
 **/test
-
-backend/*
-!backend/stream-service

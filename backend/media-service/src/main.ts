@@ -3,6 +3,8 @@ import { AppModule } from './app.module';
 import { Logger } from 'nestjs-pino';
 import { ValidationError, ValidationPipe } from '@nestjs/common';
 import { ValidationFieldException } from '@presentation/errors/validationField.error';
+import { RabbitMqService, STREAM_QUEUES } from '@packages/messaging';
+import { MicroserviceOptions } from '@nestjs/microservices';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
@@ -14,6 +16,8 @@ async function bootstrap() {
 
   // router
   app.setGlobalPrefix('/api/v1');
+
+  const rabbitMqService = app.get(RabbitMqService);
 
   app.useGlobalPipes(
     new ValidationPipe({
@@ -32,6 +36,11 @@ async function bootstrap() {
     }),
   );
 
+  app.connectMicroservice<MicroserviceOptions>(
+    rabbitMqService.getOptions(STREAM_QUEUES.STREAM_SERVICE_QUEUE, false),
+  );
+
+  await app.startAllMicroservices();
   await app.listen(process.env.PORT ?? 3000);
 }
 bootstrap();

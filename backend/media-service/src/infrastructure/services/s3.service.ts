@@ -72,14 +72,15 @@ export class S3Service implements IS3, OnModuleInit {
 
   async createUrl(
     objectKey: string,
-    contentType: string,
+    mimeType: string,
   ): Promise<CreateUploadUrlOutput> {
     const presignedPost = await createPresignedPost(this.s3, {
       Bucket: this.bucketName,
       Key: objectKey,
+      Fields: { 'Content-Type': mimeType },
       Conditions: [
         ['content-length-range', 1, 500 * 1024 * 1024],
-        ['eq', '$Content-Type', contentType],
+        ['eq', '$Content-Type', mimeType],
       ],
       Expires: 900,
     });

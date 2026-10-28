@@ -10,7 +10,6 @@ import { spawn, execFile } from 'child_process';
 import { err, ok, Result } from 'neverthrow';
 import path from 'path';
 import { access, mkdir } from 'fs/promises';
-import { getVideoId } from '@infrastructure/helpers/getVideoId.helper';
 import { promisify } from 'node:util';
 import { videoMetadataSchema } from '@infrastructure/validators/ffprobe.schema';
 
@@ -30,12 +29,8 @@ export class FFmpegService implements IFfmpeg {
   constructor(@Inject(LOGGER_TOKEN) private readonly logger: ILogger) {}
 
   async transcodingVideo(objectKey: string): Promise<Result<void, AppError>> {
-    const id = getVideoId(objectKey);
-
-    if (id.isErr()) return err(id.error);
-
-    const inputFile = path.join(this.INPUT_PATH, id.value, 'origin.mp4');
-    const outputDir = path.join(this.OUTPUT_PATH, id.value);
+    const inputFile = path.join(this.INPUT_PATH, objectKey, 'origin.mp4');
+    const outputDir = path.join(this.OUTPUT_PATH, objectKey);
 
     try {
       await access(inputFile);
@@ -89,6 +84,7 @@ export class FFmpegService implements IFfmpeg {
         });
       });
 
+      this.logger.info('Transcoding video successes');
       return ok();
     } catch (error) {
       return err(
@@ -168,12 +164,8 @@ export class FFmpegService implements IFfmpeg {
   async getVideoMetadata(
     objectKey: string,
   ): Promise<Result<VideoMetadata, AppError>> {
-    const id = getVideoId(objectKey);
-
-    if (id.isErr()) return err(id.error);
-
     const run = promisify(execFile);
-    const videoPath = path.join(this.INPUT_PATH, id.value, 'origin.mp4');
+    const videoPath = path.join(this.INPUT_PATH, objectKey, 'origin.mp4');
 
     try {
       const { stdout } = await run(

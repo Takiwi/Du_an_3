@@ -78,10 +78,10 @@ export class RabbitMqService {
     channel.ack(originalMsg);
   }
 
-  nack(context: RmqContext) {
+  nack(context: RmqContext, requeue = false) {
     const channel = context.getChannelRef();
     const originalMsg = context.getMessage();
 
-    channel.nack(originalMsg);
+    channel.nack(originalMsg, false, requeue);
   }
 }

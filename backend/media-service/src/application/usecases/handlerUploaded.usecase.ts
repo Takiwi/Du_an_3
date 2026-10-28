@@ -53,7 +53,7 @@ export class HandlerUploadedUseCase {
       return ok();
     }
 
-    // 2. check file type
+    // 2. check file type by File Signature
     const objectBuffer = await this.s3.getBufferObjectKey(objectKey);
 
     if (objectBuffer.isErr()) {

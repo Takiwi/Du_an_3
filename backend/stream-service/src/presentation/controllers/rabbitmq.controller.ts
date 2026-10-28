@@ -1,6 +1,7 @@
 import { TranscodeVideoUseCase } from '@application/usecases/transcodeVideo.usecase';
-import { Controller } from '@nestjs/common';
+import { Controller, Inject } from '@nestjs/common';
 import { Ctx, EventPattern, Payload, RmqContext } from '@nestjs/microservices';
+import { type ILogger, LOGGER_TOKEN } from '@packages/logging';
 import {
   MEDIA_EVENT,
   RabbitMqService,
@@ -13,6 +14,7 @@ export class RabbitMqController {
   constructor(
     private readonly rabbitMqService: RabbitMqService,
     private readonly transcodeVideoUseCase: TranscodeVideoUseCase,
+    @Inject(LOGGER_TOKEN) private readonly logger: ILogger,
   ) {}
 
   @EventPattern(MEDIA_EVENT.UPLOADED)
@@ -32,7 +34,11 @@ export class RabbitMqController {
     );
 
     if (result.isErr()) {
+      this.logger.error(result.error.message);
       this.rabbitMqService.nack(context);
+      return;
+    } else {
+      this.rabbitMqService.ack(context);
       return;
     }
   }

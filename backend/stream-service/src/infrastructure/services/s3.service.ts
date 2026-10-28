@@ -15,7 +15,6 @@ import { ConfigService } from '@nestjs/config';
 import { createReadStream } from 'node:fs';
 import { readdir } from 'node:fs/promises';
 import pLimit from 'p-limit';
-import { getVideoId } from '../helpers/getVideoId.helper';
 
 const TYPES: Record<string, string> = {
   '.m3u8': 'application/vnd.apple.mpegurl',
@@ -49,17 +48,13 @@ export class S3Service implements IS3, OnModuleInit {
   }
 
   async uploadHls(objectKey: string): Promise<Result<void, AppError>> {
-    const id = getVideoId(objectKey);
-
-    if (id.isErr()) return err(id.error);
-
-    const dir = path.join(__dirname, '../../media/hls', id.value);
+    const dir = path.join(__dirname, '../../media/hls', objectKey);
     const files = await readdir(dir);
     const segments = files.filter((f) => f.endsWith('.ts'));
     const playlists = files.filter((f) => f.endsWith('.m3u8'));
 
     const limit = pLimit(10);
-    const s3Prefix = `episode/${id.value}/hls`;
+    const s3Prefix = `episode/${objectKey}/hls`;
 
     // 1. upload segments
     await Promise.all(
@@ -79,10 +74,6 @@ export class S3Service implements IS3, OnModuleInit {
   }
 
   async downloadFileFromS3(objectKey: string): Promise<Result<void, AppError>> {
-    const id = getVideoId(objectKey);
-
-    if (id.isErr()) return err(id.error);
-
     try {
       const response = await this.s3.send(
         new GetObjectCommand({ Key: objectKey, Bucket: this.bucketName }),
@@ -94,13 +85,15 @@ export class S3Service implements IS3, OnModuleInit {
         );
       }
 
-      const videoDir = path.join(__dirname, '../../media/video', id.value);
+      const videoDir = path.join(__dirname, '../../media/video', objectKey);
       await mkdir(videoDir, { recursive: true });
 
+      console.log('[S3] 4. Starting pipeline:', videoDir);
       await pipeline(
         response.Body as NodeJS.ReadableStream,
         createWriteStream(path.join(videoDir, 'origin.mp4')),
       );
+      console.log('[S3] 5. Download completed');
 
       return ok();
     } catch (error) {

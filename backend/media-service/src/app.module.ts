@@ -27,6 +27,8 @@ import { PrismaService } from '@infrastructure/database/prisma.database';
 import { PrismaTransaction } from '@infrastructure/services/prisma-transaction-context.service';
 import databaseConfig from './configs/database.config';
 import { OutboxPublisher } from '@infrastructure/schedulers/outbox-relay.scheduler';
+import { FILE_TYPE_TOKEN } from '@application/ports/IFileType.port';
+import { FileTypeService } from '@infrastructure/services/fileType.service';
 
 @Module({
   imports: [
@@ -41,6 +43,7 @@ import { OutboxPublisher } from '@infrastructure/schedulers/outbox-relay.schedul
     ScheduleModule.forRoot(),
   ],
   providers: [
+    { provide: FILE_TYPE_TOKEN, useClass: FileTypeService },
     { provide: OUTBOX_EVENT_TOKEN, useClass: OutboxEventRepository },
     { provide: MEDIA_ASSET_TOKEN, useClass: MediaAssetRepository },
     { provide: TRANSACTION_ROLLBACK_ERROR, useClass: PrismaUnitOfWork },
