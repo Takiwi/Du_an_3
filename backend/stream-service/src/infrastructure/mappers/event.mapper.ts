@@ -1,5 +1,5 @@
 import { ValidatedVideoInfo } from '@application/ports/IFfmpeg.port';
-import { InfrastructureErrorCode } from '@infrastructure/errors/infrastrucures.erorr';
+import { InfrastructureErrorCode } from '@infrastructure/errors/infrastructure.error';
 import {
   STREAM_EVENT,
   STREAM_EVENT_SCHEMA_VERSION,

@@ -1,3 +1,4 @@
+import { InfrastructureErrorCode } from '@infrastructure/errors/infrastructure.error';
 import { AppError } from '@packages/pattern';
 import { err, ok, Result } from 'neverthrow';
 
@@ -12,5 +13,10 @@ export function getVideoId(objectKey: string): Result<string, AppError> {
   ) {
     return ok(id);
   }
-  return err(new AppError('INVALID_OBJECT_KEY', 'Invalid video object key'));
+  return err(
+    new AppError(
+      InfrastructureErrorCode.INVALID_OBJECT_KEY,
+      'Invalid video object key',
+    ),
+  );
 }

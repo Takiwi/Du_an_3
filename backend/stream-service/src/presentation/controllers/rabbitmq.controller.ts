@@ -1,6 +1,7 @@
 import { TranscodeVideoUseCase } from '@application/usecases/transcodeVideo.usecase';
 import { Controller, Inject } from '@nestjs/common';
 import { Ctx, EventPattern, Payload, RmqContext } from '@nestjs/microservices';
+import { ApiCommonErrors } from '@packages/api-docs';
 import { type ILogger, LOGGER_TOKEN } from '@packages/logging';
 import {
   MEDIA_EVENT,
@@ -9,6 +10,7 @@ import {
   type UploadedMediaEvent,
 } from '@packages/messaging';
 
+@ApiCommonErrors()
 @Controller()
 export class RabbitMqController {
   constructor(
@@ -34,7 +36,9 @@ export class RabbitMqController {
     );
 
     if (result.isErr()) {
-      this.logger.error(result.error.message);
+      this.logger.error(
+        `Transcode failed for objectKey: ${media.data.data.objectKey} - [${result.error.code}]: ${result.error.message}`,
+      );
       this.rabbitMqService.nack(context);
       return;
     } else {

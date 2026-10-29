@@ -27,6 +27,8 @@
     "@nestjs/core": "^11.0.1",
     "@nestjs/microservices": "11.1.28",
     "@nestjs/platform-express": "^11.0.1",
+    "@nestjs/swagger": "^11.4.6",
+    "@packages/api-docs": "workspace:*",
     "@packages/logging": "workspace:*",
     "@packages/messaging": "workspace:*",
     "@packages/pattern": "workspace:*",

@@ -5,10 +5,8 @@
     "rootDir": "./src",
     "tsBuildInfoFile": "./dist/tsconfig.tsbuildinfo",
 
-    // Thêm 2 mục này vào compilerOptions
     "baseUrl": "./",
     "paths": {
-      // Path nội bộ của riêng auth-service (ngắn gọn vì baseUrl đã là ./)
       "@application/*": ["src/application/*"],
       "@domain/*": ["src/domain/*"],
       "@presentation/*": ["src/presentation/*"],
@@ -16,16 +14,20 @@
       "@shared/*": ["src/shared/*"],
       "@generated/*": ["src/generated/*"],
 
-      // Path trỏ ra các package dùng chung bên ngoài
       "@packages/messaging/*": ["../../packages/messaging/src/*"],
       "@packages/s3/*": ["../../packages/s3/src/*"],
-      "@packages/logging/*": ["../../packages/logging/src/*"]
+      "@packages/logging/*": ["../../packages/logging/src/*"],
+      "@packages/pattern/*": ["../../packages/pattern/src/*"],
+      "@packages/api-docs/*": ["../../packages/api-docs/src/*"],
+      "@packages/api-docs": ["../../packages/api-docs/src/index.ts"]
     }
   },
   "references": [
     { "path": "../../packages/s3" },
     { "path": "../../packages/messaging" },
-    { "path": "../../packages/logging" }
+    { "path": "../../packages/logging" },
+    { "path": "../../packages/pattern" },
+    { "path": "../../packages/api-docs" }
   ],
   "include": ["src/**/*"],
   "exclude": ["node_modules", "test", "dist", "**/*.spec.ts"]

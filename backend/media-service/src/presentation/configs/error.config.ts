@@ -22,6 +22,12 @@ export const ERROR_DEFINITIONS: Record<
   ErrorKeys,
   ErrorDefinition<ErrorKeys>
 > = {
+  INVALID_UUID: {
+    code: ErrorCode.INVALID_UUID,
+    status: HttpStatus.BAD_REQUEST,
+    message: 'Invalid identifier',
+    description: 'The media asset identifier has an invalid UUID format',
+  },
   INVALID_MEDIA_TYPE: {
     code: ErrorCode.INVALID_MEDIA_TYPE,
     status: HttpStatus.BAD_REQUEST,
@@ -106,6 +112,19 @@ export const ERROR_DEFINITIONS: Record<
     status: HttpStatus.INTERNAL_SERVER_ERROR,
     message: 'A database error occurred',
     description: 'The database operation could not be completed',
+  },
+  OBJECT_NOT_FOUND: {
+    code: ErrorCode.OBJECT_NOT_FOUND,
+    status: HttpStatus.NOT_FOUND,
+    message: 'S3 object not found',
+    description: 'The requested object was not found in S3 storage',
+  },
+  UPLOAD_FAILED: {
+    code: ErrorCode.UPLOAD_FAILED,
+    status: HttpStatus.BAD_REQUEST,
+    message: 'Upload failed',
+    description:
+      'The upload event is missing required information or processing failed',
   },
   CONVERT_FAIL: {
     code: ErrorCode.CONVERT_FAIL,

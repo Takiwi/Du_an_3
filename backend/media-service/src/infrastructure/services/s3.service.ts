@@ -11,6 +11,7 @@ import { ConfigService } from '@nestjs/config';
 import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
 import { err, ok, Result } from 'neverthrow';
 import { AppError } from '@packages/pattern';
+import { InfrastructureErrorCode } from '../errors/infrastructure.error';
 
 @Injectable()
 export class S3Service implements IS3, OnModuleInit {
@@ -63,7 +64,10 @@ export class S3Service implements IS3, OnModuleInit {
 
     if (!request.Body) {
       return err(
-        new AppError('OBJECT_NOT_FOUND', `Object (${objectKey}) is not found`),
+        new AppError(
+          InfrastructureErrorCode.OBJECT_NOT_FOUND,
+          `Object (${objectKey}) is not found`,
+        ),
       );
     }
 

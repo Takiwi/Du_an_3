@@ -1,6 +1,7 @@
 import { HandleTranscodingSuccessUseCase } from '@application/usecases/handleTranscodingSuccess.usecase';
 import { Controller } from '@nestjs/common';
 import { Ctx, EventPattern, Payload, RmqContext } from '@nestjs/microservices';
+import { ApiCommonErrors } from '@packages/api-docs';
 import {
   RabbitMqService,
   STREAM_EVENT,
@@ -8,6 +9,7 @@ import {
   type TranscodingVideoEvent,
 } from '@packages/messaging';
 
+@ApiCommonErrors()
 @Controller()
 export class StreamEventController {
   constructor(

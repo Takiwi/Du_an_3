@@ -11,6 +11,7 @@ import { Consumer } from 'sqs-consumer';
 import { type ILogger, LOGGER_TOKEN } from '@packages/logging';
 import { HandlerUploadedUseCase } from '@application/usecases/handlerUploaded.usecase';
 import { AppError } from '@packages/pattern';
+import { InfrastructureErrorCode } from '../errors/infrastructure.error';
 
 @Injectable()
 export class S3UploadEventsConsumer implements OnModuleInit, OnModuleDestroy {
@@ -90,7 +91,7 @@ export class S3UploadEventsConsumer implements OnModuleInit, OnModuleDestroy {
       const encodedKey = record.s3?.object?.key;
       if (!bucket || !encodedKey) {
         throw new AppError(
-          'UPLOAD_FAILED',
+          InfrastructureErrorCode.UPLOAD_FAILED,
           'S3 upload event is missing its bucket or object key',
         );
       }

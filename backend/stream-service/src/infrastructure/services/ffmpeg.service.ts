@@ -13,6 +13,7 @@ import { access, mkdir } from 'fs/promises';
 import { promisify } from 'node:util';
 import { videoMetadataSchema } from '@infrastructure/validators/ffprobe.schema';
 import { getVideoId } from '@infrastructure/helpers/getVideoId.helper';
+import { InfrastructureErrorCode } from '@infrastructure/errors/infrastructure.error';
 
 @Injectable()
 export class FFmpegService implements IFfmpeg {
@@ -42,7 +43,12 @@ export class FFmpegService implements IFfmpeg {
     try {
       await access(inputFile);
     } catch {
-      return err(new AppError('VIDEO_NOT_FOUND', 'No source video was found'));
+      return err(
+        new AppError(
+          InfrastructureErrorCode.VIDEO_NOT_FOUND,
+          'No source video was found',
+        ),
+      );
     }
 
     try {
@@ -84,7 +90,7 @@ export class FFmpegService implements IFfmpeg {
         ffmpeg.once('error', (err) =>
           reject(
             new AppError(
-              'TRANSCODE_FAILED',
+              InfrastructureErrorCode.TRANSCODE_FAILED,
               `Cannot start ffmpeg: ${err.message}`,
             ),
           ),
@@ -95,7 +101,7 @@ export class FFmpegService implements IFfmpeg {
           this.logger.error(`FFmpeg exited with code ${code}\n${stderrTail}`);
           reject(
             new AppError(
-              'TRANSCODE_FAILED',
+              InfrastructureErrorCode.TRANSCODE_FAILED,
               `FFmpeg exited with code ${code}: ${stderrTail.slice(-500)}`,
             ),
           );
@@ -109,7 +115,7 @@ export class FFmpegService implements IFfmpeg {
         error instanceof AppError
           ? error
           : new AppError(
-              'TRANSCODE_FAILED',
+              InfrastructureErrorCode.TRANSCODE_FAILED,
               error instanceof Error ? error.message : String(error),
             ),
       );
@@ -132,7 +138,10 @@ export class FFmpegService implements IFfmpeg {
     // find video
     if (!videoStream) {
       return err(
-        new AppError('INVALID_VIDEO', 'File does not contain a video stream'),
+        new AppError(
+          InfrastructureErrorCode.INVALID_VIDEO,
+          'File does not contain a video stream',
+        ),
       );
     }
 
@@ -143,7 +152,10 @@ export class FFmpegService implements IFfmpeg {
         : '';
     if (!this.ALLOWED_FORMATS.includes(formatName)) {
       return err(
-        new AppError('INVALID_VIDEO', `Unsupported format: ${formatName}`),
+        new AppError(
+          InfrastructureErrorCode.INVALID_VIDEO,
+          `Unsupported format: ${formatName}`,
+        ),
       );
     }
 
@@ -151,7 +163,12 @@ export class FFmpegService implements IFfmpeg {
     const duration = Number(info.format?.duration);
 
     if (!Number.isFinite(duration) || duration <= 0) {
-      return err(new AppError('INVALID_VIDEO', 'Video has invalid duration'));
+      return err(
+        new AppError(
+          InfrastructureErrorCode.INVALID_VIDEO,
+          'Video has invalid duration',
+        ),
+      );
     }
 
     const mimeType = this.FORMAT_TO_MIME[formatName];
@@ -160,7 +177,7 @@ export class FFmpegService implements IFfmpeg {
     if (!mimeType) {
       return err(
         new AppError(
-          'INVALID_VIDEO',
+          InfrastructureErrorCode.INVALID_VIDEO,
           `Cannot determine MIME for format: ${formatName}`,
         ),
       );
@@ -210,7 +227,7 @@ export class FFmpegService implements IFfmpeg {
       if (!metadata.success) {
         return err(
           new AppError(
-            'VIDEO_METADATA_INVALID',
+            InfrastructureErrorCode.VIDEO_METADATA_INVALID,
             'FFprobe returned invalid video metadata',
           ),
         );
@@ -220,7 +237,7 @@ export class FFmpegService implements IFfmpeg {
     } catch (error) {
       return err(
         new AppError(
-          'VIDEO_METADATA_FAILED',
+          InfrastructureErrorCode.VIDEO_METADATA_FAILED,
           error instanceof Error ? error.message : String(error),
         ),
       );

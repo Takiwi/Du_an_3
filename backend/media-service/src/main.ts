@@ -5,6 +5,7 @@ import { ValidationError, ValidationPipe } from '@nestjs/common';
 import { ValidationFieldException } from '@presentation/errors/validationField.error';
 import { RabbitMqService, STREAM_QUEUES } from '@packages/messaging';
 import { MicroserviceOptions } from '@nestjs/microservices';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
@@ -16,6 +17,16 @@ async function bootstrap() {
 
   // router
   app.setGlobalPrefix('/api/v1');
+
+  // Swagger OpenAPI
+  const config = new DocumentBuilder()
+    .setTitle('Media Service API')
+    .setDescription('Tài liệu API cho Media Service')
+    .setVersion('1.0')
+    .build();
+
+  const document = SwaggerModule.createDocument(app, config);
+  SwaggerModule.setup('api/docs', app, document);
 
   const rabbitMqService = app.get(RabbitMqService);
 

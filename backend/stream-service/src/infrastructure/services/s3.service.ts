@@ -16,6 +16,7 @@ import { createReadStream } from 'node:fs';
 import { readdir } from 'node:fs/promises';
 import pLimit from 'p-limit';
 import { getVideoId } from '@infrastructure/helpers/getVideoId.helper';
+import { InfrastructureErrorCode } from '@infrastructure/errors/infrastructure.error';
 
 const TYPES: Record<string, string> = {
   '.m3u8': 'application/vnd.apple.mpegurl',
@@ -55,29 +56,38 @@ export class S3Service implements IS3, OnModuleInit {
       return err(videoId.error);
     }
 
-    const dir = path.join(__dirname, '../../media/hls/', videoId.value);
-    const files = await readdir(dir);
-    const segments = files.filter((f) => f.endsWith('.ts'));
-    const playlists = files.filter((f) => f.endsWith('.m3u8'));
+    try {
+      const dir = path.join(__dirname, '../../media/hls/', videoId.value);
+      const files = await readdir(dir);
+      const segments = files.filter((f) => f.endsWith('.ts'));
+      const playlists = files.filter((f) => f.endsWith('.m3u8'));
 
-    const limit = pLimit(10);
-    const s3Prefix = `hls/${videoId.value}`;
+      const limit = pLimit(10);
+      const s3Prefix = `hls/${videoId.value}`;
 
-    // 1. upload segments
-    await Promise.all(
-      segments.map((f) =>
-        limit(() => this.uploadFile(`${s3Prefix}/${f}`, path.join(dir, f))),
-      ),
-    );
+      // 1. upload segments
+      await Promise.all(
+        segments.map((f) =>
+          limit(() => this.uploadFile(`${s3Prefix}/${f}`, path.join(dir, f))),
+        ),
+      );
 
-    // 2. upload playlist
-    await Promise.all(
-      playlists.map((f) =>
-        this.uploadFile(`${s3Prefix}/${f}`, path.join(dir, f)),
-      ),
-    );
+      // 2. upload playlist
+      await Promise.all(
+        playlists.map((f) =>
+          this.uploadFile(`${s3Prefix}/${f}`, path.join(dir, f)),
+        ),
+      );
 
-    return ok();
+      return ok();
+    } catch (error) {
+      return err(
+        new AppError(
+          InfrastructureErrorCode.UPLOAD_FAILED,
+          error instanceof Error ? error.message : String(error),
+        ),
+      );
+    }
   }
 
   async downloadFileFromS3(objectKey: string): Promise<Result<void, AppError>> {
@@ -94,7 +104,10 @@ export class S3Service implements IS3, OnModuleInit {
 
       if (!response.Body) {
         return err(
-          new AppError('DOWNLOAD_FAILED', 'S3 object response has no body'),
+          new AppError(
+            InfrastructureErrorCode.DOWNLOAD_FAILED,
+            'S3 object response has no body',
+          ),
         );
       }
 
@@ -115,7 +128,7 @@ export class S3Service implements IS3, OnModuleInit {
     } catch (error) {
       return err(
         new AppError(
-          'DOWNLOAD_FAILED',
+          InfrastructureErrorCode.DOWNLOAD_FAILED,
           error instanceof Error ? error.message : String(error),
         ),
       );
