@@ -29,6 +29,8 @@ import databaseConfig from './configs/database.config';
 import { OutboxPublisher } from '@infrastructure/schedulers/outbox-relay.scheduler';
 import { FILE_TYPE_TOKEN } from '@application/ports/IFileType.port';
 import { FileTypeService } from '@infrastructure/services/fileType.service';
+import { StreamEventController } from '@presentation/controllers/streamEvent.controller';
+import { HandleTranscodingSuccessUseCase } from '@application/usecases/handleTranscodingSuccess.usecase';
 
 @Module({
   imports: [
@@ -67,8 +69,9 @@ import { FileTypeService } from '@infrastructure/services/fileType.service';
     HandlerUploadedUseCase,
     CreateUploadUrlUseCase,
     OutboxPublisher,
+    HandleTranscodingSuccessUseCase,
   ],
-  controllers: [S3Controller],
+  controllers: [S3Controller, StreamEventController],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {

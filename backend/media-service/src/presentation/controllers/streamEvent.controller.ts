@@ -9,7 +9,7 @@ import {
 } from '@packages/messaging';
 
 @Controller()
-export class StreamEvent {
+export class StreamEventController {
   constructor(
     private readonly rabbitMqService: RabbitMqService,
     private readonly handleTranscodingSuccessUseCase: HandleTranscodingSuccessUseCase,
@@ -31,7 +31,12 @@ export class StreamEvent {
       data: event.data.data,
     });
 
-    if (result.isErr()) throw result.error;
+    if (result.isErr()) {
+      this.rabbitMqService.nack(context);
+      throw result.error;
+    } else {
+      this.rabbitMqService.ack(context);
+    }
 
     return { test: 'ok' };
   }

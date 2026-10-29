@@ -15,6 +15,7 @@ import { ConfigService } from '@nestjs/config';
 import { createReadStream } from 'node:fs';
 import { readdir } from 'node:fs/promises';
 import pLimit from 'p-limit';
+import { getVideoId } from '@infrastructure/helpers/getVideoId.helper';
 
 const TYPES: Record<string, string> = {
   '.m3u8': 'application/vnd.apple.mpegurl',
@@ -48,13 +49,19 @@ export class S3Service implements IS3, OnModuleInit {
   }
 
   async uploadHls(objectKey: string): Promise<Result<void, AppError>> {
-    const dir = path.join(__dirname, '../../media/hls', objectKey);
+    const videoId = getVideoId(objectKey);
+
+    if (videoId.isErr()) {
+      return err(videoId.error);
+    }
+
+    const dir = path.join(__dirname, '../../media/hls/', videoId.value);
     const files = await readdir(dir);
     const segments = files.filter((f) => f.endsWith('.ts'));
     const playlists = files.filter((f) => f.endsWith('.m3u8'));
 
     const limit = pLimit(10);
-    const s3Prefix = `episode/${objectKey}/hls`;
+    const s3Prefix = `hls/${videoId.value}`;
 
     // 1. upload segments
     await Promise.all(
@@ -74,6 +81,12 @@ export class S3Service implements IS3, OnModuleInit {
   }
 
   async downloadFileFromS3(objectKey: string): Promise<Result<void, AppError>> {
+    const videoId = getVideoId(objectKey);
+
+    if (videoId.isErr()) {
+      return err(videoId.error);
+    }
+
     try {
       const response = await this.s3.send(
         new GetObjectCommand({ Key: objectKey, Bucket: this.bucketName }),
@@ -85,10 +98,13 @@ export class S3Service implements IS3, OnModuleInit {
         );
       }
 
-      const videoDir = path.join(__dirname, '../../media/video', objectKey);
+      const videoDir = path.join(
+        __dirname,
+        '../../media/videos/',
+        videoId.value,
+      );
       await mkdir(videoDir, { recursive: true });
 
-      console.log('[S3] 4. Starting pipeline:', videoDir);
       await pipeline(
         response.Body as NodeJS.ReadableStream,
         createWriteStream(path.join(videoDir, 'origin.mp4')),

@@ -11,12 +11,19 @@ export class EventMapper {
   static uploadedMediaMapper = (objectKey: string) => {
     const envelop = this.enveloper(MEDIA_EVENT.UPLOADED);
 
-    const uploadedEvent = uploadedMediaEvent.safeParse({
-      data: {
-        objectKey,
-      },
-      ...envelop,
-    });
+    // convert to object
+    const key: unknown = JSON.parse(objectKey);
+
+    if (typeof key !== 'object') {
+      throw new AppError(
+        InfrastructureErrorCode.CONVERT_FAIL,
+        `${objectKey} is not a object`,
+      );
+    }
+
+    const uploadedEvent = uploadedMediaEvent.safeParse(
+      Object.assign(envelop, { data: key }),
+    );
 
     if (uploadedEvent.error) {
       throw new AppError(

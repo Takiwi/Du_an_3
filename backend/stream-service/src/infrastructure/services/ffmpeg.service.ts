@@ -12,6 +12,7 @@ import path from 'path';
 import { access, mkdir } from 'fs/promises';
 import { promisify } from 'node:util';
 import { videoMetadataSchema } from '@infrastructure/validators/ffprobe.schema';
+import { getVideoId } from '@infrastructure/helpers/getVideoId.helper';
 
 @Injectable()
 export class FFmpegService implements IFfmpeg {
@@ -23,14 +24,20 @@ export class FFmpegService implements IFfmpeg {
     'mov,mp4,m4a,3gp,3g2,mj2',
     'matroska,webm',
   ];
-  private readonly INPUT_PATH = path.join(__dirname, '../../media/video');
+  private readonly INPUT_PATH = path.join(__dirname, '../../media/videos');
   private readonly OUTPUT_PATH = path.join(__dirname, '../../media/hls');
 
   constructor(@Inject(LOGGER_TOKEN) private readonly logger: ILogger) {}
 
   async transcodingVideo(objectKey: string): Promise<Result<void, AppError>> {
-    const inputFile = path.join(this.INPUT_PATH, objectKey, 'origin.mp4');
-    const outputDir = path.join(this.OUTPUT_PATH, objectKey);
+    const videoId = getVideoId(objectKey);
+
+    if (videoId.isErr()) {
+      return err(videoId.error);
+    }
+
+    const inputFile = path.join(this.INPUT_PATH, videoId.value, 'origin.mp4');
+    const outputDir = path.join(this.OUTPUT_PATH, videoId.value);
 
     try {
       await access(inputFile);
@@ -42,6 +49,9 @@ export class FFmpegService implements IFfmpeg {
       await mkdir(outputDir, { recursive: true });
       await new Promise<void>((resolve, reject) => {
         const ffmpeg = spawn('ffmpeg', [
+          '-loglevel',
+          'error',
+          '-nostats',
           '-y',
           '-i',
           inputFile,
@@ -64,23 +74,31 @@ export class FFmpegService implements IFfmpeg {
           path.join(outputDir, 'playlists.m3u8'),
         ]);
 
+        let stderrTail = '';
         ffmpeg.stderr.on('data', (data: Buffer) => {
-          this.logger.error(data.toString('utf8'));
+          const chunk = data.toString('utf8');
+          this.logger.debug(chunk);
+          stderrTail = (stderrTail + chunk).slice(-4000);
         });
 
-        ffmpeg.once('error', reject);
+        ffmpeg.once('error', (err) =>
+          reject(
+            new AppError(
+              'TRANSCODE_FAILED',
+              `Cannot start ffmpeg: ${err.message}`,
+            ),
+          ),
+        );
 
         ffmpeg.once('close', (code) => {
-          if (code === 0) {
-            resolve();
-          } else {
-            reject(
-              new AppError(
-                'TRANSCODE_FAILED',
-                `FFmpeg exited with code ${code}`,
-              ),
-            );
-          }
+          if (code === 0) return resolve();
+          this.logger.error(`FFmpeg exited with code ${code}\n${stderrTail}`);
+          reject(
+            new AppError(
+              'TRANSCODE_FAILED',
+              `FFmpeg exited with code ${code}: ${stderrTail.slice(-500)}`,
+            ),
+          );
         });
       });
 
@@ -165,7 +183,13 @@ export class FFmpegService implements IFfmpeg {
     objectKey: string,
   ): Promise<Result<VideoMetadata, AppError>> {
     const run = promisify(execFile);
-    const videoPath = path.join(this.INPUT_PATH, objectKey, 'origin.mp4');
+    const videoId = getVideoId(objectKey);
+
+    if (videoId.isErr()) {
+      return err(videoId.error);
+    }
+
+    const videoPath = path.join(this.INPUT_PATH, videoId.value, 'origin.mp4');
 
     try {
       const { stdout } = await run(

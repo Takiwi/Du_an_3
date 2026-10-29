@@ -7,7 +7,7 @@ import { ClientProxy } from '@nestjs/microservices';
 @Injectable()
 export class MediaAssetMessaging implements IMediaAssetEvent {
   constructor(
-    @Inject('RABBITMQ_CLIENT') private readonly rabbitMQ: ClientProxy,
+    @Inject('STREAM_SERVICE') private readonly rabbitMQ: ClientProxy,
   ) {}
 
   transcodingSuccessful(mediaAssetId: string, metadata: ValidatedVideoInfo) {

@@ -51,7 +51,7 @@ export class OutboxEventRepository implements IOutboxEventRepository {
   async findManyByPendingStatus(): Promise<
     { id: string; objectKey: string }[]
   > {
-    const result = await this.client.outboxEvent.findMany({
+    const result = await this.prisma.outboxEvent.findMany({
       where: { status: 'PENDING', nextAttemptAt: { lte: new Date() } },
       orderBy: { createdAt: 'asc' },
       take: 50,
