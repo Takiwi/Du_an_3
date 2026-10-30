@@ -36,6 +36,10 @@
 
 ### stream service (3006)
 
+### api gateway (3007)
+
+- redis: 6385
+
 ## RabbitMQ
 
 - Dashboard: 15672

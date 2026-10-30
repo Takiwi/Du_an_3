@@ -9,3 +9,4 @@ include:
   - ./backend/search-service/docker/docker-compose.elasticsearch.yml
   - ./docker/docker-compose.rabbitmq.yml
   - ./backend/stream-service/docker/docker-compose.steam-service.yml
+  - ./backend/api-gateway/docker/docker-compose.redis.yml

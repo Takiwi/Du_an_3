@@ -1,0 +1,21 @@
+services:
+  redis_api-gateway:
+    image: redis:7-alpine
+    container_name: redis_api-gateway
+    command: redis-server --appendonly yes # Bật chế độ AOF để lưu dữ liệu lâu dài (nếu cần)
+    ports:
+      - '6385:6379' # Bỏ hoặc đổi thành "6380:6379" nếu bị trùng port ở máy host
+    volumes:
+      - api-gateway_redis_data:/data # Volume riêng cho Redis
+    deploy:
+      resources:
+        limits:
+          memory: 128M # Giới hạn RAM cho Redis (tùy nhu cầu)
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping'] # Kiểm tra trạng thái sống của Redis
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+volumes:
+  api-gateway_redis_data:

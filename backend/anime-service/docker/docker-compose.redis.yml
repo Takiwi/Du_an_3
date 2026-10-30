@@ -32,7 +32,6 @@ services:
     depends_on:
       - redis_anime
 volumes:
-  anime_postgres_data:
   anime_redis_data:
 networks:
   redis-net:

@@ -49,7 +49,7 @@ import {
 @Module({
   imports: [
     ClsModule,
-    AppLoggerModule.forRoot('anime-service'),
+    AppLoggerModule.forRoot('ANIME_SERVICE'),
     ConfigModule.forRoot({
       isGlobal: true,
       load: [appConfig, prismaDatabaseConfig, rabbitmqConfig, redisConfig],
