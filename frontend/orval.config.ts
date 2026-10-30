@@ -1,19 +1,28 @@
 import { defineConfig } from "orval";
 
 export default defineConfig({
-  auth: {
+  authApi: {
     input: "./swaggers/auth.openapi.json",
     output: {
-      mode: "tags-split", // tách file theo tag của controller
+      mode: "tags-split",
       target: "./src/api/generated/auth",
       schemas: "./src/api/generated/auth/model",
-      client: "zod",
+      client: "react-query",
+      httpClient: "axios",
       override: {
         mutator: {
           path: "./src/api/axios-instance.ts",
           name: "customInstance",
         },
       },
+    },
+  },
+  authZod: {
+    input: "./swaggers/auth.openapi.json",
+    output: {
+      mode: "tags-split",
+      target: "./src/api/generated/auth/zod",
+      client: "zod",
     },
   },
 });

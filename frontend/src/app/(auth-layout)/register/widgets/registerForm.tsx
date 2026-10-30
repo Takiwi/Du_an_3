@@ -12,28 +12,40 @@ import {
 } from "@mui/material";
 import { useForm, Controller } from "react-hook-form";
 import Visibility from "@mui/icons-material/Visibility";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { AuthenticationControllerRegisterBody } from "@/api/generated/auth/authentication/authentication";
-import { useState } from "react";
 import VisibilityOff from "@mui/icons-material/VisibilityOff";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useState } from "react";
+import z from "zod";
+import { AuthenticationControllerRegisterBody } from "@/api/generated/auth/zod/authentication/authentication";
+import { useAuthenticationControllerRegister } from "@/api/generated/auth/authentication/authentication";
 
-type RegisterForm = {
-  email: string;
-  password: string;
-};
+type RegisterFormValues = z.infer<typeof AuthenticationControllerRegisterBody>;
 
 export default function RegisterForm() {
-  const { control, handleSubmit } = useForm<RegisterForm>({
+  const [showPassword, setShowPassword] = useState(false);
+
+  const { control, handleSubmit } = useForm<RegisterFormValues>({
     resolver: zodResolver(AuthenticationControllerRegisterBody),
+    defaultValues: {
+      email: "",
+      password: "",
+    },
   });
 
-  const onSubmit = (data: RegisterForm) => {
-    console.log(data);
-  };
+  const { mutate: register, isPending } = useAuthenticationControllerRegister({
+    mutation: {
+      onSuccess: (data) => {
+        console.log("Register success:", data);
+      },
+      onError: (error) => {
+        console.error("Register failed:", error);
+      },
+    },
+  });
 
-  const [showPassword, setShowPassword] = useState(false);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const onSubmit = (data: RegisterFormValues) => {
+    register({ data });
+  };
 
   return (
     <Container maxWidth="sm">
@@ -47,13 +59,12 @@ export default function RegisterForm() {
         }}
       >
         <Typography variant="h5" component="h1" gutterBottom align="center">
-          SIGN IN
+          SIGN UP
         </Typography>
 
         <form onSubmit={handleSubmit(onSubmit)}>
           <Controller
             name="email"
-            defaultValue=""
             control={control}
             render={({ field, fieldState: { error } }) => (
               <TextField
@@ -63,17 +74,13 @@ export default function RegisterForm() {
                 label="Email"
                 variant="standard"
                 fullWidth
-                required
                 margin="normal"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              ></TextField>
+              />
             )}
-          ></Controller>
+          />
 
           <Controller
             name="password"
-            defaultValue=""
             control={control}
             render={({ field, fieldState: { error } }) => (
               <TextField
@@ -83,11 +90,8 @@ export default function RegisterForm() {
                 label="Password"
                 variant="standard"
                 type={showPassword ? "text" : "password"}
-                required
                 fullWidth
                 margin="normal"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
                 slotProps={{
                   input: {
                     endAdornment: (
@@ -106,14 +110,19 @@ export default function RegisterForm() {
             )}
           />
 
-          <Box sx={{ float: "right" }}>
-            <Link href="/register" underline="hover" variant="body2">
-              Don&apos;t have an account?
+          <Box sx={{ float: "right", mb: 2 }}>
+            <Link href="/login" underline="hover" variant="body2">
+              Have an account?
             </Link>
           </Box>
 
-          <Button type="submit" variant="contained" fullWidth>
-            SIGN IN
+          <Button
+            type="submit"
+            variant="contained"
+            fullWidth
+            disabled={isPending}
+          >
+            {isPending ? "SIGNING UP..." : "SIGN UP"}
           </Button>
         </form>
       </Box>

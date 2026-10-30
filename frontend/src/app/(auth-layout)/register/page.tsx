@@ -1,4 +1,4 @@
-import RegisterForm from "./form/registerForm";
+import RegisterForm from "./widgets/registerForm";
 
 export default function Register() {
   return (
