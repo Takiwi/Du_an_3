@@ -1,9 +1,9 @@
-import { Module } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { REDIS_CLIENT, RedisModule } from '@packages/redis';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { ThrottlerStorageRedisService } from '@nest-lab/throttler-storage-redis';
 import Redis from 'ioredis';
-import { APP_GUARD } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { getPrefix } from './helpers/getPrefix.helper';
 import { PrefixThrottlerGuard } from './guards/prefixThrottler.guard';
 import { STRICT_KEY } from './decorators/strictThrottle.decorator';
@@ -12,8 +12,10 @@ import appConfig from './configs/app.config';
 import routeConfig from './configs/route.config';
 import { AppLoggerModule } from '@packages/logging';
 import { HealthController } from './controllers/api.controller';
+import { ApiGateWayFilter } from './filters/apiGateway.filter';
 import redisConfig from './configs/redis.config';
 import { ProxyController } from './proxy/proxy.controller';
+import { ClsModule, RequestIdMiddleware } from '@packages/request-context';
 
 const PREFIX_LIMITS: Record<string, number> = {
   auth: 20,
@@ -55,8 +57,16 @@ const PREFIX_LIMITS: Record<string, number> = {
       load: [appConfig, routeConfig, redisConfig],
     }),
     AppLoggerModule.forRoot('API_GATEWAY'),
+    ClsModule,
   ],
   controllers: [HealthController, ProxyController],
-  providers: [{ provide: APP_GUARD, useClass: PrefixThrottlerGuard }],
+  providers: [
+    { provide: APP_GUARD, useClass: PrefixThrottlerGuard },
+    { provide: APP_FILTER, useClass: ApiGateWayFilter },
+  ],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer.apply(RequestIdMiddleware).forRoutes('*');
+  }
+}

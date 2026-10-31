@@ -1,0 +1,24 @@
+export const SERVICES = {
+  AUTH: process.env.AUTH_SERVICE_URL ?? 'http://localhost:3001',
+  ANIME: process.env.ANIME_SERVICE_URL ?? 'http://localhost:3002',
+  USER: process.env.USER_SERVICE_URL ?? 'http://localhost:3003',
+  SEARCH: process.env.SEARCH_SERVICE_URL ?? 'http://localhost:3004',
+  MEDIA: process.env.MEDIA_SERVICE_URL ?? 'http://localhost:3005',
+  STREAM: process.env.STREAM_SERVICE_URL ?? 'http://localhost:3006',
+};
+
+export const ROUTE_MAP: Record<string, string> = {
+  // Auth Service sở hữu 4 prefix:
+  auth: SERVICES.AUTH,
+  roles: SERVICES.AUTH,
+  permissions: SERVICES.AUTH,
+  '.well-known': SERVICES.AUTH,
+  // Media Service sở hữu 2 prefix:
+  media: SERVICES.MEDIA,
+  files: SERVICES.MEDIA,
+  // Các service khác:
+  anime: SERVICES.ANIME,
+  user: SERVICES.USER,
+  search: SERVICES.SEARCH,
+  stream: SERVICES.STREAM,
+};

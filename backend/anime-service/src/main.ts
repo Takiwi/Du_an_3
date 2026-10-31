@@ -5,6 +5,7 @@ import { ValidationFieldException } from '@presentation/errors/validationField.e
 import { Logger } from 'nestjs-pino';
 import { MicroserviceOptions, Transport } from '@nestjs/microservices';
 import { PROTO_PACKAGES, PROTO_PATHS, GRPC_URL } from '@packages/grpc';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
@@ -32,6 +33,19 @@ async function bootstrap() {
       },
     }),
   );
+
+  // Cấu hình tài liệu OpenAPI
+  const config = new DocumentBuilder()
+    .setTitle('Auth service API')
+    .setDescription('Tài liệu api cho auth service')
+    .setVersion('1.0')
+    .build();
+
+  // Tạo document
+  const document = SwaggerModule.createDocument(app, config);
+
+  // Khởi tạo đường dẫn Swagger UI
+  SwaggerModule.setup('api', app, document);
 
   // gRPC
   app.connectMicroservice<MicroserviceOptions>({

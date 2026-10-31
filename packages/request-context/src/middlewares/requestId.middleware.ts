@@ -11,13 +11,17 @@ export class RequestIdMiddleware implements NestMiddleware {
   use(req: Request, res: Response, next: NextFunction) {
     const requestId = (req.headers["x-request-id"] as string) || randomUUID();
 
-    // Gắn vào Response Header
+    // 1. set header and sent request to services
+    req.headers["x-request-id"] = requestId;
+
+    // 2. set header and sent response to client
     res.setHeader("X-Request-ID", requestId);
 
     const initialStore = {
       requestId,
     };
 
+    // 3. save requestId into AsyncLocalStorage
     this.clsService.run(initialStore, () => {
       next();
     });
