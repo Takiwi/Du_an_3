@@ -27,8 +27,6 @@ services:
       - '6381:6379' # Bỏ hoặc đổi thành "6380:6379" nếu bị trùng port ở máy host
     volumes:
       - user_redis_data:/data # Volume riêng cho Redis
-    networks:
-      - redis-net
     deploy:
       resources:
         limits:
@@ -39,21 +37,6 @@ services:
       timeout: 10s
       retries: 3
       start_period: 10s
-  redis-commander_user:
-    image: rediscommander/redis-commander:latest
-    container_name: user_redis_ui
-    restart: always
-    environment:
-      - REDIS_HOSTS=LocalRedis:redis_user:6379
-    ports:
-      - '8083:8081'
-    networks:
-      - redis-net
-    depends_on:
-      - redis_user
 volumes:
   user_postgres_data:
   user_redis_data:
-networks:
-  redis-net:
-    driver: bridge

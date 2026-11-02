@@ -6,21 +6,18 @@
 
 - postgreSQL: 5432
 - redis: 6379
-- redis_commander: 8081
 - gRPC: 5000
 
 ### anime service (3002)
 
 - postgreSQL: 5433
 - redis: 6380
-- redis_commander: 8082
 - gRPC: 5001
 
 ### user service (3003)
 
 - postgreSQL: 5434
 - redis: 6381
-- redis_commander: 8083
 - gRPC: 5002
 
 ### search service (3004)
