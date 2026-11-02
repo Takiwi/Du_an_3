@@ -35,8 +35,8 @@
     "typescript": "^5.9.3"
   },
   "dependencies": {
-    "@packages/common": "workspace:*",
     "@packages/logging": "workspace:*",
-    "@packages/pattern": "workspace:*"
+    "@packages/pattern": "workspace:*",
+    "@packages/request-context": "workspace:*"
   }
 }

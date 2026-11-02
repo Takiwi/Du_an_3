@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { type ILogger, LOGGER_TOKEN } from '@packages/logging';
-import { RedisService } from '@infrastructure/database/redis.service';
+import { RedisService } from '@packages/redis';
 
 export interface ICache {
   getOrSet<T>(key: string, dbCallback: () => Promise<T>): Promise<T>;
@@ -14,12 +14,12 @@ export class CacheService implements ICache {
   constructor(
     @Inject(LOGGER_TOKEN) private readonly logger: ILogger,
     private readonly configService: ConfigService,
-    private readonly redis: RedisService,
+    private readonly redisService: RedisService,
   ) {}
 
   async getOrSet<T>(key: string, dbCallback: () => Promise<T>): Promise<T> {
     try {
-      const cacheData = await this.redis.get(key);
+      const cacheData = await this.redisService.get(key);
       if (cacheData) return JSON.parse(cacheData) as T;
     } catch (error) {
       this.logger.warn(
@@ -43,7 +43,7 @@ export class CacheService implements ICache {
     ttlSeconds: number,
   ): Promise<boolean> {
     try {
-      await this.redis.set(key, value, 'EX', ttlSeconds);
+      await this.redisService.set(key, value, ttlSeconds);
       return true;
     } catch (error) {
       this.logger.warn(
@@ -55,7 +55,7 @@ export class CacheService implements ICache {
 
   async safeDel(key: string): Promise<boolean> {
     try {
-      await this.redis.del(key);
+      await this.redisService.del(key);
       return true;
     } catch (error) {
       this.logger.warn(

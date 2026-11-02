@@ -1,10 +1,10 @@
 import { IBlacklist } from '@application/ports/IBlackList.port';
-import { RedisService } from '@infrastructure/database/redis.service';
 import { Injectable } from '@nestjs/common';
+import { RedisService } from '@packages/redis';
 
 @Injectable()
 export class BlacklistTokenRepository implements IBlacklist {
-  constructor(private readonly redis: RedisService) {}
+  constructor(private readonly redisService: RedisService) {}
 
   async insertToken(
     tokenId: string,
@@ -13,6 +13,6 @@ export class BlacklistTokenRepository implements IBlacklist {
   ): Promise<void> {
     const key = `blacklist-access-token:${tokenId}`;
 
-    await this.redis.set(key, accessToken, 'EX', ttlInSeconds);
+    await this.redisService.set(key, accessToken, ttlInSeconds);
   }
 }

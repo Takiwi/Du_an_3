@@ -22,6 +22,9 @@ export class RedisModule {
             const redis = new Redis({
               host: configService.getOrThrow<string>("redis.host"),
               port: configService.getOrThrow<number>("redis.port"),
+              retryStrategy: (times) => Math.min(times * 50, 2000),
+              showFriendlyErrorStack:
+                configService.getOrThrow<string>("app.nodeEnv") === "dev",
             });
 
             redis.on("connect", () => {

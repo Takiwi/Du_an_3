@@ -1,12 +1,13 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { type ILogger, LOGGER_TOKEN } from '@packages/logging';
+import { REDIS_CLIENT } from '@packages/redis';
 import Redis from 'ioredis';
 
 @Injectable()
 export class RedisCache {
   constructor(
-    @Inject('REDIS_CLIENT') private readonly redis: Redis,
+    @Inject(REDIS_CLIENT) private readonly redis: Redis,
     @Inject(LOGGER_TOKEN) private readonly logger: ILogger,
     private readonly configService: ConfigService,
   ) {}

@@ -1,13 +1,15 @@
 import { IFailedLoginTracker } from '@domain/ports/failedLoginTracker.interface';
 import { AccountId } from '@domain/value-objects/accountId.vo';
-import { RedisService } from '@infrastructure/database/redis.service';
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { REDIS_CLIENT } from '@packages/redis';
+import Redis from 'ioredis';
 
 @Injectable()
 export class RedisFailedLoginTracker implements IFailedLoginTracker {
   constructor(
-    private readonly redis: RedisService,
+    @Inject(REDIS_CLIENT)
+    private readonly redis: Redis,
     private readonly configService: ConfigService,
   ) {}
 

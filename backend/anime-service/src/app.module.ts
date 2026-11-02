@@ -17,7 +17,6 @@ import { PrismaTransaction } from '@infrastructure/services/prisma-transaction-c
 import { APP_FILTER } from '@nestjs/core';
 import { AnimeExceptionFilter } from '@presentation/filters/animeExceptions.filter';
 import { AppLoggerModule } from '@packages/logging';
-import { RedisModule } from './modules/redis.module';
 import redisConfig from './config/redis.config';
 import { RedisCache } from '@infrastructure/services/redisCache.service';
 import { UpdateAnimeUseCase } from '@application/usecase/anime/updateAnime.usecase';
@@ -45,6 +44,7 @@ import {
   PROTO_PATHS,
   GRPC_URL,
 } from '@packages/grpc';
+import { RedisModule } from '@packages/redis';
 
 @Module({
   imports: [
@@ -54,7 +54,7 @@ import {
       isGlobal: true,
       load: [appConfig, prismaDatabaseConfig, rabbitmqConfig, redisConfig],
     }),
-    RedisModule.registerAsync(),
+    RedisModule.register(),
     RabbitMqModule.register({ name: 'ANIME_SERVICE' }),
     CqrsModule.forRoot(),
     GRpcModule.register(

@@ -8,6 +8,9 @@ export const ErrorCode = {
   BAD_GATEWAY: 'BAD_GATEWAY',
   GATEWAY_TIMEOUT: 'GATEWAY_TIMEOUT',
   SERVICE_UNAVAILABLE: 'SERVICE_UNAVAILABLE',
+  INVALID_TOKEN: 'INVALID_TOKEN',
+  UNAUTHORIZED: 'UNAUTHORIZED',
+  FORBIDDEN: 'FORBIDDEN',
   INTERNAL_SERVER_ERROR: 'INTERNAL_SERVER_ERROR',
 } as const;
 
@@ -61,6 +64,24 @@ export const ERROR_DEFINITIONS: Record<
     status: HttpStatus.SERVICE_UNAVAILABLE,
     message: 'Service temporarily unavailable',
     description: 'The target service is temporarily unavailable',
+  },
+  INVALID_TOKEN: {
+    code: ErrorCode.INVALID_TOKEN,
+    status: HttpStatus.UNAUTHORIZED,
+    message: 'Invalid or expired token',
+    description: 'The authentication token provided is invalid or has expired',
+  },
+  UNAUTHORIZED: {
+    code: ErrorCode.UNAUTHORIZED,
+    status: HttpStatus.UNAUTHORIZED,
+    message: 'Authentication is required to access this resource',
+    description: 'Unauthorized access',
+  },
+  FORBIDDEN: {
+    code: ErrorCode.FORBIDDEN,
+    status: HttpStatus.FORBIDDEN,
+    message: 'Access denied',
+    description: 'You do not have permission to access this resource',
   },
   INTERNAL_SERVER_ERROR: {
     code: ErrorCode.INTERNAL_SERVER_ERROR,

@@ -9,7 +9,6 @@ import { UpdateProfileUseCase } from './application/useCases/updateProfile/updat
 import { CreateProfileUseCase } from './application/useCases/createProfile/createProfile.usecase';
 import { UserController } from './presentation/controllers/user.controller';
 import { PrismaService } from './infrastructure/database/prisma.service';
-import { RedisService } from './infrastructure/database/redis.service';
 import appConfig from './config/app.config';
 import prismaDatabaseConfig from './config/prismaDatabase.config';
 import redisDatabaseConfig from './config/redisDatabase.config';
@@ -29,6 +28,7 @@ import { RabbitMqModule } from '@packages/messaging';
 import rabbitConfig from './config/rabbit.config';
 import { GENERATE_USERNAME } from '@application/ports/IGenerateUsername.port';
 import { GenerateUsername } from '@infrastructure/services/generateUsername.service';
+import { RedisModule } from '@packages/redis';
 
 @Module({
   imports: [
@@ -46,6 +46,7 @@ import { GenerateUsername } from '@infrastructure/services/generateUsername.serv
     AppLoggerModule.forRoot('user-service'),
     RabbitMqModule.register({ name: 'USER_SERVICE' }),
     ClsModule,
+    RedisModule.register(),
   ],
   controllers: [UserController, UserGRpcController, RabbitMqController],
   providers: [
@@ -63,7 +64,6 @@ import { GenerateUsername } from '@infrastructure/services/generateUsername.serv
       provide: APP_FILTER,
       useClass: UserExceptionFilter,
     },
-    RedisService,
     PrismaService,
     DeleteProfileUseCase,
     GetProfileUseCase,

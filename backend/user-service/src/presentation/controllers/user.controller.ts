@@ -6,11 +6,13 @@ import {
   Inject,
   UseGuards,
   UseInterceptors,
+  Param,
 } from '@nestjs/common';
 import {
   ApiCommonErrors,
   ApiSuccessResponse,
   ApplyApiErrorsResponse,
+  IdDto,
 } from '@packages/api-docs';
 import { UserProfileResponseDto } from '../dto/responses/userProfileResponse.dto';
 import { GetProfileUseCase } from '@application/useCases/getProfile/getProfile.usecase';
@@ -18,23 +20,20 @@ import { UpdateProfileUseCase } from '@application/useCases/updateProfile/update
 import { UserProfileMapper } from '../mappers/userProfile.mapper';
 import { UpdateUserDto } from '../dto/requests/updateUser.dto';
 import { ERROR_DEFINITIONS } from '../configs/error.config';
-import { CurrentUser } from '../decorators/currentUser.decorator';
 import { type ILogger, LOGGER_TOKEN } from '@packages/logging';
 import { LoggingInterceptor } from '../interceptors/logging.interceptor';
-import {
-  JwtAuthGuard,
-  Permissions,
-  RoleAndPermissionGuard,
-} from '@packages/authorization';
+import { Permissions, RoleAndPermissionGuard } from '@packages/authorization';
+import { ClsService } from '@packages/request-context';
 
 @ApiCommonErrors()
-@UseGuards(JwtAuthGuard, RoleAndPermissionGuard)
+@UseGuards(RoleAndPermissionGuard)
 @UseInterceptors(LoggingInterceptor)
 @Controller('user/')
 export class UserController {
   constructor(
     private readonly getProfileUseCase: GetProfileUseCase,
     private readonly updateProfileUseCase: UpdateProfileUseCase,
+    private readonly clsService: ClsService,
     @Inject(LOGGER_TOKEN) private readonly logger: ILogger,
   ) {}
 
@@ -50,8 +49,8 @@ export class UserController {
   ])
   @Permissions('USER_DATA:READ')
   @Get('me')
-  async userInfo(@CurrentUser('sub') userReq: string) {
-    const result = await this.getProfileUseCase.execute(userReq);
+  async userInfo(@Body() userId: IdDto) {
+    const result = await this.getProfileUseCase.execute(userId.id);
 
     if (result.isErr()) throw result.error;
 
@@ -73,13 +72,13 @@ export class UserController {
     'USERNAME_CHANGE_COOLDOWN',
     'USERNAME_ALREADY_EXISTS',
   ])
-  @Patch('update')
+  @Patch('update/:id')
   async update(
-    @CurrentUser('sub') userReq: string,
+    @Param('id') userId: string,
     @Body() updateUserDto: UpdateUserDto,
   ) {
     const result = await this.updateProfileUseCase.execute({
-      id: userReq,
+      id: userId,
       ...updateUserDto,
     });
 

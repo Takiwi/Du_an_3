@@ -1,10 +1,10 @@
-import { IdResponseDto } from '@packages/api-docs';
+import { IdDto } from '@packages/api-docs';
 import { CreateProfileDto } from '../requests/createProfile.dto';
 import { ApiProperty, IntersectionType } from '@nestjs/swagger';
 import { IsString } from 'class-validator';
 
 export class UserProfileResponseDto extends IntersectionType(
-  IdResponseDto,
+  IdDto,
   CreateProfileDto,
 ) {
   @ApiProperty({ example: 'VERIFIED' })

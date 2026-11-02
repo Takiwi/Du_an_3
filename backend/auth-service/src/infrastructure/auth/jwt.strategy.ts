@@ -10,13 +10,15 @@ import {
 } from '@application/ports/IJwtAuthentication.port';
 import { AppError } from '@packages/pattern';
 import { type ILogger, LOGGER_TOKEN } from '@packages/logging';
-import { RedisService } from '@infrastructure/database/redis.service';
+import { REDIS_CLIENT } from '@packages/redis';
+import Redis from 'ioredis';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
   constructor(
     private readonly configService: ConfigService,
-    private readonly redis: RedisService,
+    @Inject(REDIS_CLIENT)
+    private readonly redis: Redis,
     @Inject(JWT_AUTHENTICATION_TOKEN)
     private readonly jwtAuthentication: IJwtAuthentication,
     @Inject(LOGGER_TOKEN)

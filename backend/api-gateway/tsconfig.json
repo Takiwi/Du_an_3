@@ -1,25 +1,46 @@
 {
+  "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "module": "nodenext",
-    "moduleResolution": "nodenext",
-    "resolvePackageJsonExports": true,
-    "esModuleInterop": true,
-    "isolatedModules": true,
-    "declaration": true,
-    "removeComments": true,
-    "emitDecoratorMetadata": true,
-    "experimentalDecorators": true,
-    "allowSyntheticDefaultImports": true,
-    "target": "ES2023",
-    "sourceMap": true,
     "outDir": "./dist",
+    "rootDir": "./src",
+    "tsBuildInfoFile": "./dist/tsconfig.tsbuildinfo",
+
     "baseUrl": "./",
-    "incremental": true,
-    "skipLibCheck": true,
-    "strictNullChecks": true,
-    "forceConsistentCasingInFileNames": true,
-    "noImplicitAny": false,
-    "strictBindCallApply": false,
-    "noFallthroughCasesInSwitch": false
-  }
+    "paths": {
+      // Path nội bộ của api-gateway
+      "@configs/*": ["src/configs/*"],
+      "@contracts/*": ["src/contracts/*"],
+      "@controllers/*": ["src/controllers/*"],
+      "@decorators/*": ["src/decorators/*"],
+      "@dto/*": ["src/dto/*"],
+      "@errors": ["src/errors/index.ts"],
+      "@errors/*": ["src/errors/*"],
+      "@filters/*": ["src/filters/*"],
+      "@guards/*": ["src/guards/*"],
+      "@helpers/*": ["src/helpers/*"],
+      "@proxy/*": ["src/proxy/*"],
+      "@types/*": ["src/types/*"],
+
+      // Path trỏ ra các package dùng chung bên ngoài
+      "@packages/pattern": ["../../packages/pattern/src/index.ts"],
+      "@packages/pattern/*": ["../../packages/pattern/src/*"],
+      "@packages/request-context": ["../../packages/request-context/src/index.ts"],
+      "@packages/request-context/*": ["../../packages/request-context/src/*"],
+      "@packages/logging": ["../../packages/logging/src/index.ts"],
+      "@packages/logging/*": ["../../packages/logging/src/*"],
+      "@packages/api-docs": ["../../packages/api-docs/src/index.ts"],
+      "@packages/api-docs/*": ["../../packages/api-docs/src/*"],
+      "@packages/redis": ["../../packages/redis/src/index.ts"],
+      "@packages/redis/*": ["../../packages/redis/src/*"]
+    }
+  },
+  "references": [
+    { "path": "../../packages/pattern" },
+    { "path": "../../packages/request-context" },
+    { "path": "../../packages/logging" },
+    { "path": "../../packages/api-docs" },
+    { "path": "../../packages/redis" }
+  ],
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "test", "dist", "**/*.spec.ts"]
 }

@@ -38,7 +38,6 @@ import { PrismaService } from '@infrastructure/database/prisma.service';
 import { PrismaUnitOfWork } from '@infrastructure/services/prismaUnitOfWork.service';
 import { PrismaTransaction } from '@infrastructure/services/prisma-transaction-context.service';
 import { TRANSACTION_ROLLBACK_ERROR } from './application/ports/IUnitOfWork.port';
-import { RedisService } from '@infrastructure/database/redis.service';
 import { ROLE_REPOSITORY_TOKEN } from '@domain/repositories/IRole.repository';
 import { RoleRepository } from '@infrastructure/repositories/role.repository';
 import { CreateRoleUseCase } from '@application/useCases/role/createRole.usecase';
@@ -60,6 +59,7 @@ import rabbitMQConfig from './config/rabbitMQ.config';
 import { USER_FACADE_TOKEN } from '@application/ports/IUserFacade.port';
 import { UserProfileService } from '@infrastructure/messaging/userProfile.message';
 import { RabbitMqModule } from '@packages/messaging';
+import { RedisModule } from '@packages/redis';
 @Module({
   imports: [
     ClsModule,
@@ -85,6 +85,7 @@ import { RabbitMqModule } from '@packages/messaging';
       }),
       inject: [ConfigService],
     }),
+    RedisModule.register(),
   ],
   controllers: [
     AuthenticationController,
@@ -144,7 +145,6 @@ import { RabbitMqModule } from '@packages/messaging';
     },
     PrismaService,
     PrismaTransaction,
-    RedisService,
     JwksService,
     JwtStrategy,
     LoginUseCase,

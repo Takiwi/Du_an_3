@@ -16,12 +16,7 @@ import { ApiGateWayFilter } from './filters/apiGateway.filter';
 import redisConfig from './configs/redis.config';
 import { ProxyController } from './proxy/proxy.controller';
 import { ClsModule, RequestIdMiddleware } from '@packages/request-context';
-
-const PREFIX_LIMITS: Record<string, number> = {
-  auth: 20,
-  anime: 100,
-  stream: 60,
-};
+import { PREFIX_LIMITS } from '@contracts/routeLimits.contract';
 
 @Module({
   imports: [

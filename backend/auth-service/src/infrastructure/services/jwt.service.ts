@@ -7,6 +7,11 @@ import {
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'crypto';
+export interface BaseJwtPayload {
+  sub: string;
+  email?: string;
+  [key: string]: unknown;
+}
 
 @Injectable()
 export class JwtAuthentication implements IJwtAuthentication {

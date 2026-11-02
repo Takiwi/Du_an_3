@@ -1,12 +1,14 @@
-import { All, Controller, Next, Req, Res } from '@nestjs/common';
+import { All, Controller, Next, Req, Res, UseGuards } from '@nestjs/common';
 import type { NextFunction, Request, Response } from 'express';
 import { createProxyMiddleware, RequestHandler } from 'http-proxy-middleware';
 import { getPrefixFromPath } from '../helpers/getPrefix.helper';
 import { AppError } from '@packages/pattern';
-import { GatewayErrorCode } from '../filters/errorCode.contract';
 import { ROUTE_MAP } from 'src/contracts/routeMap.contract';
+import { GatewayErrorCode } from '@errors/errorCode.contract';
+import { jwtGuard } from '@guards/jwt.guard';
 
 @Controller()
+@UseGuards(jwtGuard)
 export class ProxyController {
   private readonly proxies = new Map<string, RequestHandler>();
 
@@ -21,8 +23,13 @@ export class ProxyController {
           on: {
             proxyReq: (proxyReq, req) => {
               const requestId = req.headers['x-request-id'];
-              if (requestId) {
+              const user = req.user;
+
+              if (requestId && user) {
                 proxyReq.setHeader('x-request-id', requestId);
+                proxyReq.setHeader('x-user-id', user.id);
+                proxyReq.setHeader('x-user-roles', user.roles);
+                proxyReq.setHeader('x-user-permissions', user.permissions);
               }
             },
           },

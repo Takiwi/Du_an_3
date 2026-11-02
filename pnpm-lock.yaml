@@ -47,6 +47,9 @@ importers:
       '@packages/pattern':
         specifier: workspace:*
         version: link:../../packages/pattern
+      '@packages/redis':
+        specifier: workspace:*
+        version: link:../../packages/redis
       '@packages/request-context':
         specifier: workspace:*
         version: link:../../packages/request-context
@@ -198,12 +201,18 @@ importers:
       '@packages/request-context':
         specifier: workspace:*
         version: link:../../packages/request-context
+      cookie-parser:
+        specifier: ^1.4.7
+        version: 1.4.7
       http-proxy-middleware:
         specifier: ^4.2.1
         version: 4.2.1
       ioredis:
         specifier: ^6.0.0
         version: 6.0.0
+      jose:
+        specifier: ^6.2.10
+        version: 6.2.10
       nestjs-pino:
         specifier: ^4.6.1
         version: 4.6.1(@nestjs/common@11.1.28(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(pino-http@11.0.0)(pino@10.3.1)(rxjs@7.8.2)
@@ -229,6 +238,9 @@ importers:
       '@nestjs/testing':
         specifier: ^11.0.1
         version: 11.1.28(@nestjs/common@11.1.28(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.1.28)(@nestjs/microservices@11.1.28)(@nestjs/platform-express@11.1.28)
+      '@types/cookie-parser':
+        specifier: ^1.4.10
+        version: 1.4.10(@types/express@5.0.6)
       '@types/express':
         specifier: ^5.0.0
         version: 5.0.6
@@ -334,6 +346,9 @@ importers:
       '@packages/pattern':
         specifier: workspace:*
         version: link:../../packages/pattern
+      '@packages/redis':
+        specifier: workspace:*
+        version: link:../../packages/redis
       '@packages/request-context':
         specifier: workspace:*
         version: link:../../packages/request-context
@@ -926,6 +941,9 @@ importers:
       '@packages/pattern':
         specifier: workspace:*
         version: link:../../packages/pattern
+      '@packages/redis':
+        specifier: workspace:*
+        version: link:../../packages/redis
       '@packages/request-context':
         specifier: workspace:*
         version: link:../../packages/request-context
@@ -956,9 +974,6 @@ importers:
       ioredis:
         specifier: ^6.0.0
         version: 6.0.0
-      jose:
-        specifier: ^6.2.10
-        version: 6.2.10
       nestjs-pino:
         specifier: ^4.6.1
         version: 4.6.1(@nestjs/common@11.1.28(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(pino-http@11.0.0)(pino@10.3.1)(rxjs@7.8.2)
@@ -1178,15 +1193,15 @@ importers:
       '@nestjs/websockets':
         specifier: ^11.0.1
         version: 11.2.3(@nestjs/common@11.1.28(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.1.28)(reflect-metadata@0.2.2)(rxjs@7.8.2)
-      '@packages/common':
-        specifier: workspace:*
-        version: link:../common
       '@packages/logging':
         specifier: workspace:*
         version: link:../logging
       '@packages/pattern':
         specifier: workspace:*
         version: link:../pattern
+      '@packages/request-context':
+        specifier: workspace:*
+        version: link:../request-context
       jose:
         specifier: ^6.2.10
         version: 6.2.10

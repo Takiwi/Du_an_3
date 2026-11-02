@@ -4,11 +4,11 @@ import {
   HttpCode,
   HttpStatus,
   Inject,
+  Param,
   Patch,
   Post,
   Req,
   Res,
-  UseGuards,
 } from '@nestjs/common';
 import { CreateUserDto } from '../dto/requests/createUser.dto';
 import {
@@ -28,17 +28,10 @@ import { LoginDto } from '../dto/requests/login.dto';
 import { LoginUseCase } from '@application/useCases/login/login.usecase';
 import { ChangePasswordUseCase } from '@application/useCases/changePassword/changePassword.usecase';
 import { ChangePasswordDto } from '../dto/requests/changePassword.dto';
-import {
-  type BaseJwtPayload,
-  JwtAuthGuard,
-} from '@presentation/guards/jwtAuth.guard';
 import { ERROR_DEFINITIONS } from '@presentation/configs/error.config';
-import { Public } from '@presentation/decorators/public.decorator';
-import { CurrentUser } from '@presentation/decorators/currentUser.decorator';
 import { RegisterUseCase } from '@application/useCases/register/register.usecase';
 
 @ApiCommonErrors()
-@UseGuards(JwtAuthGuard)
 @Controller('auth/')
 export class AuthenticationController {
   constructor(
@@ -67,7 +60,6 @@ export class AuthenticationController {
     'PASSWORD_FORMAT',
     'VALIDATION_ERROR',
   ])
-  @Public()
   @Post('register')
   async register(@Body() createUserDto: CreateUserDto) {
     const result = await this.registerUseCase.execute(createUserDto);
@@ -90,7 +82,6 @@ export class AuthenticationController {
     'VALIDATION_ERROR',
     'PASSWORD_DO_NOT_MATCH',
   ])
-  @Public()
   @HttpCode(HttpStatus.OK)
   @Post('login')
   async login(
@@ -152,7 +143,6 @@ export class AuthenticationController {
     'USER_NOT_FOUND',
     'TOKEN_USED_DETECTED',
   ])
-  @Public()
   @Post('refresh')
   async refresh(
     @Res({ passthrough: true }) res: Response,
@@ -201,13 +191,13 @@ export class AuthenticationController {
     'PASSWORD_FORMAT',
     'SAME_CURRENT_PASSWORD',
   ])
-  @Patch('change-password')
+  @Patch('change-password/:id')
   async changePassword(
-    @CurrentUser<BaseJwtPayload>() userReq: BaseJwtPayload,
+    @Param('id') userId: string,
     @Body() changePasswordDto: ChangePasswordDto,
   ) {
     const result = await this.changePasswordUseCase.execute(
-      userReq.sub,
+      userId,
       changePasswordDto.newPassword,
     );
 

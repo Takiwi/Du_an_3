@@ -12,8 +12,8 @@ import { ApiErrorResponseDto } from '@packages/api-docs';
 import { type ILogger, LOGGER_TOKEN } from '@packages/logging';
 import { AppError } from '@packages/pattern';
 import { Request, Response } from 'express';
-import { ERROR_DEFINITIONS, ErrorCode } from './errorCode.contract';
 import { ClsService } from '@packages/request-context';
+import { ERROR_DEFINITIONS, ErrorCode } from '@errors/errorCode.contract';
 
 @Injectable()
 @Catch()
