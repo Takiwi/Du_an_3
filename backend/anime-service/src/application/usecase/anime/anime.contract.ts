@@ -19,3 +19,7 @@ export interface AnimeWithFranchiseInput extends CreateAnimeInput {
   franchiseName: string | null;
   franchiseDescription: string | null;
 }
+
+export interface UpdateAnimeOutput extends CreateAnimeInput {
+  id: string;
+}

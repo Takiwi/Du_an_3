@@ -16,21 +16,14 @@ export interface IAnimeRepository {
   ): Promise<Result<Anime | null, AppError>>;
   findMyById(ids: AnimeId[]): Promise<Anime[]>;
 
-  insertAnime(
-    anime: Anime,
-    description: string | null,
-  ): Promise<Result<void, AppError>>;
+  insertAnime(anime: Anime): Promise<Result<void, AppError>>;
 
   insertAnimeWithFranchise(
     franchiseId: string,
     anime: Anime,
-    description: string | null,
   ): Promise<Result<void, AppError>>;
 
-  updateAnime(
-    anime: Anime,
-    description: string | null | undefined,
-  ): Promise<Result<void, AppError>>;
+  updateAnime(anime: Anime): Promise<Result<void, AppError>>;
 
   deleteAnimeById(animeId: AnimeId): Promise<Result<void, AppError>>;
 }

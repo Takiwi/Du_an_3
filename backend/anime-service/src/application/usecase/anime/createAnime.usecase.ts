@@ -40,7 +40,7 @@ export class CreateAnimeUseCase {
 
       if (result.isErr()) return err(result.error);
 
-      return await this.animeRepository.insertAnime(anime, dto.description);
+      return await this.animeRepository.insertAnime(anime);
     });
 
     if (result.isErr()) return err(result.error);

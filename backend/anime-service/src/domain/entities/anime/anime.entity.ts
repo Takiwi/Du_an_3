@@ -11,6 +11,7 @@ import { AppError } from '@packages/pattern';
 import { AnimeId } from '@domain/value-objects/animeId.vo';
 import { CategoryId } from '@domain/value-objects/categoryId.vo';
 import { ReleaseSchedule } from '@domain/value-objects/releaseSchedule.vo';
+import { Description } from '@domain/value-objects/description.vo';
 
 export class Anime {
   private readonly id: AnimeId;
@@ -24,6 +25,7 @@ export class Anime {
   private views: number;
   private rating: number;
   private isPublished: boolean;
+  private description: Description | null;
 
   private constructor(
     id: AnimeId,
@@ -37,6 +39,7 @@ export class Anime {
     views: number,
     rating: number,
     isPublished: boolean,
+    description: Description | null,
   ) {
     this.id = id;
     this.title = title.toLowerCase();
@@ -49,6 +52,7 @@ export class Anime {
     this.views = views;
     this.rating = rating;
     this.isPublished = isPublished;
+    this.description = description;
   }
 
   static create(props: FullAnime): Result<Anime, AppError> {
@@ -56,6 +60,7 @@ export class Anime {
 
     const combined = Result.combine([
       ReleaseSchedule.create(props.season, props.releaseDate),
+      Description.create(props.description),
       Result.combine(props.categories.map((cate) => CategoryId.create(cate))),
     ]);
 
@@ -63,7 +68,7 @@ export class Anime {
       return err(combined.error);
     }
 
-    const [releaseSchedule, categoryIds] = combined.value;
+    const [releaseSchedule, description, categoryIds] = combined.value;
 
     if (
       !['COMING_SOON', 'CURRENT_SHOWING', 'COMPLETED'].includes(props.status)
@@ -90,6 +95,7 @@ export class Anime {
         props.views,
         props.rating,
         props.isPublished,
+        description,
       ),
     );
   }
@@ -101,6 +107,7 @@ export class Anime {
     const defaultRating = 0;
     const defaultCategories = [];
     const defaultIsPublic = false;
+    const description = null;
 
     const id = AnimeId.createId();
 
@@ -119,19 +126,24 @@ export class Anime {
         defaultView,
         defaultRating,
         defaultIsPublic,
+        description,
       ),
     );
   }
 
   static reconstitute(props: PureAnime) {
     const id = AnimeId.reconstitute(props.id);
+
     const categoryIds = props.categories.map((cate) =>
       CategoryId.reconstitute(cate),
     );
+
     const releaseSchedule = ReleaseSchedule.reconstitute(
       props.season,
       props.releaseDate,
     );
+
+    const description = Description.reconstitute(props.description);
 
     return new Anime(
       id,
@@ -145,10 +157,12 @@ export class Anime {
       props.views,
       props.rating,
       props.isPublished,
+      description,
     );
   }
 
   update(props: AnimeUpdateProps): Result<Anime, AppError> {
+    // check release date
     if (props.releaseDate) {
       if (props.season) {
         const releaseSchedule = ReleaseSchedule.create(
@@ -167,18 +181,22 @@ export class Anime {
       );
 
       if (releaseSchedule.isErr()) return err(releaseSchedule.error);
-
-      this.changeReleaseSchedule(releaseSchedule.value);
     }
 
+    // check categories
     if (props.categories) {
       const categoryIds = Result.combine(
         props.categories.map((cate) => CategoryId.create(cate)),
       );
 
       if (categoryIds.isErr()) return err(categoryIds.error);
+    }
 
-      this.changeCategories(categoryIds.value);
+    // check description
+    if (props.description) {
+      const description = Description.create(props.description);
+
+      if (description.isErr()) return err(description.error);
     }
 
     const animeUpdate = Object.assign(this, props);
@@ -236,5 +254,13 @@ export class Anime {
 
   getIsPublic() {
     return this.isPublished;
+  }
+
+  getDescription() {
+    return this.description;
+  }
+
+  changeDescription(description: Description | null) {
+    this.description = description;
   }
 }

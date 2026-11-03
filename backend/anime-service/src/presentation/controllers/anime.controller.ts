@@ -14,6 +14,7 @@ import { UpdateAnimeUseCase } from '@application/usecase/anime/updateAnime.useca
 import { UpdateAnimeDto } from '@presentation/dto/requests/updateAnime.dto';
 import { DeleteAnimeUseCase } from '@application/usecase/anime/deleteAnime.usecase';
 import { CreateAnimeWithFranchiseUseCase } from '@application/usecase/anime/createAnimeWithFranchise.usecase';
+import { AnimeDetailsUseCase } from '@application/usecase/anime/animeDetails.usecase';
 
 @ApiCommonErrors()
 @Controller('anime')
@@ -22,6 +23,7 @@ export class AnimeController {
     private readonly createAnimeWithFranchiseUseCase: CreateAnimeWithFranchiseUseCase,
     private readonly updateAnimeUseCase: UpdateAnimeUseCase,
     private readonly deleteAnimeUseCase: DeleteAnimeUseCase,
+    private readonly animeDetailsUseCase: AnimeDetailsUseCase,
   ) {}
 
   @Post('create')
@@ -53,6 +55,12 @@ export class AnimeController {
     if (result.isErr()) throw result.error;
   }
 
-  @Get('detail')
-  async detail(@Param('id') id: string) {}
+  @Get('detail/:id')
+  async detail(@Param('id') id: string) {
+    const result = await this.animeDetailsUseCase.execute(id);
+
+    if (result.isErr()) throw result.error;
+
+    return result.value;
+  }
 }

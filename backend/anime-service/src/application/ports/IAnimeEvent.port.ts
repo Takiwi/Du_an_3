@@ -5,11 +5,7 @@ export const ANIME_EVENT_TOKEN = 'IAnimeEvent';
 export interface IAnimeEvent {
   created(anime: Anime, categoriesName: string[], description: string | null);
 
-  updated(
-    anime: Anime,
-    categoriesName: string[],
-    description: string | null | undefined,
-  );
+  updated(anime: Anime, categoriesName: string[]);
 
   deleted(animeId: string);
 }

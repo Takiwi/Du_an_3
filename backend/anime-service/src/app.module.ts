@@ -88,7 +88,6 @@ import { RedisModule } from '@packages/redis';
     UpdateEpisodeUseCase,
     DeleteEpisodeUseCase,
   ],
-  exports: [PrismaService],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {

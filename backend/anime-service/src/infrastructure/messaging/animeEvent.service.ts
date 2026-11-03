@@ -10,15 +10,11 @@ export class AnimeEventService implements IAnimeEvent {
     @Inject('ANIME_SERVICE') private readonly rabbitMQ: ClientProxy,
   ) {}
 
-  updated(
-    anime: Anime,
-    categoriesName: string[],
-    description: string | null | undefined,
-  ) {
+  updated(anime: Anime, categoriesName: string[]) {
     const data = EventMapper.updatedAnimeEventMapper(
       anime,
       categoriesName,
-      description,
+      anime.getDescription()?.getValue(),
     );
 
     this.rabbitMQ.emit(data.event, data);

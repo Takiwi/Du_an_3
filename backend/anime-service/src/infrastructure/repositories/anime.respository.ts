@@ -34,7 +34,6 @@ export class AnimeRepository implements IAnimeRepository {
   async insertAnimeWithFranchise(
     franchiseId: string,
     anime: Anime,
-    description: string | null,
   ): Promise<Result<void, AppError>> {
     const season = anime.getReleaseSchedule().getSeason();
     const releaseDate = anime.getReleaseSchedule().getReleaseDate();
@@ -52,7 +51,7 @@ export class AnimeRepository implements IAnimeRepository {
           rating: anime.getRating(),
           status: anime.getStatus(),
           views: anime.getViews(),
-          description: description,
+          description: anime.getDescription()?.getValue(),
           franchises: {
             create: {
               franchise: { connect: { id: franchiseId } },
@@ -105,10 +104,7 @@ export class AnimeRepository implements IAnimeRepository {
     });
   }
 
-  async updateAnime(
-    anime: Anime,
-    description: string | null,
-  ): Promise<Result<void, AppError>> {
+  async updateAnime(anime: Anime): Promise<Result<void, AppError>> {
     const releaseDate = anime.getReleaseSchedule().getReleaseDate();
     const season = anime.getReleaseSchedule().getSeason();
 
@@ -127,7 +123,7 @@ export class AnimeRepository implements IAnimeRepository {
           author: anime.getAuthor(),
           studio: anime.getStudio(),
           views: anime.getViews(),
-          description: description,
+          description: anime.getDescription()?.getValue(),
         },
       });
     });
@@ -163,10 +159,7 @@ export class AnimeRepository implements IAnimeRepository {
     });
   }
 
-  async insertAnime(
-    anime: Anime,
-    description: string,
-  ): Promise<Result<void, AppError>> {
+  async insertAnime(anime: Anime): Promise<Result<void, AppError>> {
     return await asyncHandlerPrismaError(async () => {
       await this.client.anime.create({
         data: {
@@ -179,7 +172,7 @@ export class AnimeRepository implements IAnimeRepository {
           status: anime.getStatus(),
           views: anime.getViews(),
           releaseDate: anime.getReleaseSchedule().getReleaseDate(),
-          description: description,
+          description: anime.getDescription()?.getValue(),
           categories: {
             create: anime.getCategories().map((cate) => ({
               category: {

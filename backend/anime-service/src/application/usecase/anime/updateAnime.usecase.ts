@@ -1,4 +1,3 @@
-import { Anime } from '@domain/entities/anime/anime.entity';
 import {
   ANIME_REPOSITORY,
   type IAnimeRepository,
@@ -20,6 +19,7 @@ import {
   CATEGORY_REPOSITORY_TOKEN,
   type ICategoryRepository,
 } from '@domain/repositories/ICategory.repository';
+import { Anime } from '@domain/entities/anime/anime.entity';
 
 @Injectable()
 export class UpdateAnimeUseCase {
@@ -50,17 +50,13 @@ export class UpdateAnimeUseCase {
     }
 
     // check business logic
-    const { description, ...newData } = input;
-    const updateAnime = anime.update(newData);
+    const updateAnime = anime.update(input);
 
     if (updateAnime.isErr()) return err(updateAnime.error);
 
     // update record
     const result = await this.unitOfWork.runInTransaction(async () => {
-      return await this.animeRepository.updateAnime(
-        updateAnime.value,
-        description,
-      );
+      return await this.animeRepository.updateAnime(updateAnime.value);
     });
 
     if (result.isErr()) return err(result.error);
@@ -79,7 +75,7 @@ export class UpdateAnimeUseCase {
     const categoriesName = categories.map((cate) => cate.getName());
 
     // event
-    this.animeEvent.updated(updateAnime.value, categoriesName, description);
+    this.animeEvent.updated(updateAnime.value, categoriesName);
 
     return ok(anime);
   }
