@@ -42,11 +42,9 @@ export class CreateProfileUseCase {
         email: input.email,
       });
 
-      const result = await this.unitOfWork.runInTransaction(async () => {
-        return await this.userProfileRepository.insertProfile(profileResult);
-      });
-
-      if (result.isErr()) return err(result.error);
+      await this.unitOfWork.runInTransaction(() =>
+        this.userProfileRepository.insertProfile(profileResult),
+      );
 
       return ok(profileResult);
     }

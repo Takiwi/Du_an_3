@@ -6,7 +6,6 @@ import {
   Inject,
   UseGuards,
   UseInterceptors,
-  Param,
 } from '@nestjs/common';
 import {
   ApiCommonErrors,
@@ -24,6 +23,8 @@ import { type ILogger, LOGGER_TOKEN } from '@packages/logging';
 import { LoggingInterceptor } from '../interceptors/logging.interceptor';
 import { Permissions, RoleAndPermissionGuard } from '@packages/authorization';
 import { ClsService } from '@packages/request-context';
+import { UploadImageDto } from '@presentation/dto/requests/uploadImage.dto';
+import { UploadImageUseCase } from '@application/useCases/uploadImage/uploadImage.usecasse';
 
 @ApiCommonErrors()
 @UseGuards(RoleAndPermissionGuard)
@@ -33,6 +34,7 @@ export class UserController {
   constructor(
     private readonly getProfileUseCase: GetProfileUseCase,
     private readonly updateProfileUseCase: UpdateProfileUseCase,
+    private readonly uploadImageUseCase: UploadImageUseCase,
     private readonly clsService: ClsService,
     @Inject(LOGGER_TOKEN) private readonly logger: ILogger,
   ) {}
@@ -72,11 +74,10 @@ export class UserController {
     'USERNAME_CHANGE_COOLDOWN',
     'USERNAME_ALREADY_EXISTS',
   ])
-  @Patch('update/:id')
-  async update(
-    @Param('id') userId: string,
-    @Body() updateUserDto: UpdateUserDto,
-  ) {
+  @Patch('update/')
+  async update(@Body() updateUserDto: UpdateUserDto) {
+    const userId = this.clsService.get('userId') as string;
+
     const result = await this.updateProfileUseCase.execute({
       id: userId,
       ...updateUserDto,
@@ -85,5 +86,19 @@ export class UserController {
     if (result.isErr()) throw result.error;
 
     return UserProfileMapper.toResponseDto(result.value);
+  }
+
+  @Get('upload/image')
+  async upload(@Body() uploadImageDto: UploadImageDto) {
+    const userId = this.clsService.get('userId') as string;
+
+    const result = await this.uploadImageUseCase.execute(
+      userId,
+      uploadImageDto,
+    );
+
+    if (result.isErr()) throw result.error;
+
+    return result.value;
   }
 }

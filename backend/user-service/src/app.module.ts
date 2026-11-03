@@ -1,7 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AppLoggerModule } from '@packages/logging';
-import { randomUUID } from 'node:crypto';
 import { USER_PROFILE_REPOSITORY_TOKEN } from './domain/repositories/IUserProfile.repository';
 import { UserProfileRepository } from './infrastructure/repositories/userProfile.repository';
 import { GetProfileUseCase } from './application/useCases/getProfile/getProfile.usecase';
@@ -12,12 +11,10 @@ import { PrismaService } from './infrastructure/database/prisma.service';
 import appConfig from './config/app.config';
 import prismaDatabaseConfig from './config/prismaDatabase.config';
 import redisDatabaseConfig from './config/redisDatabase.config';
-import { ID_GENERATOR_TOKEN } from './application/ports/IdGenerator.port';
-import { UserGRpcController } from './presentation/controllers/gRpc.controller';
 import { DeleteProfileUseCase } from '@application/useCases/deleteProfile/deleteProfile.usecase';
 import jwksConfig from './config/jwks.config';
 import jwtConfig from './config/jwt.config';
-import { UserExceptionFilter } from './presentation/filters/userExceptions.filter';
+import { PrismaExceptionFilter } from './presentation/filters/prismaException.filter';
 import { APP_FILTER } from '@nestjs/core/constants';
 import { ClsModule } from '@packages/request-context';
 import { RabbitMqController } from '@presentation/controllers/rabbitMq.controller';
@@ -29,6 +26,15 @@ import rabbitConfig from './config/rabbit.config';
 import { GENERATE_USERNAME } from '@application/ports/IGenerateUsername.port';
 import { GenerateUsername } from '@infrastructure/services/generateUsername.service';
 import { RedisModule } from '@packages/redis';
+import { UploadImageUseCase } from '@application/useCases/uploadImage/uploadImage.usecasse';
+import { MediaClient } from '@infrastructure/services/mediaClient.service';
+import { MEDIA_CLIENT_TOKEN } from '@application/ports/IMediaClient.port';
+import {
+  GRpcModule,
+  PROTO_PACKAGES,
+  PROTO_PATHS,
+  GRPC_URL,
+} from '@packages/grpc';
 
 @Module({
   imports: [
@@ -43,13 +49,20 @@ import { RedisModule } from '@packages/redis';
         rabbitConfig,
       ],
     }),
-    AppLoggerModule.forRoot('user-service'),
-    RabbitMqModule.register({ name: 'USER_SERVICE' }),
+    AppLoggerModule.forRoot('USER_SERVICE'),
+    RabbitMqModule.register({ name: 'USER_SERVICE' }), // currently not in use
     ClsModule,
     RedisModule.register(),
+    GRpcModule.register(
+      'MEDIA_GRPC_CLIENT',
+      PROTO_PACKAGES.MEDIA,
+      PROTO_PATHS.MEDIA,
+      GRPC_URL.MEDIA,
+    ),
   ],
-  controllers: [UserController, UserGRpcController, RabbitMqController],
+  controllers: [UserController, RabbitMqController],
   providers: [
+    { provide: MEDIA_CLIENT_TOKEN, useClass: MediaClient },
     { provide: GENERATE_USERNAME, useClass: GenerateUsername },
     { provide: TRANSACTION_ROLLBACK_ERROR, useClass: PrismaUnitOfWork },
     {
@@ -57,20 +70,17 @@ import { RedisModule } from '@packages/redis';
       useClass: UserProfileRepository,
     },
     {
-      provide: ID_GENERATOR_TOKEN,
-      useValue: { generate: () => randomUUID() },
-    },
-    {
       provide: APP_FILTER,
-      useClass: UserExceptionFilter,
+      useClass: PrismaExceptionFilter,
     },
     PrismaService,
+    UploadImageUseCase,
     DeleteProfileUseCase,
     GetProfileUseCase,
     UpdateProfileUseCase,
     CreateProfileUseCase,
     PrismaTransaction,
+    MediaClient,
   ],
-  exports: [GetProfileUseCase],
 })
 export class AppModule {}

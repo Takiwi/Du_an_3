@@ -15,17 +15,20 @@ export class UserProfile {
   private username: Username;
   private email: string;
   private status: UserStatus;
+  private avatar: string | null;
 
   private constructor(
     id: UserId,
     username: Username,
     email: string,
     status: UserStatus,
+    avatar: string | null,
   ) {
     this.id = id;
     this.username = username;
     this.email = email;
     this.status = status;
+    this.avatar = avatar;
   }
 
   static create(props: BaseUserProfile): Result<UserProfile, AppError> {
@@ -39,14 +42,26 @@ export class UserProfile {
 
     if (id instanceof UserId) {
       return ok(
-        new UserProfile(id, usernameResult.value, props.email, userStatus),
+        new UserProfile(
+          id,
+          usernameResult.value,
+          props.email,
+          userStatus,
+          props.avatar,
+        ),
       );
     }
 
     if (id.isErr()) return err(id.error);
 
     return ok(
-      new UserProfile(id.value, usernameResult.value, props.email, userStatus),
+      new UserProfile(
+        id.value,
+        usernameResult.value,
+        props.email,
+        userStatus,
+        props.avatar,
+      ),
     );
   }
 
@@ -55,7 +70,13 @@ export class UserProfile {
     const defaultUsername = Username.defaultUsername(props.username);
     const defaultStatus = UserStatus.active();
 
-    return new UserProfile(id, defaultUsername, props.email, defaultStatus);
+    return new UserProfile(
+      id,
+      defaultUsername,
+      props.email,
+      defaultStatus,
+      null,
+    );
   }
 
   static reconstitute(props: PureUserProfile): UserProfile {
@@ -66,7 +87,7 @@ export class UserProfile {
     );
     const userStatus = UserStatus.reconstitute(props.status);
 
-    return new UserProfile(id, username, props.email, userStatus);
+    return new UserProfile(id, username, props.email, userStatus, props.avatar);
   }
 
   update(props: UpdateUserProfile): Result<UserProfile, AppError> {
@@ -102,5 +123,9 @@ export class UserProfile {
 
   updateUsername(newUsername: Username): void {
     this.username = newUsername;
+  }
+
+  getAvatar() {
+    return this.avatar;
   }
 }

@@ -3,6 +3,7 @@ export interface BaseUserProfile {
   username: string;
   email: string;
   lastUsernameChangedAt: Date | null;
+  avatar: string | null;
 }
 
 export interface PureUserProfile extends BaseUserProfile {

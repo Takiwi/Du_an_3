@@ -34,11 +34,9 @@ export class DeleteProfileUseCase {
     if (!user)
       return err(new AppError('USER_NOT_FOUND', `User ${userId} not found`));
 
-    const result = await this.unitOfWork.runInTransaction(async () => {
-      return await this.userProfileRepository.deleteProfile(id.value);
-    });
-
-    if (result.isErr()) return err(result.error);
+    await this.unitOfWork.runInTransaction(() =>
+      this.userProfileRepository.deleteProfile(id.value),
+    );
 
     this.logger.info(`User ${userId} deleted`);
 

@@ -42,14 +42,10 @@ export class UpdateProfileUseCase {
 
     if (userUpdate.isErr()) return err(userUpdate.error);
 
-    const updatedProfile = await this.unitOfWork.runInTransaction(async () => {
-      return await this.userProfileRepository.updateUsernameById(
-        userUpdate.value,
-      );
-    });
+    const updatedProfile = await this.unitOfWork.runInTransaction(() =>
+      this.userProfileRepository.updateUsernameById(userUpdate.value),
+    );
 
-    if (updatedProfile.isErr()) return err(updatedProfile.error);
-
-    return ok(updatedProfile.value);
+    return ok(updatedProfile);
   }
 }

@@ -3,10 +3,7 @@ import { IUserProfileRepository } from '@domain/repositories/IUserProfile.reposi
 import { UserProfile } from '@domain/entities/userProfile.entity';
 import { UserId } from '@domain/value-objects/userId.vo';
 import { PrismaService } from '../database/prisma.service';
-import { asyncHandlerPrismaError } from '../helpers/asyncHandlerPrismaError.helper';
 import { Username } from '@domain/value-objects/username.vo';
-import { err, ok, Result } from 'neverthrow';
-import { AppError } from '@packages/pattern';
 import { PrismaTransaction } from '@infrastructure/services/prisma-transaction-context.service';
 
 @Injectable()
@@ -15,6 +12,15 @@ export class UserProfileRepository implements IUserProfileRepository {
     private readonly prismaService: PrismaService,
     private readonly prismaTransaction: PrismaTransaction,
   ) {}
+
+  async insertAvatar(userId: UserId, avatar: string): Promise<void> {
+    await this.client.user.update({
+      where: { id: userId.toString() },
+      data: {
+        avatar,
+      },
+    });
+  }
 
   async findByEmail(email: string): Promise<UserProfile | null> {
     const result = await this.client.user.findUnique({
@@ -26,13 +32,11 @@ export class UserProfileRepository implements IUserProfileRepository {
     return result ? UserProfile.reconstitute(result) : null;
   }
 
-  async deleteProfile(userId: UserId): Promise<Result<void, AppError>> {
-    return await asyncHandlerPrismaError(async () => {
-      await this.client.user.delete({
-        where: {
-          id: userId.toString(),
-        },
-      });
+  async deleteProfile(userId: UserId): Promise<void> {
+    await this.client.user.delete({
+      where: {
+        id: userId.toString(),
+      },
     });
   }
 
@@ -67,42 +71,33 @@ export class UserProfileRepository implements IUserProfileRepository {
     return !!user;
   }
 
-  async updateUsernameById(
-    userProfile: UserProfile,
-  ): Promise<Result<UserProfile, AppError>> {
-    const result = await asyncHandlerPrismaError(async () => {
-      return await this.client.user.update({
-        where: {
-          id: userProfile.getId().toString(),
-        },
-        data: {
-          username: userProfile.getUsername().toString(),
-          lastUsernameChangedAt: userProfile
-            .getUsername()
-            .getLastUsernameChangedAt(),
-        },
-      });
+  async updateUsernameById(userProfile: UserProfile): Promise<UserProfile> {
+    const result = await this.client.user.update({
+      where: {
+        id: userProfile.getId().toString(),
+      },
+      data: {
+        username: userProfile.getUsername().toString(),
+        lastUsernameChangedAt: userProfile
+          .getUsername()
+          .getLastUsernameChangedAt(),
+      },
     });
 
-    return result.isOk()
-      ? ok(UserProfile.reconstitute(result.value))
-      : err(result.error);
+    return UserProfile.reconstitute(result);
   }
 
-  async insertProfile(profile: UserProfile): Promise<Result<void, AppError>> {
-    return await asyncHandlerPrismaError(async () => {
-      await this.client.user.create({
-        data: {
-          id: profile.getId().toString(),
-          username: profile.getUsername().toString(),
-          displayName: profile.getUsername().toString(),
-          email: profile.getEmail(),
-          status: profile.getStatus().getUserStatus(),
-          lastUsernameChangedAt: profile
-            .getUsername()
-            .getLastUsernameChangedAt(),
-        },
-      });
+  async insertProfile(profile: UserProfile): Promise<void> {
+    await this.client.user.create({
+      data: {
+        id: profile.getId().toString(),
+        username: profile.getUsername().toString(),
+        displayName: profile.getUsername().toString(),
+        email: profile.getEmail(),
+        status: profile.getStatus().getUserStatus(),
+        lastUsernameChangedAt: profile.getUsername().getLastUsernameChangedAt(),
+        avatar: profile.getAvatar(),
+      },
     });
   }
 

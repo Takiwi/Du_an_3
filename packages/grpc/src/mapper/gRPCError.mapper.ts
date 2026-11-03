@@ -36,7 +36,7 @@ export function mapGRpcError(error: unknown): AppError {
   try {
     payload = JSON.parse(rawMessage) as GrpcErrorPayload;
   } catch {
-    // The gRPC client can return a plain-text details message.
+    console.log("Convert JSON to object failed");
   }
 
   const message = payload.message ?? rawMessage;
