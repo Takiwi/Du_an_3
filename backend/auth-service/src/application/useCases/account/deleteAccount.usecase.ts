@@ -19,9 +19,7 @@ export class DeleteAccountUseCase {
 
     if (id.isErr()) return err(id.error);
 
-    const account = await this.accountRepository.deleteAccount(id.value);
-
-    if (account.isErr()) return account;
+    await this.accountRepository.deleteAccount(id.value);
 
     return ok();
   }

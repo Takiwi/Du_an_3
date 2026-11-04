@@ -40,11 +40,9 @@ export class LogoutUseCase {
   ): Promise<Result<void, AppError>> {
     const hashedToken = this.cryptoService.hash(refreshToken);
 
-    const result = await this.unitOfWork.runInTransaction(async () => {
-      return await this.refreshTokenRepository.deleteByToken(hashedToken);
+    await this.unitOfWork.runInTransaction(async () => {
+      await this.refreshTokenRepository.deleteByToken(hashedToken);
     });
-
-    if (result.isErr()) return err(result.error);
 
     const { exp, jti } = this.jwtAuthentication.getExpAndJti(accessToken);
 

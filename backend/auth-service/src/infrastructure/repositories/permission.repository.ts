@@ -6,7 +6,6 @@ import { Permission } from '@domain/entities/authorization/permission.entity';
 import { IPermissionRepository } from '@domain/repositories/IPermission.repository';
 import { PermissionId } from '@domain/value-objects/permissionId.vo';
 import { PrismaService } from '@infrastructure/database/prisma.service';
-import { asyncHandlerPrismaError } from '@infrastructure/helpers/asyncHandlerPrismaError.helper';
 import { PrismaTransaction } from '@infrastructure/services/prisma-transaction-context.service';
 import { Injectable } from '@nestjs/common';
 
@@ -24,16 +23,14 @@ export class PermissionRepository implements IPermissionRepository {
   }
 
   async updatePermission(permission: Permission): Promise<void> {
-    await asyncHandlerPrismaError(async () => {
-      await this.client.permission.update({
-        where: {
-          id: permission.getId().toString(),
-        },
-        data: {
-          action: permission.getAction(),
-          resource: permission.getResource(),
-        },
-      });
+    await this.client.permission.update({
+      where: {
+        id: permission.getId().toString(),
+      },
+      data: {
+        action: permission.getAction(),
+        resource: permission.getResource(),
+      },
     });
   }
 
@@ -64,26 +61,23 @@ export class PermissionRepository implements IPermissionRepository {
   }
 
   async insertPermission(permission: Permission): Promise<void> {
-    await asyncHandlerPrismaError(async () => {
-      await this.client.permission.create({
-        data: {
-          id: permission.getId().toString(),
-          action: permission.getAction(),
-          resource: permission.getResource(),
-        },
-      });
+    await this.client.permission.create({
+      data: {
+        id: permission.getId().toString(),
+        action: permission.getAction(),
+        resource: permission.getResource(),
+      },
     });
   }
 
   async deleteById(permissionId: PermissionId): Promise<void> {
-    await asyncHandlerPrismaError(async () => {
-      await this.client.permission.delete({
-        where: {
-          id: permissionId.toString(),
-        },
-      });
+    await this.client.permission.delete({
+      where: {
+        id: permissionId.toString(),
+      },
     });
   }
+
   private get client() {
     return this.prismaTransaction.getPrismaClient(this.prismaService);
   }

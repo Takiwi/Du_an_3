@@ -12,7 +12,6 @@ import {
   ApiCommonErrors,
   ApiSuccessResponse,
   ApplyApiErrorsResponse,
-  IdDto,
 } from '@packages/api-docs';
 import { UserProfileResponseDto } from '../dto/responses/userProfileResponse.dto';
 import { GetProfileUseCase } from '@application/useCases/getProfile/getProfile.usecase';
@@ -52,8 +51,10 @@ export class UserController {
   ])
   @Permissions('USER_DATA:READ')
   @Get('me')
-  async userInfo(@Body() userId: IdDto) {
-    const result = await this.getProfileUseCase.execute(userId.id);
+  async userInfo() {
+    const userId = this.clsService.get('userId') as string;
+
+    const result = await this.getProfileUseCase.execute(userId);
 
     if (result.isErr()) throw result.error;
 

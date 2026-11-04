@@ -91,14 +91,12 @@ export class LoginUseCase {
       if (!account.getStatus().equals(newStatus)) {
         account.updateStatus(newStatus);
 
-        const result = await this.unitOfWork.runInTransaction(async () => {
-          return await this.accountRepository.updateStatusById(
+        await this.unitOfWork.runInTransaction(async () => {
+          await this.accountRepository.updateStatusById(
             account.getId(),
             newStatus,
           );
         });
-
-        if (result.isErr()) return err(result.error);
 
         return err(
           new AppError(
@@ -117,6 +115,8 @@ export class LoginUseCase {
     await this.failedLoginTracker.resetCounter(account.getId());
 
     // get account role and permission
+    console.log(`ROLE::::::`);
+    account.getRole().map((item) => console.log(item));
     const roles = await this.roleRepository.findManyRoleAndPermissionByName(
       account.getRole(),
     );
@@ -156,13 +156,11 @@ export class LoginUseCase {
       return err(newRefreshToken.error);
     }
 
-    const result = await this.unitOfWork.runInTransaction(async () => {
-      return await this.refreshTokenRepository.insertRefreshToken(
+    await this.unitOfWork.runInTransaction(async () => {
+      await this.refreshTokenRepository.insertRefreshToken(
         newRefreshToken.value,
       );
     });
-
-    if (result.isErr()) return err(result.error);
 
     return ok({
       accountId: account.getId().toString(),

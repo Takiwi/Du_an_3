@@ -38,6 +38,7 @@ export class CreateProfileUseCase {
 
       // create user profile
       const profileResult = UserProfile.defaultProfile({
+        id: input.id,
         username,
         email: input.email,
       });

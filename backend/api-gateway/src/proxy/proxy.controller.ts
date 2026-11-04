@@ -6,6 +6,7 @@ import { AppError } from '@packages/pattern';
 import { ROUTE_MAP } from 'src/contracts/routeMap.contract';
 import { GatewayErrorCode } from '@errors/errorCode.contract';
 import { jwtGuard } from '@guards/jwt.guard';
+import { randomUUID } from 'crypto';
 
 @Controller()
 @UseGuards(jwtGuard)
@@ -22,7 +23,7 @@ export class ProxyController {
           proxyTimeout: 10_000,
           on: {
             proxyReq: (proxyReq, req) => {
-              const requestId = req.headers['x-request-id'];
+              const requestId = req.headers['x-request-id'] || randomUUID();
               const user = req.user;
 
               if (requestId && user) {

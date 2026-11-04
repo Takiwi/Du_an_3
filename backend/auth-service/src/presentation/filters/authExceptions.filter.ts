@@ -21,8 +21,8 @@ import { ERROR_DEFINITIONS } from '../configs/error.config';
 @Catch()
 export class AuthExceptionFilter implements ExceptionFilter {
   constructor(
-    private readonly clsService: ClsService,
-    @Inject(LOGGER_TOKEN) private readonly logger: ILogger,
+    protected readonly clsService: ClsService,
+    @Inject(LOGGER_TOKEN) protected readonly logger: ILogger,
   ) {}
 
   catch(exception: unknown, host: ArgumentsHost) {

@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AppLoggerModule } from '@packages/logging';
 import { USER_PROFILE_REPOSITORY_TOKEN } from './domain/repositories/IUserProfile.repository';
@@ -16,7 +16,7 @@ import jwksConfig from './config/jwks.config';
 import jwtConfig from './config/jwt.config';
 import { PrismaExceptionFilter } from './presentation/filters/prismaException.filter';
 import { APP_FILTER } from '@nestjs/core/constants';
-import { ClsModule } from '@packages/request-context';
+import { ClsModule, RequestIdMiddleware } from '@packages/request-context';
 import { RabbitMqController } from '@presentation/controllers/rabbitMq.controller';
 import { PrismaUnitOfWork } from '@infrastructure/services/prismaUnitOfWork.service';
 import { PrismaTransaction } from '@infrastructure/services/prisma-transaction-context.service';
@@ -83,4 +83,8 @@ import {
     MediaClient,
   ],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer.apply(RequestIdMiddleware).forRoutes('*');
+  }
+}

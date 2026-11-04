@@ -3,7 +3,6 @@ import { Role } from '@domain/entities/authorization/role.entity';
 import { IRoleRepository } from '@domain/repositories/IRole.repository';
 import { RoleId } from '@domain/value-objects/roleId.vo';
 import { PrismaService } from '@infrastructure/database/prisma.service';
-import { asyncHandlerPrismaError } from '@infrastructure/helpers/asyncHandlerPrismaError.helper';
 import { PrismaTransaction } from '@infrastructure/services/prisma-transaction-context.service';
 import { Injectable } from '@nestjs/common';
 
@@ -41,35 +40,29 @@ export class RoleRepository implements IRoleRepository {
   }
 
   async updateRoleInfo(role: Role): Promise<void> {
-    await asyncHandlerPrismaError(async () => {
-      await this.client.role.update({
-        where: {
-          id: role.getRoleId().toString(),
-        },
-        data: { name: role.getRoleName(), max_members: role.getMax_members() },
-      });
+    await this.client.role.update({
+      where: {
+        id: role.getRoleId().toString(),
+      },
+      data: { name: role.getRoleName(), max_members: role.getMax_members() },
     });
   }
 
   async deleteRoleById(roleId: RoleId): Promise<void> {
-    await asyncHandlerPrismaError(async () => {
-      await this.client.role.delete({
-        where: {
-          id: roleId.toString(),
-        },
-      });
+    await this.client.role.delete({
+      where: {
+        id: roleId.toString(),
+      },
     });
   }
 
   async insertRoleById(role: Role): Promise<void> {
-    await asyncHandlerPrismaError(async () => {
-      await this.client.role.create({
-        data: {
-          id: role.getRoleId().toString(),
-          name: role.getRoleName(),
-          max_members: role.getMax_members(),
-        },
-      });
+    await this.client.role.create({
+      data: {
+        id: role.getRoleId().toString(),
+        name: role.getRoleName(),
+        max_members: role.getMax_members(),
+      },
     });
   }
 

@@ -60,6 +60,8 @@ export class RegisterUseCase {
       );
     }
 
+    console.log(`TEST`);
+
     // 2. Create Account entity
     const accountResult = Account.baseEntity({
       email: dto.email,
@@ -69,6 +71,8 @@ export class RegisterUseCase {
     if (accountResult.isErr()) {
       return err(accountResult.error);
     }
+
+    console.log(`TEST 2`);
 
     const account = accountResult.value;
 
@@ -80,15 +84,12 @@ export class RegisterUseCase {
 
     const result = await this.unitOfWork.runInTransaction(async () => {
       // 5. Insert account
-      const result = await this.accountRepository.insertAccount(account);
-
-      if (result.isErr()) {
-        throw result.error;
-      }
+      const insertedAccount =
+        await this.accountRepository.insertAccount(account);
 
       // 6. get roles and permissions
       const roles = await this.roleRepository.findManyRoleAndPermissionByName(
-        result.value.getRole(),
+        insertedAccount.getRole(),
       );
 
       if (roles.length === 0)

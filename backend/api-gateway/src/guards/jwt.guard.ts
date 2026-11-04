@@ -25,8 +25,10 @@ export class jwtGuard implements CanActivate {
 
     // is public routes
     const path = req.path.replace(/\/+$/, '') || '/';
+    const mainPath = '/' + path.split('/').slice(3).join('/');
+
     const isPublic = PUBLIC_ROUTES.some(
-      (r) => r.method === req.method && r.path === path,
+      (r) => r.method === req.method && r.path === mainPath,
     );
     if (isPublic) return true;
 
@@ -43,11 +45,13 @@ export class jwtGuard implements CanActivate {
         audience: process.env.JWT_AUDIENCE,
       });
 
+      // save user info into req
       req.user = {
         id: String(payload.sub),
         roles: (payload['roles'] as string[]) ?? [],
         permissions: (payload['permissions'] as string[]) ?? [],
       };
+
       return true;
     } catch (error) {
       this.logger.error(

@@ -53,7 +53,7 @@ import { DeletePermissionUseCase } from '@application/useCases/permission/delete
 import { GetPermissionListUseCase } from '@application/useCases/permission/getPermissionList.usecase';
 import { CreatePermissionUseCase } from '@application/useCases/permission/createPermission.usecase';
 import { DeleteAccountUseCase } from '@application/useCases/account/deleteAccount.usecase';
-import { AuthExceptionFilter } from '@presentation/filters/authExceptions.filter';
+import { PrismaExceptionFilter } from '@presentation/filters/prismaException.filter';
 import gRpcConfig from './config/gRpc.config';
 import rabbitMQConfig from './config/rabbitMQ.config';
 import { USER_FACADE_TOKEN } from '@application/ports/IUserFacade.port';
@@ -109,7 +109,7 @@ import { RedisModule } from '@packages/redis';
     },
     {
       provide: APP_FILTER,
-      useClass: AuthExceptionFilter,
+      useClass: PrismaExceptionFilter,
     },
     {
       provide: DATA_HASHER_TOKEN,

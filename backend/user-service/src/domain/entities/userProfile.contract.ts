@@ -16,6 +16,7 @@ export type UpdateUserProfile = Partial<
 >;
 
 export interface DefaultUserProfile {
+  id: string;
   email: string;
   username: string;
 }

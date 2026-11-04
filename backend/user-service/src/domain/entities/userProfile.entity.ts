@@ -66,12 +66,12 @@ export class UserProfile {
   }
 
   static defaultProfile(props: DefaultUserProfile): UserProfile {
-    const id = UserId.createId();
     const defaultUsername = Username.defaultUsername(props.username);
     const defaultStatus = UserStatus.active();
+    const userId = UserId.reconstitute(props.id);
 
     return new UserProfile(
-      id,
+      userId,
       defaultUsername,
       props.email,
       defaultStatus,

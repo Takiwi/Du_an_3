@@ -77,13 +77,11 @@ export class RefreshTokenUseCase {
     const reuseCheck = hasRefreshToken.isReuse(hashedToken);
 
     if (reuseCheck.isErr()) {
-      const result = await this.unitOfWork.runInTransaction(async () => {
-        return await this.refreshTokenRepository.revokeAllForUser(
+      await this.unitOfWork.runInTransaction(async () => {
+        await this.refreshTokenRepository.revokeAllForUser(
           hasRefreshToken.getAccountId(),
         );
       });
-
-      if (result.isErr()) return err(result.error);
 
       return err(reuseCheck.error);
     }
