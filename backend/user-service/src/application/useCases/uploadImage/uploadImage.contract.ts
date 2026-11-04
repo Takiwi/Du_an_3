@@ -1,4 +1,5 @@
 export interface UploadImageInput {
   purpose: string;
-  contentType: string;
+  mediaType: string;
+  mimeType: string;
 }

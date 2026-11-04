@@ -1,0 +1,17 @@
+version: v2
+
+inputs:
+  - directory: src/proto
+  - module: buf.build/googleapis/googleapis
+    paths:
+      - google/rpc/status.proto
+      - google/rpc/error_details.proto
+
+plugins:
+  - local: protoc-gen-ts_proto
+    out: src/contracts
+    include_imports: true
+    include_wkt: true
+    opt:
+      - nestJs=true
+      - outputEncodeMethods=true

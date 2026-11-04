@@ -1,29 +1,49 @@
-import {
-  GetUploadUrlRequest,
-  GetUploadUrlResponse,
-  IMediaClient,
-} from '@application/ports/IMediaClient.port';
+import { IMediaClient } from '@application/ports/IMediaClient.port';
 import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import { type ClientGrpc } from '@nestjs/microservices';
-import { firstValueFrom, Observable, timeout } from 'rxjs';
-
-interface MediaGrpc {
-  getUploadUrl(req: GetUploadUrlRequest): Observable<GetUploadUrlResponse>;
-}
+import {
+  CreateUploadUrlRequest,
+  CreateUploadUrlResponse,
+  decodeAppError,
+  MediaServiceClient,
+} from '@packages/grpc';
+import { type ILogger, LOGGER_TOKEN } from '@packages/logging';
+import { AppError } from '@packages/pattern';
+import { firstValueFrom, timeout } from 'rxjs';
+import {
+  mapGrpcErrorToAppError,
+  mapMediaReasonToUserErrorCode,
+} from '../mappers/grpcError.mapper';
 
 @Injectable()
 export class MediaClient implements OnModuleInit, IMediaClient {
-  private media!: MediaGrpc;
+  private media!: MediaServiceClient;
 
   constructor(
     @Inject('MEDIA_GRPC_CLIENT') private readonly client: ClientGrpc,
+    @Inject(LOGGER_TOKEN) private readonly logger: ILogger,
   ) {}
 
   onModuleInit() {
-    this.media = this.client.getService<MediaGrpc>('MediaService');
+    this.media = this.client.getService<MediaServiceClient>('MediaService');
   }
 
-  getUploadUrl(req: GetUploadUrlRequest): Promise<GetUploadUrlResponse> {
-    return firstValueFrom(this.media.getUploadUrl(req).pipe(timeout(3000)));
+  getUploadUrl(req: CreateUploadUrlRequest): Promise<CreateUploadUrlResponse> {
+    return firstValueFrom(
+      this.media.createUploadUrl(req).pipe(timeout(3000)),
+    ).catch((error: unknown) => {
+      const gRpcError = decodeAppError(error);
+
+      if (!gRpcError) {
+        throw mapGrpcErrorToAppError(error);
+      }
+
+      this.logger.error(gRpcError.message);
+
+      throw new AppError(
+        mapMediaReasonToUserErrorCode(gRpcError.reason),
+        gRpcError.message,
+      );
+    });
   }
 }

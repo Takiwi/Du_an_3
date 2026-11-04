@@ -16,19 +16,25 @@
   "scripts": {
     "build": "tsc -b && node -e \"require('node:fs').cpSync('src/proto', 'dist/proto', { recursive: true })\"",
     "dev": "tsc -b --watch",
-    "clean": "tsc -b --clean"
+    "clean": "tsc -b --clean",
+    "proto:lint": "buf lint",
+    "proto:generate": "buf generate"
   },
   "dependencies": {
+    "@bufbuild/protobuf": "2.14.1",
     "@packages/pattern": "workspace:*"
   },
   "peerDependencies": {
     "@grpc/grpc-js": "^1.14.4",
     "@nestjs/common": "^11.0.1",
+    "@nestjs/config": "^4.0.4",
     "@nestjs/microservices": "11.1.28",
-    "@nestjs/config": "^4.0.4"
+    "rxjs": "^7.8.1"
   },
   "devDependencies": {
+    "@bufbuild/buf": "^1.75.0",
     "@types/node": "^24.13.3",
+    "ts-proto": "^2.18.3",
     "typescript": "^5.9.3"
   }
 }

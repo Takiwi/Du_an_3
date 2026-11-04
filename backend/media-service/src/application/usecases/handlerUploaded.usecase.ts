@@ -92,14 +92,14 @@ export class HandlerUploadedUseCase {
     const objectSize = await this.s3.getObjectSize(objectKey);
 
     // 5. update media asset status
-    const result = await this.unitOfWork.runInTransaction(async () => {
+    await this.unitOfWork.runInTransaction(async () => {
       await this.mediaAssetRepository.changeSizeAndStatusToUploaded(
         media.getId(),
         BigInt(objectSize),
       );
 
       // save event
-      return await this.outboxEventRepository.insertOutboxEvent({
+      await this.outboxEventRepository.insertOutboxEvent({
         eventType: MEDIA_EVENT.UPLOADED,
         aggregateType: 'MEDIA',
         aggregateId: media.getId().toString(),
@@ -108,8 +108,6 @@ export class HandlerUploadedUseCase {
         },
       });
     });
-
-    if (result.isErr()) return err(result.error);
 
     return ok();
   }

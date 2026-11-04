@@ -4,6 +4,7 @@ import {
   DeleteObjectCommand,
   GetObjectCommand,
   HeadObjectCommand,
+  PutObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3';
 import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
@@ -12,6 +13,7 @@ import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
 import { err, ok, Result } from 'neverthrow';
 import { AppError } from '@packages/pattern';
 import { InfrastructureErrorCode } from '../errors/infrastructure.error';
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 
 @Injectable()
 export class S3Service implements IS3, OnModuleInit {
@@ -21,6 +23,23 @@ export class S3Service implements IS3, OnModuleInit {
     @Inject('S3_CLIENT') private readonly s3: S3Client,
     private readonly configService: ConfigService,
   ) {}
+
+  async createUploadImageUrl(
+    objectKey: string,
+    contentType: string,
+  ): Promise<string> {
+    const command = new PutObjectCommand({
+      Bucket: this.bucketName,
+      Key: objectKey,
+      ContentType: contentType,
+    });
+
+    const uploadUrl = await getSignedUrl(this.s3, command, {
+      expiresIn: 300,
+    });
+
+    return uploadUrl;
+  }
 
   async updateContentType(
     objectKey: string,
@@ -74,7 +93,7 @@ export class S3Service implements IS3, OnModuleInit {
     return ok(Buffer.from(await request.Body.transformToByteArray()));
   }
 
-  async createUrl(
+  async createUploadVideoUrl(
     objectKey: string,
     mimeType: string,
   ): Promise<CreateUploadUrlOutput> {

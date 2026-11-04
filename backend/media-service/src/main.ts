@@ -4,8 +4,9 @@ import { Logger } from 'nestjs-pino';
 import { ValidationError, ValidationPipe } from '@nestjs/common';
 import { ValidationFieldException } from '@presentation/errors/validationField.error';
 import { RabbitMqService, STREAM_QUEUES } from '@packages/messaging';
-import { MicroserviceOptions } from '@nestjs/microservices';
+import { MicroserviceOptions, Transport } from '@nestjs/microservices';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { PROTO_PACKAGES, PROTO_PATHS, GRPC_URL } from '@packages/grpc';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
@@ -47,9 +48,20 @@ async function bootstrap() {
     }),
   );
 
+  // rabbitmq
   app.connectMicroservice<MicroserviceOptions>(
     rabbitMqService.getOptions(STREAM_QUEUES.STREAM_SERVICE_QUEUE, false),
   );
+
+  // gRPC
+  app.connectMicroservice<MicroserviceOptions>({
+    transport: Transport.GRPC,
+    options: {
+      package: PROTO_PACKAGES.MEDIA,
+      protoPath: PROTO_PATHS.MEDIA,
+      url: GRPC_URL.MEDIA,
+    },
+  });
 
   await app.startAllMicroservices();
   await app.listen(process.env.PORT ?? 3000);

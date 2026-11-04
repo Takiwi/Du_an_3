@@ -3,6 +3,7 @@ import {
   Controller,
   Get,
   Patch,
+  Post,
   Inject,
   UseGuards,
   UseInterceptors,
@@ -88,7 +89,7 @@ export class UserController {
     return UserProfileMapper.toResponseDto(result.value);
   }
 
-  @Get('upload/image')
+  @Post('upload/image')
   async upload(@Body() uploadImageDto: UploadImageDto) {
     const userId = this.clsService.get('userId') as string;
 

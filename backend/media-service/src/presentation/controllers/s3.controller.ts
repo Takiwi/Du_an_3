@@ -1,4 +1,4 @@
-import { CreateUploadUrlUseCase } from '@application/usecases/createUploadUrl.usecase';
+import { CreateUploadVideoUrlUseCase } from '@application/usecases/createUploadVideoUrl.usecase';
 import { Controller, Post, Body } from '@nestjs/common';
 import { CreateUploadUrlDto } from '@presentation/dto/createUploadUrl.dto';
 import { ApiCommonErrors, ApplyApiErrorsResponse } from '@packages/api-docs';
@@ -10,7 +10,7 @@ import { ERROR_DEFINITIONS } from '../configs/error.config';
 @Controller('files')
 export class S3Controller {
   constructor(
-    private readonly createUploadUrlUseCase: CreateUploadUrlUseCase,
+    private readonly createUploadVideoUrlUseCase: CreateUploadVideoUrlUseCase,
   ) {}
 
   @ApiOperation({ summary: 'Generate S3 presigned upload URL' })
@@ -24,7 +24,7 @@ export class S3Controller {
   @Post('upload-url')
   async uploadUrl(@Body() createUploadUrlDto: CreateUploadUrlDto) {
     const result =
-      await this.createUploadUrlUseCase.execute(createUploadUrlDto);
+      await this.createUploadVideoUrlUseCase.execute(createUploadUrlDto);
 
     if (result.isErr()) throw result.error;
 

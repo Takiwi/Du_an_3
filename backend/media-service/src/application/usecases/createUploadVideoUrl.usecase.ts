@@ -18,7 +18,7 @@ import {
 } from '@application/ports/IUnitOfWork.port';
 
 @Injectable()
-export class CreateUploadUrlUseCase {
+export class CreateUploadVideoUrlUseCase {
   constructor(
     @Inject(MEDIA_ASSET_TOKEN)
     private readonly mediaAssetRepository: IMediaAssetRepository,
@@ -45,12 +45,10 @@ export class CreateUploadUrlUseCase {
       return this.mediaAssetRepository.insertMediaAsset(media.value);
     });
 
-    if (mediaAsset.isErr()) return err(mediaAsset.error);
-
     // 3. get url
-    const result = await this.s3.createUrl(
-      mediaAsset.value.getOriginalObjectKey(),
-      mediaAsset.value.getMimeType(),
+    const result = await this.s3.createUploadVideoUrl(
+      mediaAsset.getOriginalObjectKey(),
+      mediaAsset.getMimeType(),
     );
 
     return ok(result);

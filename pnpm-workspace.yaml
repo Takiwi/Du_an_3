@@ -6,7 +6,12 @@ packages:
 catalog:
   "prisma": ^7.10.0
   "@prisma/client": ^7.10.0
+overrides:
+  "@aws-sdk/client-s3": 3.1155.0
+  "@aws-sdk/s3-presigned-post": 3.1155.0
+  "@aws-sdk/s3-request-presigner": 3.1155.0
 allowBuilds:
+  '@bufbuild/buf': true
   "@prisma/engines": true
   "@scarf/scarf": true
   base64: true

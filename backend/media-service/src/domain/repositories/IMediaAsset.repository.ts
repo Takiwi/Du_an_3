@@ -1,7 +1,5 @@
 import { MediaAsset } from '@domain/entities/mediaAsset.entity';
 import { MediaAssetId } from '@domain/value-objects/mediaAssetId.vo';
-import { AppError } from '@packages/pattern';
-import { Result } from 'neverthrow';
 
 export const MEDIA_ASSET_TOKEN = 'IMediaAssetRepository';
 
@@ -12,14 +10,12 @@ export interface IMediaAssetRepository {
   changeSizeAndStatusToUploaded(
     mediaAssetId: MediaAssetId,
     size: bigint,
-  ): Promise<Result<void, AppError>>;
+  ): Promise<void>;
 
   updateMimeTypeAndStatus(
     mediaAssetId: MediaAssetId,
     mimeType: string,
-  ): Promise<Result<void, AppError>>;
+  ): Promise<void>;
 
-  insertMediaAsset(
-    mediaAsset: MediaAsset,
-  ): Promise<Result<MediaAsset, AppError>>;
+  insertMediaAsset(mediaAsset: MediaAsset): Promise<MediaAsset>;
 }

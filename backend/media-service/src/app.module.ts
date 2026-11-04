@@ -12,9 +12,9 @@ import { RabbitMqModule } from '@packages/messaging';
 import { S3Controller } from '@presentation/controllers/s3.controller';
 import { ClsModule, RequestIdMiddleware } from '@packages/request-context';
 import { APP_FILTER } from '@nestjs/core';
-import { MediaExceptionFilter } from '@presentation/filters/mediaExceptions.filter';
+import { PrismaExceptionFilter } from '@presentation/filters/prismaException.filter';
 import { HandlerUploadedUseCase } from '@application/usecases/handlerUploaded.usecase';
-import { CreateUploadUrlUseCase } from '@application/usecases/createUploadUrl.usecase';
+import { CreateUploadVideoUrlUseCase } from '@application/usecases/createUploadVideoUrl.usecase';
 import { S3_TOKEN } from '@application/ports/IS3.port';
 import { S3Service } from '@infrastructure/services/s3.service';
 import { PrismaUnitOfWork } from '@infrastructure/services/prismaUnitOfWork.service';
@@ -31,6 +31,7 @@ import { FILE_TYPE_TOKEN } from '@application/ports/IFileType.port';
 import { FileTypeService } from '@infrastructure/services/fileType.service';
 import { StreamEventController } from '@presentation/controllers/streamEvent.controller';
 import { HandleTranscodingSuccessUseCase } from '@application/usecases/handleTranscodingSuccess.usecase';
+import { CreateUploadImageUrlUseCase } from '@application/usecases/createUploadImageUrl.usecase';
 
 @Module({
   imports: [
@@ -50,7 +51,7 @@ import { HandleTranscodingSuccessUseCase } from '@application/usecases/handleTra
     { provide: MEDIA_ASSET_TOKEN, useClass: MediaAssetRepository },
     { provide: TRANSACTION_ROLLBACK_ERROR, useClass: PrismaUnitOfWork },
     { provide: S3_TOKEN, useClass: S3Service },
-    { provide: APP_FILTER, useClass: MediaExceptionFilter },
+    { provide: APP_FILTER, useClass: PrismaExceptionFilter },
     {
       provide: 'SQS_CLIENT',
       inject: [ConfigService],
@@ -67,9 +68,10 @@ import { HandleTranscodingSuccessUseCase } from '@application/usecases/handleTra
     PrismaTransaction,
     S3UploadEventsConsumer,
     HandlerUploadedUseCase,
-    CreateUploadUrlUseCase,
+    CreateUploadVideoUrlUseCase,
     OutboxPublisher,
     HandleTranscodingSuccessUseCase,
+    CreateUploadImageUrlUseCase,
   ],
   controllers: [S3Controller, StreamEventController],
 })

@@ -166,11 +166,11 @@ export class MediaAsset {
   }
 
   static createDefaultMediaAsset(
-    contentType: string,
+    mediaType: string,
     purpose: string,
     mimeType: string,
   ) {
-    if (contentType === 'VIDEO') {
+    if (mediaType === 'VIDEO') {
       return this.videoMediaAsset(mimeType);
     }
 

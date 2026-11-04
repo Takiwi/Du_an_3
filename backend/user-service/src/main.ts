@@ -1,8 +1,8 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import cookieParser from 'cookie-parser';
-import { MicroserviceOptions, Transport } from '@nestjs/microservices';
-import { PROTO_PACKAGES, PROTO_PATHS } from '@packages/grpc';
+import { MicroserviceOptions } from '@nestjs/microservices';
+// import { PROTO_PACKAGES, PROTO_PATHS, GRPC_URL } from '@packages/grpc';
 import { Logger } from 'nestjs-pino';
 import { ValidationError, ValidationPipe } from '@nestjs/common';
 import { ValidationFieldException } from './presentation/errors/validationField.error';
@@ -20,15 +20,16 @@ async function bootstrap() {
   app.setGlobalPrefix('/api/v1');
 
   // gRPC Microservice (PORT 5002)
-  app.connectMicroservice<MicroserviceOptions>({
-    transport: Transport.GRPC,
-    options: {
-      package: PROTO_PACKAGES.USER,
-      protoPath: PROTO_PATHS.USER,
-      url: 'localhost:5002',
-    },
-  });
+  // app.connectMicroservice<MicroserviceOptions>({
+  //   transport: Transport.GRPC,
+  //   options: {
+  //     package: PROTO_PACKAGES.USER,
+  //     protoPath: PROTO_PATHS.USER,
+  //     url: GRPC_URL.USER,
+  //   },
+  // });
 
+  // Rabbitmq
   app.connectMicroservice<MicroserviceOptions>(
     rabbitMqService.getOptions(AUTH_QUEUES.ACCOUNT_EVENT, false),
   );

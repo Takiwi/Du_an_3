@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package media.v1;
+
+service MediaService {
+    rpc CreateUploadUrl (CreateUploadUrlRequest) returns (CreateUploadUrlResponse);
+}
+
+message CreateUploadUrlRequest {
+    string purpose = 1;
+    string media_type = 2;
+    string mime_type = 3;
+}
+
+message CreateUploadUrlResponse {
+    string object_key = 1;
+    string url = 2;
+}

@@ -20,14 +20,13 @@ import {
   ErrorCode,
   isErrorCode,
 } from '../configs/error.config';
-import { Prisma } from '@generated/prisma/client';
 
 @Injectable()
 @Catch()
 export class MediaExceptionFilter implements ExceptionFilter {
   constructor(
-    private readonly clsService: ClsService,
-    @Inject(LOGGER_TOKEN) private readonly logger: ILogger,
+    protected readonly clsService: ClsService,
+    @Inject(LOGGER_TOKEN) protected readonly logger: ILogger,
   ) {}
 
   catch(exception: unknown, host: ArgumentsHost) {
@@ -70,29 +69,6 @@ export class MediaExceptionFilter implements ExceptionFilter {
       );
 
       return response.status(status).json(result);
-    }
-
-    // Prisma error
-    if (
-      exception instanceof Prisma.PrismaClientInitializationError ||
-      exception instanceof Prisma.PrismaClientKnownRequestError ||
-      exception instanceof Prisma.PrismaClientRustPanicError ||
-      exception instanceof Prisma.PrismaClientUnknownRequestError ||
-      exception instanceof Prisma.PrismaClientValidationError
-    ) {
-      this.logger.error(exception.message, exception);
-
-      const definition = ERROR_DEFINITIONS[ErrorCode.INTERNAL_SERVER_ERROR];
-
-      return response
-        .status(definition.status)
-        .json(
-          new ApiErrorResponseDto(
-            ErrorCode.INTERNAL_SERVER_ERROR,
-            definition.message,
-            { requestId: requestId, timestamp: timestamp },
-          ),
-        );
     }
 
     if (exception instanceof NotFoundException) {

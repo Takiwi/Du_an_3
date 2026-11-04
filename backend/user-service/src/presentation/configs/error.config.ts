@@ -25,6 +25,14 @@ export const ErrorCode = {
   SAME_CURRENT_PASSWORD: 'SAME_CURRENT_PASSWORD',
   USERNAME_ALREADY_EXISTS: 'USERNAME_ALREADY_EXISTS',
 
+  // Media client errors
+  INVALID_FILE_FORMAT: 'INVALID_FILE_FORMAT',
+  INVALID_MEDIA_TYPE: 'INVALID_MEDIA_TYPE',
+  INVALID_PURPOSE: 'INVALID_PURPOSE',
+  MEDIA_ASSET_NOT_FOUND: 'MEDIA_ASSET_NOT_FOUND',
+  UPLOAD_FAILED: 'UPLOAD_FAILED',
+  MEDIA_SERVICE_UNAVAILABLE: 'MEDIA_SERVICE_UNAVAILABLE',
+
   // Presentation errors
   VALIDATION_ERROR: 'VALIDATION_ERROR',
   VALIDATION_TOKEN_FALSE: 'VALIDATION_TOKEN_FALSE',
@@ -169,5 +177,41 @@ export const ERROR_DEFINITIONS: Record<
     status: HttpStatus.INTERNAL_SERVER_ERROR,
     message: 'The service is experiencing an error; please try again later.',
     description: 'Internal server error',
+  },
+  INVALID_FILE_FORMAT: {
+    code: ErrorCode.INVALID_FILE_FORMAT,
+    status: HttpStatus.BAD_REQUEST,
+    message: 'Invalid file format',
+    description: 'The uploaded file format is not supported',
+  },
+  INVALID_MEDIA_TYPE: {
+    code: ErrorCode.INVALID_MEDIA_TYPE,
+    status: HttpStatus.BAD_REQUEST,
+    message: 'Invalid media type',
+    description: 'The media type is not supported',
+  },
+  INVALID_PURPOSE: {
+    code: ErrorCode.INVALID_PURPOSE,
+    status: HttpStatus.BAD_REQUEST,
+    message: 'Invalid media purpose',
+    description: 'The media purpose is not supported',
+  },
+  MEDIA_ASSET_NOT_FOUND: {
+    code: ErrorCode.MEDIA_ASSET_NOT_FOUND,
+    status: HttpStatus.NOT_FOUND,
+    message: 'Media asset not found',
+    description: 'The requested media asset does not exist',
+  },
+  UPLOAD_FAILED: {
+    code: ErrorCode.UPLOAD_FAILED,
+    status: HttpStatus.BAD_REQUEST,
+    message: 'Media upload failed',
+    description: 'Failed to upload media file',
+  },
+  MEDIA_SERVICE_UNAVAILABLE: {
+    code: ErrorCode.MEDIA_SERVICE_UNAVAILABLE,
+    status: HttpStatus.SERVICE_UNAVAILABLE,
+    message: 'Media service is currently unavailable',
+    description: 'Cannot connect to media service',
   },
 };

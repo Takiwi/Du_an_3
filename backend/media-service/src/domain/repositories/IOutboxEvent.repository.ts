@@ -1,6 +1,3 @@
-import { AppError } from '@packages/pattern';
-import { Result } from 'neverthrow';
-
 export interface Payload {
   objectKey: string;
 }
@@ -21,16 +18,11 @@ export interface OutboxEvent extends OutboxEventSchema {
 export const OUTBOX_EVENT_TOKEN = 'IOutboxEventRepository';
 
 export interface IOutboxEventRepository {
-  insertOutboxEvent(
-    outboxEvent: OutboxEventSchema,
-  ): Promise<Result<void, AppError>>;
+  insertOutboxEvent(outboxEvent: OutboxEventSchema): Promise<void>;
 
-  updateStatusOutboxEvent(id: string): Promise<Result<void, AppError>>;
+  updateStatusOutboxEvent(id: string): Promise<void>;
 
-  updateAttemptOutboxEvent(
-    id: string,
-    error: string,
-  ): Promise<Result<void, AppError>>;
+  updateAttemptOutboxEvent(id: string, error: string): Promise<void>;
 
   findManyByPendingStatus(): Promise<{ id: string; objectKey: string }[]>;
 }

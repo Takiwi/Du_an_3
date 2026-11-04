@@ -4,7 +4,7 @@ import {
 } from '@domain/repositories/IMediaAsset.repository';
 import { Inject, Injectable } from '@nestjs/common';
 import { handleTranscodingSuccessInput } from './usecase.contract';
-import { err, ok, Result } from 'neverthrow';
+import { ok, Result } from 'neverthrow';
 import { AppError } from '@packages/pattern';
 import {
   type IUnitOfWork,
@@ -29,14 +29,12 @@ export class HandleTranscodingSuccessUseCase {
     // 1. Update database: mimeType + status
     const mediaAssetId = MediaAssetId.reconstitute(input.data.mediaAssetId);
 
-    const result = await this.unitOfWork.runInTransaction(async () => {
-      return await this.mediaAssetRepository.updateMimeTypeAndStatus(
+    await this.unitOfWork.runInTransaction(async () => {
+      await this.mediaAssetRepository.updateMimeTypeAndStatus(
         mediaAssetId,
         input.data.metadata.mimeType,
       );
     });
-
-    if (result.isErr()) return err(result.error);
 
     // 2. update Content-type in s3
     const objectKey = `episode/${input.data.mediaAssetId}/origin.mp4`;

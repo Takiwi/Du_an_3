@@ -3,11 +3,8 @@ import {
   OutboxEventSchema,
 } from '@domain/repositories/IOutboxEvent.repository';
 import { PrismaService } from '@infrastructure/database/prisma.database';
-import { asyncHandlerPrismaError } from '@infrastructure/helpers/asyncHandlerPrismaError.helper';
 import { PrismaTransaction } from '@infrastructure/services/prisma-transaction-context.service';
 import { Injectable } from '@nestjs/common';
-import { AppError } from '@packages/pattern';
-import { Result } from 'neverthrow';
 
 @Injectable()
 export class OutboxEventRepository implements IOutboxEventRepository {
@@ -16,35 +13,28 @@ export class OutboxEventRepository implements IOutboxEventRepository {
     private readonly prismaTransaction: PrismaTransaction,
   ) {}
 
-  async updateAttemptOutboxEvent(
-    id: string,
-    error: string,
-  ): Promise<Result<void, AppError>> {
-    return await asyncHandlerPrismaError(async () => {
-      await this.client.outboxEvent.update({
-        where: { id },
-        data: {
-          attempts: { increment: 1 },
-          nextAttemptAt: new Date(Date.now() + 5000),
-          lastError: error,
-        },
-      });
+  async updateAttemptOutboxEvent(id: string, error: string): Promise<void> {
+    await this.client.outboxEvent.update({
+      where: { id },
+      data: {
+        attempts: { increment: 1 },
+        nextAttemptAt: new Date(Date.now() + 5000),
+        lastError: error,
+      },
     });
   }
 
-  async updateStatusOutboxEvent(id: string): Promise<Result<void, AppError>> {
-    return await asyncHandlerPrismaError(async () => {
-      await this.client.outboxEvent.update({
-        where: {
-          id,
-        },
-        data: {
-          status: 'PUBLISHED',
-          publishedAt: new Date(),
-          attempts: { increment: 1 },
-          lastError: null,
-        },
-      });
+  async updateStatusOutboxEvent(id: string): Promise<void> {
+    await this.client.outboxEvent.update({
+      where: {
+        id,
+      },
+      data: {
+        status: 'PUBLISHED',
+        publishedAt: new Date(),
+        attempts: { increment: 1 },
+        lastError: null,
+      },
     });
   }
 
@@ -66,18 +56,14 @@ export class OutboxEventRepository implements IOutboxEventRepository {
     }));
   }
 
-  async insertOutboxEvent(
-    outboxEvent: OutboxEventSchema,
-  ): Promise<Result<void, AppError>> {
-    return await asyncHandlerPrismaError(async () => {
-      await this.client.outboxEvent.create({
-        data: {
-          aggregateId: outboxEvent.aggregateId,
-          aggregateType: outboxEvent.aggregateType,
-          eventType: outboxEvent.eventType,
-          payload: JSON.stringify(outboxEvent.payload),
-        },
-      });
+  async insertOutboxEvent(outboxEvent: OutboxEventSchema): Promise<void> {
+    await this.client.outboxEvent.create({
+      data: {
+        aggregateId: outboxEvent.aggregateId,
+        aggregateType: outboxEvent.aggregateType,
+        eventType: outboxEvent.eventType,
+        payload: JSON.stringify(outboxEvent.payload),
+      },
     });
   }
 

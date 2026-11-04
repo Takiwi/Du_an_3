@@ -11,10 +11,12 @@ export interface CreateUploadUrlOutput {
 export const S3_TOKEN = 'IS3';
 
 export interface IS3 {
-  createUrl(
+  createUploadVideoUrl(
     objectKey: string,
     contentType: string,
   ): Promise<CreateUploadUrlOutput>;
+
+  createUploadImageUrl(objectKey: string, contentType: string): Promise<string>;
 
   getBufferObjectKey(objectKey: string): Promise<Result<Buffer, AppError>>;
   getObjectSize(objectKey: string): Promise<number>;
