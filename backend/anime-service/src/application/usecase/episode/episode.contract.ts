@@ -10,3 +10,9 @@ export type UpdateEpisodeInput = Partial<CreateEpisodeInput> & {
   animeId: string;
   videoMediaId: string;
 };
+
+export interface UpdateEpisodeStatusInput {
+  videoMediaId: string;
+  status: string;
+  duration: number;
+}

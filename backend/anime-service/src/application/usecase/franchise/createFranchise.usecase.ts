@@ -45,14 +45,12 @@ export class CreateFranchiseUseCase {
       return err(franchise.error);
     }
 
-    const result = await this.unitOfWork.runInTransaction(async () => {
-      return await this.franchiseRepo.insertFranchise(
+    await this.unitOfWork.runInTransaction(async () => {
+      await this.franchiseRepo.insertFranchise(
         franchise.value,
         input.description,
       );
     });
-
-    if (result.isErr()) return err(result.error);
 
     return ok(franchise.value);
   }

@@ -33,11 +33,9 @@ export class DeleteEpisodeUseCase {
         new AppError('EPISODE_NOT_FOUND', `Episode ${episodeId} not found`),
       );
 
-    const result = await this.unitOfWork.runInTransaction(async () => {
-      return await this.episodeRepository.deleteEpisode(id.value);
+    await this.unitOfWork.runInTransaction(async () => {
+      await this.episodeRepository.deleteEpisode(id.value);
     });
-
-    if (result.isErr()) return err(result.error);
 
     return ok();
   }

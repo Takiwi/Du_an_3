@@ -3,9 +3,9 @@ import {
   Controller,
   Delete,
   Get,
-  Param,
   Patch,
   Post,
+  UseGuards,
 } from '@nestjs/common';
 import { ApiCommonErrors } from '@packages/api-docs';
 import { CreateAnimeDto } from '../dto/requests/createAnime.dto';
@@ -15,8 +15,10 @@ import { UpdateAnimeDto } from '@presentation/dto/requests/updateAnime.dto';
 import { DeleteAnimeUseCase } from '@application/usecase/anime/deleteAnime.usecase';
 import { CreateAnimeWithFranchiseUseCase } from '@application/usecase/anime/createAnimeWithFranchise.usecase';
 import { AnimeDetailsUseCase } from '@application/usecase/anime/animeDetails.usecase';
-
+import { RoleAndPermissionGuard } from '@packages/authorization';
+import { ClsService } from '@packages/request-context';
 @ApiCommonErrors()
+@UseGuards(RoleAndPermissionGuard)
 @Controller('anime')
 export class AnimeController {
   constructor(
@@ -24,6 +26,7 @@ export class AnimeController {
     private readonly updateAnimeUseCase: UpdateAnimeUseCase,
     private readonly deleteAnimeUseCase: DeleteAnimeUseCase,
     private readonly animeDetailsUseCase: AnimeDetailsUseCase,
+    private readonly clsService: ClsService,
   ) {}
 
   @Post('create')
@@ -33,30 +36,33 @@ export class AnimeController {
 
     if (result.isErr()) throw result.error;
 
-    return animeMapper(result.value, createAnimeDto.description);
+    return animeMapper(result.value);
   }
 
-  @Patch('update/:id')
-  async update(
-    @Param('id') id: string,
-    @Body() updateAnimeDto: UpdateAnimeDto,
-  ) {
+  @Patch('update')
+  async update(@Body() updateAnimeDto: UpdateAnimeDto) {
+    const id = this.clsService.get('userId') as string;
+
     const result = await this.updateAnimeUseCase.execute(id, updateAnimeDto);
 
     if (result.isErr()) throw result.error;
 
-    return animeMapper(result.value, ''); // I am setting a temporary value for the `description` variable; I will reset it later.
+    return animeMapper(result.value);
   }
 
-  @Delete('delete/:id')
-  async delete(@Param('id') id: string) {
+  @Delete('delete')
+  async delete() {
+    const id = this.clsService.get('userId') as string;
+
     const result = await this.deleteAnimeUseCase.execute(id);
 
     if (result.isErr()) throw result.error;
   }
 
-  @Get('detail/:id')
-  async detail(@Param('id') id: string) {
+  @Get('detail')
+  async detail() {
+    const id = this.clsService.get('userId') as string;
+
     const result = await this.animeDetailsUseCase.execute(id);
 
     if (result.isErr()) throw result.error;

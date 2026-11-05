@@ -55,11 +55,9 @@ export class CreateAnimeWithFranchiseUseCase {
           input.franchiseName,
         );
 
-        if (franchise.isErr()) return err(franchise.error);
-
-        if (franchise.value !== null) {
+        if (franchise !== null) {
           const updatedFranchise = await this.updateFranchiseUseCase.execute({
-            id: franchise.value.getId().toString(),
+            id: franchise.getId().toString(),
             anime: [anime.value.getId().toString()],
           });
 

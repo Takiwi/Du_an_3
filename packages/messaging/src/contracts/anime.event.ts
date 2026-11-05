@@ -8,7 +8,7 @@ export const ANIME_EXCHANGE = {
 };
 
 export const ANIME_QUEUES = {
-  ANIME_EVENT: "ANIME_SERVICE_QUEUE",
+  ANIME_SERVICE_QUEUE: "ANIME_SERVICE_QUEUE",
 };
 
 export const ANIME_EVENT = {

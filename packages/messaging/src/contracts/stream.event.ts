@@ -5,6 +5,7 @@ export const STREAM_EVENT_SCHEMA_VERSION = 1;
 
 export const STREAM_EXCHANGE = {
   STREAM_TOPIC: "stream.topic",
+  STREAM_FANOUT: "stream.fanout",
 };
 
 export const STREAM_QUEUES = {
@@ -12,7 +13,7 @@ export const STREAM_QUEUES = {
 };
 
 export const STREAM_EVENT = {
-  TRANSCODING_SUCCESSES: "TRANSCODING_SUCCESSES",
+  TRANSCODING_SUCCESSES: "stream.transcoding_successes",
 };
 
 const videoMetadataPayload = z.object({

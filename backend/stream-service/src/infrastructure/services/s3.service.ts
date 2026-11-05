@@ -26,6 +26,7 @@ const TYPES: Record<string, string> = {
 @Injectable()
 export class S3Service implements IS3, OnModuleInit {
   private bucketName!: string;
+  private RESOLUTION_DIRECTORIES_NAME = ['v0', 'v1', 'v2'];
 
   constructor(
     @Inject('S3_CLIENT') private readonly s3: S3Client,
@@ -58,24 +59,82 @@ export class S3Service implements IS3, OnModuleInit {
 
     try {
       const dir = path.join(__dirname, '../../media/hls/', videoId.value);
-      const files = await readdir(dir);
-      const segments = files.filter((f) => f.endsWith('.ts'));
-      const playlists = files.filter((f) => f.endsWith('.m3u8'));
 
-      const limit = pLimit(10);
-      const s3Prefix = `hls/${videoId.value}`;
-
-      // 1. upload segments
-      await Promise.all(
-        segments.map((f) =>
-          limit(() => this.uploadFile(`${s3Prefix}/${f}`, path.join(dir, f))),
-        ),
+      // 1. upload segment files and playlist.m3u8 files for different resolutions
+      const folders = (await readdir(dir, { withFileTypes: true })).filter(
+        (dirent) =>
+          dirent.isDirectory() &&
+          this.RESOLUTION_DIRECTORIES_NAME.includes(dirent.name),
       );
 
-      // 2. upload playlist
+      if (folders.length === 0) {
+        return err(
+          new AppError(
+            'NOT_FOUND_MEDIA_ASSET',
+            'Video resolution folder not found',
+          ),
+        );
+      }
+
+      // 2. get file master.m3u8
+      const files = (await readdir(dir, { withFileTypes: true })).filter(
+        (dirent) => dirent.isFile() && dirent.name === 'master.m3u8',
+      );
+
+      if (files.length === 0) {
+        return err(
+          new AppError('NOT_FOUND_MASTER_FILE', 'Master.m3u8 not found'),
+        );
+      }
+
+      for (const folder of folders) {
+        const files = await readdir(
+          path.resolve(folder.parentPath, folder.name),
+        );
+
+        const segments = files.filter((f) => f.endsWith('.ts'));
+        const playlists = files.filter((f) => f.endsWith('.m3u8'));
+
+        if (segments.length === 0) {
+          return err(
+            new AppError('NOT_FOUND_SEGMENT', 'Segment files not found'),
+          );
+        }
+
+        if (playlists.length === 0) {
+          return err(
+            new AppError('NOT_FOUND_PLAYLIST', 'Playlist files not found'),
+          );
+        }
+
+        const limit = pLimit(10);
+        const s3Prefix = `hls/${videoId.value}/${folder.name}`;
+
+        // 1. upload segments
+        await Promise.all(
+          segments.map((f) =>
+            limit(() =>
+              this.uploadFile(
+                `${s3Prefix}/${f}`,
+                path.join(dir, folder.name, f),
+              ),
+            ),
+          ),
+        );
+
+        // 2. upload playlist
+        await Promise.all(
+          playlists.map((f) =>
+            this.uploadFile(`${s3Prefix}/${f}`, path.join(dir, folder.name, f)),
+          ),
+        );
+      }
+
+      // 3. upload master file
+      const s3Prefix = `hls/${videoId.value}`;
       await Promise.all(
-        playlists.map((f) =>
-          this.uploadFile(`${s3Prefix}/${f}`, path.join(dir, f)),
+        files.map((f) =>
+          this.uploadFile(`${s3Prefix}/${f.name}`, path.join(dir, f.name)),
         ),
       );
 

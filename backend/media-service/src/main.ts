@@ -3,7 +3,11 @@ import { AppModule } from './app.module';
 import { Logger } from 'nestjs-pino';
 import { ValidationError, ValidationPipe } from '@nestjs/common';
 import { ValidationFieldException } from '@presentation/errors/validationField.error';
-import { RabbitMqService, STREAM_QUEUES } from '@packages/messaging';
+import {
+  RabbitMqService,
+  MEDIA_QUEUES,
+  STREAM_EXCHANGE,
+} from '@packages/messaging';
 import { MicroserviceOptions, Transport } from '@nestjs/microservices';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { PROTO_PACKAGES, PROTO_PATHS, GRPC_URL } from '@packages/grpc';
@@ -29,8 +33,6 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api/docs', app, document);
 
-  const rabbitMqService = app.get(RabbitMqService);
-
   app.useGlobalPipes(
     new ValidationPipe({
       transform: true,
@@ -49,8 +51,13 @@ async function bootstrap() {
   );
 
   // rabbitmq
+  const rabbitMqService = app.get(RabbitMqService);
+
   app.connectMicroservice<MicroserviceOptions>(
-    rabbitMqService.getOptions(STREAM_QUEUES.STREAM_SERVICE_QUEUE, false),
+    rabbitMqService.getOptionsTopic(MEDIA_QUEUES.MEDIA_SERVICE_QUEUE, false, {
+      name: STREAM_EXCHANGE.STREAM_FANOUT,
+      type: 'fanout',
+    }),
   );
 
   // gRPC

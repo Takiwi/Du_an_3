@@ -29,21 +29,17 @@ export class CreateAnimeUseCase {
     }
 
     // check if the anime already exists; if not, add the new anime
-    const result = await this.unitOfWork.runInTransaction(async () => {
+    await this.unitOfWork.runInTransaction(async () => {
       const anime = rawAnime.value;
-      const result = await this.animeRepository.findByUnique(
+      await this.animeRepository.findByUnique(
         anime.getTitle(),
         anime.getReleaseSchedule().getSeason(),
         anime.getAuthor(),
         anime.getStudio(),
       );
 
-      if (result.isErr()) return err(result.error);
-
-      return await this.animeRepository.insertAnime(anime);
+      await this.animeRepository.insertAnime(anime);
     });
-
-    if (result.isErr()) return err(result.error);
 
     return ok(rawAnime.value);
   }

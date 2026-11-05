@@ -18,7 +18,7 @@ import { TranscodeVideoUseCase } from '@application/usecases/transcodeVideo.usec
   imports: [
     ConfigModule.forRoot({ isGlobal: true, load: [appConfig, s3Config] }),
     S3Module.register({ name: 'S3_CLIENT' }),
-    RabbitMqModule.register({ name: 'STREAM_SERVICE' }),
+    RabbitMqModule.registerDirectPublisher(),
     AppLoggerModule.forRoot('STREAM_SERVICE'),
   ],
   providers: [

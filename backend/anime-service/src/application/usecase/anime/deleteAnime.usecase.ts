@@ -38,11 +38,9 @@ export class DeleteAnimeUseCase {
       return err(new AppError('ANIME_NOT_FOUND', `Anime ${id} is not found`));
 
     // delete anime and anime relation
-    const result = await this.unitOfWork.runInTransaction(async () => {
-      return await this.animeRepository.deleteAnimeById(animeId.value);
+    await this.unitOfWork.runInTransaction(async () => {
+      await this.animeRepository.deleteAnimeById(animeId.value);
     });
-
-    if (result.isErr()) return err(result.error);
 
     this.animeEvent.deleted(anime.getId().toString());
 

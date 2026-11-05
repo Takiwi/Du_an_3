@@ -6,6 +6,11 @@ import { Logger } from 'nestjs-pino';
 import { MicroserviceOptions, Transport } from '@nestjs/microservices';
 import { PROTO_PACKAGES, PROTO_PATHS, GRPC_URL } from '@packages/grpc';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import {
+  RabbitMqService,
+  STREAM_EXCHANGE,
+  ANIME_QUEUES,
+} from '@packages/messaging';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
@@ -46,6 +51,16 @@ async function bootstrap() {
 
   // Khởi tạo đường dẫn Swagger UI
   SwaggerModule.setup('api', app, document);
+
+  // rabbitmq
+  const rabbitMqService = app.get(RabbitMqService);
+
+  app.connectMicroservice<MicroserviceOptions>(
+    rabbitMqService.getOptionsTopic(ANIME_QUEUES.ANIME_SERVICE_QUEUE, false, {
+      name: STREAM_EXCHANGE.STREAM_FANOUT,
+      type: 'fanout',
+    }),
+  );
 
   // gRPC
   app.connectMicroservice<MicroserviceOptions>({

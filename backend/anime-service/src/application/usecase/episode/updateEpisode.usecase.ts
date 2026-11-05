@@ -29,7 +29,7 @@ export class UpdateEpisodeUseCase {
     private readonly unitOfWork: IUnitOfWork,
   ) {}
   async execute(input: UpdateEpisodeInput): Promise<Result<Episode, AppError>> {
-    // check episode id
+    // 1. check episode id
     const id = EpisodeId.create(input.id);
 
     if (id.isErr()) return err(id.error);
@@ -42,12 +42,12 @@ export class UpdateEpisodeUseCase {
       );
     }
 
-    //check rule
+    // 2. check rule
     const episode = isExisted.update(input);
 
     if (episode.isErr()) return err(episode.error);
 
-    // check animeId
+    // 3. check animeId
     const animeId = AnimeId.create(input.animeId);
 
     if (animeId.isErr()) return err(animeId.error);
@@ -59,9 +59,9 @@ export class UpdateEpisodeUseCase {
         new AppError('ANIME_NOT_FOUND', `Anime ${input.animeId} not found`),
       );
 
-    // check episode number
+    // 4. check episode number
     if (input.episodeNumber) {
-      let episode: Result<Episode | null, AppError>;
+      let episode: Episode | null;
 
       if (anime.getType() === 'MOVIE') {
         episode = await this.episodeRepository.findByAnimeIdAndEpisodeNumber(
@@ -75,7 +75,7 @@ export class UpdateEpisodeUseCase {
         );
       }
 
-      if (episode) {
+      if (episode !== null) {
         return err(
           new AppError(
             'UPDATE_MOVIE_CONFLICT',
@@ -85,15 +85,10 @@ export class UpdateEpisodeUseCase {
       }
     }
 
-    // update episode
-    const result = await this.unitOfWork.runInTransaction(async () => {
-      return await this.episodeRepository.updateEpisode(
-        episode.value,
-        id.value,
-      );
+    // 5. update episode
+    await this.unitOfWork.runInTransaction(async () => {
+      await this.episodeRepository.updateEpisode(episode.value, id.value);
     });
-
-    if (result.isErr()) return err(result.error);
 
     return ok(episode.value);
   }

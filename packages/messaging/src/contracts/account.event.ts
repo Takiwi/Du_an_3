@@ -8,7 +8,7 @@ export const AUTH_EXCHANGE = {
 };
 
 export const AUTH_QUEUES = {
-  ACCOUNT_EVENT: "AUTH_SERVICE_QUEUE",
+  AUTH_SERVICE_QUEUE: "AUTH_SERVICE_QUEUE",
 };
 
 export const ACCOUNT_EVENT = {

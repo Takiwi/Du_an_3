@@ -55,11 +55,9 @@ export class UpdateAnimeUseCase {
     if (updateAnime.isErr()) return err(updateAnime.error);
 
     // update record
-    const result = await this.unitOfWork.runInTransaction(async () => {
-      return await this.animeRepository.updateAnime(updateAnime.value);
+    await this.unitOfWork.runInTransaction(async () => {
+      await this.animeRepository.updateAnime(updateAnime.value);
     });
-
-    if (result.isErr()) return err(result.error);
 
     // get category name for index in elasticsearch
     const categories = await this.categoryRepository.findManyById(

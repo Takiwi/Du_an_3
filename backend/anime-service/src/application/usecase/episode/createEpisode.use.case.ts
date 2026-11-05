@@ -65,7 +65,7 @@ export class CreateEpisodeUseCase {
     const animeType = anime.getType();
 
     // check episode number
-    let isExisted: Result<Episode | null, AppError>;
+    let isExisted: Episode | null;
 
     if (animeType === 'MOVIE') {
       // movie only have one episode
@@ -80,7 +80,7 @@ export class CreateEpisodeUseCase {
       );
     }
 
-    if (isExisted) {
+    if (isExisted !== null) {
       return err(
         new AppError(
           'INVALID_EPISODE',
@@ -90,11 +90,9 @@ export class CreateEpisodeUseCase {
     }
 
     // insert episode
-    const result = await this.unitOfWork.runInTransaction(async () => {
-      return await this.episodeRepository.insertEpisode(episode, animeId);
+    await this.unitOfWork.runInTransaction(async () => {
+      await this.episodeRepository.insertEpisode(episode, animeId);
     });
-
-    if (result.isErr()) return err(result.error);
 
     return ok(episode);
   }

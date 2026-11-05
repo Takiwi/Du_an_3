@@ -1,7 +1,5 @@
 import { Anime } from '@domain/entities/anime/anime.entity';
 import { AnimeId } from '@domain/value-objects/animeId.vo';
-import { AppError } from '@packages/pattern';
-import { Result } from 'neverthrow';
 
 export const ANIME_REPOSITORY = 'IAnimeRepository';
 
@@ -13,17 +11,14 @@ export interface IAnimeRepository {
     season: string,
     author: string[],
     studio: string[],
-  ): Promise<Result<Anime | null, AppError>>;
+  ): Promise<Anime | null>;
   findMyById(ids: AnimeId[]): Promise<Anime[]>;
 
-  insertAnime(anime: Anime): Promise<Result<void, AppError>>;
+  insertAnime(anime: Anime): Promise<void>;
 
-  insertAnimeWithFranchise(
-    franchiseId: string,
-    anime: Anime,
-  ): Promise<Result<void, AppError>>;
+  insertAnimeWithFranchise(franchiseId: string, anime: Anime): Promise<void>;
 
-  updateAnime(anime: Anime): Promise<Result<void, AppError>>;
+  updateAnime(anime: Anime): Promise<void>;
 
-  deleteAnimeById(animeId: AnimeId): Promise<Result<void, AppError>>;
+  deleteAnimeById(animeId: AnimeId): Promise<void>;
 }

@@ -8,14 +8,14 @@ import rabbitmqConfig from './config/rabbitmq.config';
 import { AnimeController } from '@presentation/controllers/anime.controller';
 import { CreateAnimeUseCase } from '@application/usecase/anime/createAnime.usecase';
 import { ANIME_REPOSITORY } from '@domain/repositories/IAnime.repository';
-import { AnimeRepository } from '@infrastructure/repositories/anime.respository';
+import { AnimeRepository } from '@infrastructure/repositories/anime.repository';
 import { TRANSACTION_ROLLBACK_ERROR } from '@application/ports/IUnitOfWork.port';
 import { PrismaUnitOfWork } from '@infrastructure/services/prismaUnitOfWork.service';
 import { AnimeSearch } from '@infrastructure/services/animeSearch.service';
 import { ANIME_SEARCH_EVENT } from '@application/ports/IAnimeSearch.port';
 import { PrismaTransaction } from '@infrastructure/services/prisma-transaction-context.service';
 import { APP_FILTER } from '@nestjs/core';
-import { AnimeExceptionFilter } from '@presentation/filters/animeExceptions.filter';
+import { PrismaExceptionFilter } from '@presentation/filters/prismaException.filter';
 import { AppLoggerModule } from '@packages/logging';
 import redisConfig from './config/redis.config';
 import { RedisCache } from '@infrastructure/services/redisCache.service';
@@ -45,6 +45,7 @@ import {
   GRPC_URL,
 } from '@packages/grpc';
 import { RedisModule } from '@packages/redis';
+import { UpdateEpisodeStatusUseCase } from '@application/usecase/episode/updateEpisodeStatus.usecase';
 
 @Module({
   imports: [
@@ -68,7 +69,7 @@ import { RedisModule } from '@packages/redis';
   providers: [
     { provide: EPISODE_REPOSITORY, useClass: EpisodeRepository },
     { provide: FRANCHISE_REPOSITORY, useClass: FranchiseRepository },
-    { provide: APP_FILTER, useClass: AnimeExceptionFilter },
+    { provide: APP_FILTER, useClass: PrismaExceptionFilter },
     { provide: ANIME_REPOSITORY, useClass: AnimeRepository },
     { provide: TRANSACTION_ROLLBACK_ERROR, useClass: PrismaUnitOfWork },
     { provide: ANIME_SEARCH_EVENT, useClass: AnimeSearch },
@@ -87,6 +88,7 @@ import { RedisModule } from '@packages/redis';
     CreateEpisodeUseCase,
     UpdateEpisodeUseCase,
     DeleteEpisodeUseCase,
+    UpdateEpisodeStatusUseCase,
   ],
 })
 export class AppModule implements NestModule {

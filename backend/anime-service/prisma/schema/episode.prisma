@@ -12,7 +12,7 @@ model Episode {
 
     duration Int
     episodeNumber Decimal
-    videoMediaId String?
+    videoMediaId String? @unique
     status STATUS @default(DRAFT)
 
     animeId String

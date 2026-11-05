@@ -38,7 +38,7 @@ export class UpdateFranchiseUseCase {
     // check franchise is existed?
     const franchise = await this.franchiseRepository.findById(id.value);
 
-    if (franchise.isErr() || !franchise.value) {
+    if (!franchise) {
       return err(
         new AppError(
           'FRANCHISE_NOT_FOUND',
@@ -49,7 +49,7 @@ export class UpdateFranchiseUseCase {
 
     // update franchise
     const { description, ...updateInput } = input;
-    const animeUpdate = franchise.value.update(updateInput);
+    const animeUpdate = franchise.update(updateInput);
 
     if (animeUpdate.isErr()) return err(animeUpdate.error);
 
@@ -77,14 +77,12 @@ export class UpdateFranchiseUseCase {
     }
 
     // update
-    const result = await this.unitOfWork.runInTransaction(async () => {
-      return await this.franchiseRepository.updateFranchise(
+    await this.unitOfWork.runInTransaction(async () => {
+      await this.franchiseRepository.updateFranchise(
         animeUpdate.value,
         description,
       );
     });
-
-    if (result.isErr()) return err(result.error);
 
     return ok(animeUpdate.value);
   }

@@ -29,9 +29,7 @@ export class DeleteFranchiseUseCase {
     // check franchise
     const franchise = await this.franchiseRepository.findById(id.value);
 
-    if (franchise.isErr()) {
-      return err(franchise.error);
-    } else if (!franchise.value) {
+    if (!franchise) {
       return err(
         new AppError(
           'FRANCHISE_NOT_FOUND',
@@ -41,11 +39,9 @@ export class DeleteFranchiseUseCase {
     }
 
     // delete franchise
-    const result = await this.unitOfWork.runInTransaction(async () => {
-      return await this.franchiseRepository.deleteFranchise(id.value);
+    await this.unitOfWork.runInTransaction(async () => {
+      await this.franchiseRepository.deleteFranchise(id.value);
     });
-
-    if (result.isErr()) return err(result.error);
 
     return ok();
   }

@@ -6,6 +6,7 @@ import { EventMapper } from '@infrastructure/mappers/mediaEvent.mapper';
 import { Inject, Injectable } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import { Interval } from '@nestjs/schedule';
+import { lastValueFrom } from 'rxjs';
 
 @Injectable()
 export class OutboxPublisher {
@@ -30,7 +31,7 @@ export class OutboxPublisher {
         const data = EventMapper.uploadedMediaMapper(event.objectKey);
 
         try {
-          this.rabbitClient.emit(data.event, data);
+          await lastValueFrom(this.rabbitClient.emit(data.event, data));
 
           await this.outboxEventRepository.updateStatusOutboxEvent(event.id);
         } catch (error) {
