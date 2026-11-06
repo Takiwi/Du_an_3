@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Param,
   Patch,
   Post,
   UseGuards,
@@ -16,7 +17,6 @@ import { DeleteAnimeUseCase } from '@application/usecase/anime/deleteAnime.useca
 import { CreateAnimeWithFranchiseUseCase } from '@application/usecase/anime/createAnimeWithFranchise.usecase';
 import { AnimeDetailsUseCase } from '@application/usecase/anime/animeDetails.usecase';
 import { RoleAndPermissionGuard } from '@packages/authorization';
-import { ClsService } from '@packages/request-context';
 @ApiCommonErrors()
 @UseGuards(RoleAndPermissionGuard)
 @Controller('anime')
@@ -26,7 +26,6 @@ export class AnimeController {
     private readonly updateAnimeUseCase: UpdateAnimeUseCase,
     private readonly deleteAnimeUseCase: DeleteAnimeUseCase,
     private readonly animeDetailsUseCase: AnimeDetailsUseCase,
-    private readonly clsService: ClsService,
   ) {}
 
   @Post('create')
@@ -39,10 +38,8 @@ export class AnimeController {
     return animeMapper(result.value);
   }
 
-  @Patch('update')
-  async update(@Body() updateAnimeDto: UpdateAnimeDto) {
-    const id = this.clsService.get('userId') as string;
-
+  @Patch('update/:id')
+  async update(@Param() id: string, @Body() updateAnimeDto: UpdateAnimeDto) {
     const result = await this.updateAnimeUseCase.execute(id, updateAnimeDto);
 
     if (result.isErr()) throw result.error;
@@ -50,19 +47,15 @@ export class AnimeController {
     return animeMapper(result.value);
   }
 
-  @Delete('delete')
-  async delete() {
-    const id = this.clsService.get('userId') as string;
-
+  @Delete('delete/:id')
+  async delete(@Param() id: string) {
     const result = await this.deleteAnimeUseCase.execute(id);
 
     if (result.isErr()) throw result.error;
   }
 
-  @Get('detail')
-  async detail() {
-    const id = this.clsService.get('userId') as string;
-
+  @Get('/:id')
+  async detail(@Param() id: string) {
     const result = await this.animeDetailsUseCase.execute(id);
 
     if (result.isErr()) throw result.error;

@@ -12,7 +12,7 @@ export class Episode {
   private title: string | null;
   private episodeNumber: number;
   private videoMediaId: string | null;
-  private duration: number;
+  private duration: bigint | null;
   private status: string;
 
   private constructor(
@@ -20,7 +20,7 @@ export class Episode {
     title: string | null,
     episodeNumber: number,
     videoMediaId: string | null,
-    duration: number,
+    duration: bigint | null,
     status: string,
   ) {
     this.id = id;
@@ -43,7 +43,7 @@ export class Episode {
       );
     }
 
-    if (props.duration <= 0) {
+    if (props.duration && props.duration <= 0) {
       return err(
         new AppError(
           'INVALID_DURATION',

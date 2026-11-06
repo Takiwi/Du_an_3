@@ -6,6 +6,10 @@ import {
   EPISODE_REPOSITORY,
   type IEpisodeRepository,
 } from '@domain/repositories/IEpisode.repository';
+import {
+  type IOutboxEventRepository,
+  OUTBOX_PATTERN_TOKEN,
+} from '@domain/repositories/IOutbox.repository';
 import { EpisodeId } from '@domain/value-objects/episodeId.vo';
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '@packages/pattern';
@@ -18,10 +22,12 @@ export class DeleteEpisodeUseCase {
     private readonly episodeRepository: IEpisodeRepository,
     @Inject(TRANSACTION_ROLLBACK_ERROR)
     private readonly unitOfWork: IUnitOfWork,
+    @Inject(OUTBOX_PATTERN_TOKEN)
+    private readonly outboxEvent: IOutboxEventRepository,
   ) {}
 
   async execute(episodeId: string): Promise<Result<void, AppError>> {
-    // check episode
+    // 1. check episode
     const id = EpisodeId.create(episodeId);
 
     if (id.isErr()) return err(id.error);
@@ -33,8 +39,23 @@ export class DeleteEpisodeUseCase {
         new AppError('EPISODE_NOT_FOUND', `Episode ${episodeId} not found`),
       );
 
+    // 2. delete episode
     await this.unitOfWork.runInTransaction(async () => {
       await this.episodeRepository.deleteEpisode(id.value);
+
+      const mediaVideoId = episode.getVideoMediaId();
+
+      // If the episode has a media asset, then delete the asset in the media service
+      if (mediaVideoId) {
+        await this.outboxEvent.insertOutbox(
+          {
+            eventType: 'anime.delete',
+            aggregateType: 'Anime',
+            aggregateId: episode.getId().toString(),
+          },
+          { mediaVideoId },
+        );
+      }
     });
 
     return ok();

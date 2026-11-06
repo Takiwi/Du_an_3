@@ -1,20 +1,20 @@
 import z from "zod";
 import { createEventSchema } from "./base.event";
 
-export const ACCOUNT_EVENT_SCHEMA_VERSION = 1;
+export const ACCOUNT_SERVICE_EVENT_VERSION = 1;
 
-export const AUTH_EXCHANGE = {
+export const AUTH_SERVICE_EXCHANGE = {
   AUTH_TOPIC: "auth.topic",
 };
 
-export const AUTH_QUEUES = {
-  AUTH_SERVICE_QUEUE: "AUTH_SERVICE_QUEUE",
+export const AUTH_SERVICE_QUEUES = {
+  AUTH_QUEUE: "AUTH_QUEUE",
 };
 
-export const ACCOUNT_EVENT = {
-  CREATED: "account.created",
-  UPDATED: "account.updated",
-  DELETED: "account.deleted",
+export const ACCOUNT_SERVICE_EVENT = {
+  ACCOUNT_CREATED: "account.created",
+  ACCOUNT_UPDATED: "account.updated",
+  ACCOUNT_DELETED: "account.deleted",
 };
 
 // created event

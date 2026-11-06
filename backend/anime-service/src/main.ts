@@ -3,13 +3,13 @@ import { AppModule } from './app.module';
 import { ValidationError, ValidationPipe } from '@nestjs/common';
 import { ValidationFieldException } from '@presentation/errors/validationField.error';
 import { Logger } from 'nestjs-pino';
-import { MicroserviceOptions, Transport } from '@nestjs/microservices';
-import { PROTO_PACKAGES, PROTO_PATHS, GRPC_URL } from '@packages/grpc';
+import { MicroserviceOptions } from '@nestjs/microservices';
+// import { PROTO_PACKAGES, PROTO_PATHS, GRPC_URL } from '@packages/grpc';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import {
   RabbitMqService,
-  STREAM_EXCHANGE,
-  ANIME_QUEUES,
+  STREAM_SERVICE_EXCHANGE,
+  ANIME_SERVICE_QUEUES,
 } from '@packages/messaging';
 
 async function bootstrap() {
@@ -56,21 +56,21 @@ async function bootstrap() {
   const rabbitMqService = app.get(RabbitMqService);
 
   app.connectMicroservice<MicroserviceOptions>(
-    rabbitMqService.getOptionsTopic(ANIME_QUEUES.ANIME_SERVICE_QUEUE, false, {
-      name: STREAM_EXCHANGE.STREAM_FANOUT,
+    rabbitMqService.getOptionsTopic(ANIME_SERVICE_QUEUES.ANIME_QUEUE, false, {
+      name: STREAM_SERVICE_EXCHANGE.STREAM_FANOUT,
       type: 'fanout',
     }),
   );
 
   // gRPC
-  app.connectMicroservice<MicroserviceOptions>({
-    transport: Transport.GRPC,
-    options: {
-      package: PROTO_PACKAGES.ANIME,
-      protoPath: PROTO_PATHS.ANIME,
-      url: GRPC_URL.ANIME,
-    },
-  });
+  // app.connectMicroservice<MicroserviceOptions>({
+  //   transport: Transport.GRPC,
+  //   options: {
+  //     package: PROTO_PACKAGES.ANIME,
+  //     protoPath: PROTO_PATHS.ANIME,
+  //     url: GRPC_URL.ANIME,
+  //   },
+  // });
 
   await app.startAllMicroservices();
   await app.listen(process.env.PORT ?? 3002);

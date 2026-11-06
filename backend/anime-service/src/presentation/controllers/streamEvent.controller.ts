@@ -4,7 +4,7 @@ import { Ctx, EventPattern, Payload, RmqContext } from '@nestjs/microservices';
 import { type ILogger, LOGGER_TOKEN } from '@packages/logging';
 import {
   RabbitMqService,
-  STREAM_EVENT,
+  STREAM_SERVICE_EVENT,
   transcodingVideoEvent,
   type TranscodingVideoEvent,
 } from '@packages/messaging';
@@ -17,7 +17,7 @@ export class StreamEventController {
     private readonly updateEpisodeStatusUseCase: UpdateEpisodeStatusUseCase,
   ) {}
 
-  @EventPattern(STREAM_EVENT.TRANSCODING_SUCCESSES)
+  @EventPattern(STREAM_SERVICE_EVENT.STREAM_TRANSCODING_SUCCESSES)
   async transcodeSuccess(
     @Payload() data: TranscodingVideoEvent,
     @Ctx() context: RmqContext,

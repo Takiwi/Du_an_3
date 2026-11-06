@@ -1,7 +1,7 @@
 import { Anime } from '@domain/entities/anime/anime.entity';
 import {
-  ANIME_CREATED_EVENT_VERSION,
-  ANIME_EVENT,
+  ANIME_SERVICE_EVENT_VERSION,
+  ANIME_SERVICE_EVENT,
   createdAnimeEvent,
   deletedAnimeEvent,
   updatedAnimeEvent,
@@ -9,13 +9,13 @@ import {
 import { AppError } from '@packages/pattern';
 import { randomUUID } from 'crypto';
 
-export class EventMapper {
+export class AnimeEvent {
   static createdAnimeEventMapper = (
     anime: Anime,
     categoriesName: string[],
     description: string | null,
   ) => {
-    const envelope = this.enveloper(ANIME_EVENT.CREATED);
+    const envelope = this.enveloper(ANIME_SERVICE_EVENT.ANIME_CREATED);
 
     const createdEvent = createdAnimeEvent.safeParse({
       data: {
@@ -46,7 +46,7 @@ export class EventMapper {
     categoriesName: string[],
     description: string | null | undefined,
   ) => {
-    const envelope = this.enveloper(ANIME_EVENT.UPDATED);
+    const envelope = this.enveloper(ANIME_SERVICE_EVENT.ANIME_UPDATED);
 
     const updatedEvent = updatedAnimeEvent.safeParse({
       data: {
@@ -73,8 +73,8 @@ export class EventMapper {
     return updatedEvent.data;
   };
 
-  static DeletedAnimeEventMapper = (id: string) => {
-    const envelope = this.enveloper(ANIME_EVENT.DELETED);
+  static deletedAnimeEventMapper = (id: string) => {
+    const envelope = this.enveloper(ANIME_SERVICE_EVENT.ANIME_DELETED);
 
     const deletedEvent = deletedAnimeEvent.safeParse({
       data: {
@@ -94,7 +94,7 @@ export class EventMapper {
 
     return {
       eventId,
-      version: ANIME_CREATED_EVENT_VERSION,
+      version: ANIME_SERVICE_EVENT_VERSION,
       event,
       source: 'Anime-service',
       occurredAt: new Date().toLocaleDateString(),

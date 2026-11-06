@@ -11,7 +11,7 @@ import {
   OUTBOX_EVENT_TOKEN,
 } from '@domain/repositories/IOutboxEvent.repository';
 import { Inject, Injectable } from '@nestjs/common';
-import { MEDIA_EVENT } from '@packages/messaging';
+import { MEDIA_SERVICE_EVENT } from '@packages/messaging';
 import { AppError } from '@packages/pattern';
 import { err, ok } from 'neverthrow';
 import { ApplicationErrorCode } from '../errors/application.error';
@@ -100,7 +100,7 @@ export class HandlerUploadedUseCase {
 
       // save event
       await this.outboxEventRepository.insertOutboxEvent({
-        eventType: MEDIA_EVENT.UPLOADED,
+        eventType: MEDIA_SERVICE_EVENT.MEDIA_UPLOADED,
         aggregateType: 'MEDIA',
         aggregateId: media.getId().toString(),
         payload: {

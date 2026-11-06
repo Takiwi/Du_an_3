@@ -5,8 +5,8 @@ import { ValidationError, ValidationPipe } from '@nestjs/common';
 import { ValidationFieldException } from '@presentation/errors/validationField.error';
 import {
   RabbitMqService,
-  MEDIA_QUEUES,
-  STREAM_EXCHANGE,
+  MEDIA_SERVICE_QUEUES,
+  STREAM_SERVICE_EXCHANGE,
 } from '@packages/messaging';
 import { MicroserviceOptions, Transport } from '@nestjs/microservices';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
@@ -54,8 +54,8 @@ async function bootstrap() {
   const rabbitMqService = app.get(RabbitMqService);
 
   app.connectMicroservice<MicroserviceOptions>(
-    rabbitMqService.getOptionsTopic(MEDIA_QUEUES.MEDIA_SERVICE_QUEUE, false, {
-      name: STREAM_EXCHANGE.STREAM_FANOUT,
+    rabbitMqService.getOptionsTopic(MEDIA_SERVICE_QUEUES.MEDIA_QUEUE, false, {
+      name: STREAM_SERVICE_EXCHANGE.STREAM_FANOUT,
       type: 'fanout',
     }),
   );

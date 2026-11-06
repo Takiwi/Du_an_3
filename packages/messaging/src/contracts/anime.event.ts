@@ -1,22 +1,24 @@
 import z from "zod";
 import { createEventSchema } from "./base.event";
 
-export const ANIME_CREATED_EVENT_VERSION = 1;
+export const ANIME_SERVICE_EVENT_VERSION = 1;
 
-export const ANIME_EXCHANGE = {
+export const ANIME_SERVICE_EXCHANGE = {
   ANIME_TOPIC: "anime.topic",
 };
 
-export const ANIME_QUEUES = {
-  ANIME_SERVICE_QUEUE: "ANIME_SERVICE_QUEUE",
+export const ANIME_SERVICE_QUEUES = {
+  ANIME_QUEUE: "ANIME_QUEUE",
 };
 
-export const ANIME_EVENT = {
-  CREATED: "anime.created",
-  UPDATED: "anime.updated",
-  DELETED: "anime.deleted",
+export const ANIME_SERVICE_EVENT = {
+  ANIME_CREATED: "anime.created",
+  ANIME_UPDATED: "anime.updated",
+  ANIME_DELETED: "anime.deleted",
+  EPISODE_DELETE: "episode.delete",
 };
 
+// anime
 export const createdAnimeSchema = z.object({
   id: z.uuidv4(),
   title: z.string(),
@@ -32,18 +34,27 @@ export const createdAnimeSchema = z.object({
   releaseDate: z.coerce.date().nullable(),
 });
 
-// created anime
+// 1. created anime
 export const createdAnimeEvent = createEventSchema(createdAnimeSchema);
 export type CreatedAnimeEvent = z.infer<typeof createdAnimeEvent>;
 
-// updated anime
+// 2. updated anime
 export const updatedAnimeEvent = createEventSchema(
   createdAnimeSchema.partial().required({ id: true }),
 );
 export type UpdatedAnimeEvent = z.infer<typeof updatedAnimeEvent>;
 
-// deleted anime
+// 3. deleted anime
 export const deletedAnimeEvent = createEventSchema(
   createdAnimeSchema.pick({ id: true }),
 );
 export type DeletedAnimeEvent = z.infer<typeof deletedAnimeEvent>;
+
+// episode
+export const deletedEpisodeSchema = z.object({
+  mediaVideoId: z.string(),
+});
+
+// 1. deleted episode
+export const deletedEpisodeEvent = createEventSchema(deletedEpisodeSchema);
+export type DeletedEpisodeEvent = z.infer<typeof deletedAnimeEvent>;

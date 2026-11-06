@@ -29,33 +29,26 @@ export class CreateEpisodeUseCase {
   ) {}
 
   async execute(input: CreateEpisodeInput): Promise<Result<Episode, AppError>> {
-    // check api has episode number
-    if (!input.episodeNumber) {
-      const animeId = AnimeId.create(input.animeId);
+    const animeId = AnimeId.create(input.animeId);
 
-      if (animeId.isErr()) return err(animeId.error);
-      const lastEpisode = await this.episodeRepository.last(animeId.value);
+    if (animeId.isErr()) return err(animeId.error);
 
-      input.episodeNumber = lastEpisode ? lastEpisode + 1 : 1;
-    }
+    // 1. get last episode number
+    const lastEpisode = await this.episodeRepository.last(animeId.value);
 
-    const combined = Result.combine([
-      AnimeId.create(input.animeId),
-      Episode.create({
-        title: input.title,
-        duration: input.duration,
-        videoMediaId: null,
-        episodeNumber: input.episodeNumber,
-        status: null,
-      }),
-    ]);
+    // 2. check business rule
+    const episode = Episode.create({
+      title: input.title,
+      videoMediaId: null,
+      duration: null,
+      episodeNumber: lastEpisode ? lastEpisode + 1 : 0,
+      status: null,
+    });
 
-    if (combined.isErr()) return err(combined.error);
+    if (episode.isErr()) return err(episode.error);
 
-    const [animeId, episode] = combined.value;
-
-    // get anime type
-    const anime = await this.animeRepository.findById(animeId);
+    // 3. get anime type
+    const anime = await this.animeRepository.findById(animeId.value);
 
     if (!anime)
       return err(
@@ -64,36 +57,31 @@ export class CreateEpisodeUseCase {
 
     const animeType = anime.getType();
 
-    // check episode number
+    // 4. check episode number
     let isExisted: Episode | null;
 
     if (animeType === 'MOVIE') {
       // movie only have one episode
       isExisted = await this.episodeRepository.findByAnimeIdAndEpisodeNumber(
-        animeId,
+        animeId.value,
         1,
       );
-    } else {
-      isExisted = await this.episodeRepository.findByAnimeIdAndEpisodeNumber(
-        animeId,
-        episode.getEpisodeNumber(),
-      );
+
+      if (isExisted !== null) {
+        return err(
+          new AppError(
+            'INVALID_EPISODE',
+            `Invalid Episode - animeId: ${input.animeId}, current episode number: ${isExisted.getEpisodeNumber()}`,
+          ),
+        );
+      }
     }
 
-    if (isExisted !== null) {
-      return err(
-        new AppError(
-          'INVALID_EPISODE',
-          `Invalid Episode - animeId: ${input.animeId}, episode number: ${input.episodeNumber}`,
-        ),
-      );
-    }
-
-    // insert episode
+    // 5. insert episode
     await this.unitOfWork.runInTransaction(async () => {
-      await this.episodeRepository.insertEpisode(episode, animeId);
+      await this.episodeRepository.insertEpisode(episode.value, animeId.value);
     });
 
-    return ok(episode);
+    return ok(episode.value);
   }
 }

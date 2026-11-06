@@ -1,18 +1,18 @@
 import z from "zod";
 import { createEventSchema } from "./base.event";
 
-export const MEDIA_EVENT_SCHEMA_VERSION = 1;
+export const MEDIA_SERVICE_EVENT_VERSION = 1;
 
-export const MEDIA_EXCHANGE = {
+export const MEDIA_SERVICE_EXCHANGE = {
   MEDIA_TOPIC: "media.topic",
 };
 
-export const MEDIA_QUEUES = {
-  MEDIA_SERVICE_QUEUE: "MEDIA_SERVICE_QUEUE",
+export const MEDIA_SERVICE_QUEUES = {
+  MEDIA_QUEUE: "MEDIA_QUEUE",
 };
 
-export const MEDIA_EVENT = {
-  UPLOADED: "object.uploaded",
+export const MEDIA_SERVICE_EVENT = {
+  MEDIA_UPLOADED: "object.uploaded",
 };
 
 // uploaded event

@@ -46,6 +46,13 @@ import {
 } from '@packages/grpc';
 import { RedisModule } from '@packages/redis';
 import { UpdateEpisodeStatusUseCase } from '@application/usecase/episode/updateEpisodeStatus.usecase';
+import { ScheduleModule } from '@nestjs/schedule';
+import { OutboxEventRepository } from '@infrastructure/repositories/outboxEvent.repository';
+import { OUTBOX_PATTERN_TOKEN } from '@domain/repositories/IOutbox.repository';
+import { OutboxPublisher } from '@infrastructure/schedulers/outbox-relay.scheduler';
+import { GetEpisodeUseCase } from '@application/usecase/episode/getEpisode.usecase';
+import { GetFranchiseUseCase } from '@application/usecase/franchise/getFranchise.usecase';
+import { AnimeDetailsUseCase } from '@application/usecase/anime/animeDetails.usecase';
 
 @Module({
   imports: [
@@ -56,6 +63,7 @@ import { UpdateEpisodeStatusUseCase } from '@application/usecase/episode/updateE
       load: [appConfig, prismaDatabaseConfig, rabbitmqConfig, redisConfig],
     }),
     RedisModule.register(),
+    ScheduleModule.forRoot(),
     RabbitMqModule.register({ name: 'ANIME_SERVICE' }),
     CqrsModule.forRoot(),
     GRpcModule.register(
@@ -67,6 +75,7 @@ import { UpdateEpisodeStatusUseCase } from '@application/usecase/episode/updateE
   ],
   controllers: [AnimeController],
   providers: [
+    { provide: OUTBOX_PATTERN_TOKEN, useClass: OutboxEventRepository },
     { provide: EPISODE_REPOSITORY, useClass: EpisodeRepository },
     { provide: FRANCHISE_REPOSITORY, useClass: FranchiseRepository },
     { provide: APP_FILTER, useClass: PrismaExceptionFilter },
@@ -89,6 +98,10 @@ import { UpdateEpisodeStatusUseCase } from '@application/usecase/episode/updateE
     UpdateEpisodeUseCase,
     DeleteEpisodeUseCase,
     UpdateEpisodeStatusUseCase,
+    GetEpisodeUseCase,
+    GetFranchiseUseCase,
+    OutboxPublisher,
+    AnimeDetailsUseCase,
   ],
 })
 export class AppModule implements NestModule {

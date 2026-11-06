@@ -3,7 +3,7 @@ import { DeleteProfileUseCase } from '@application/useCases/deleteProfile/delete
 import { Controller } from '@nestjs/common';
 import { Ctx, EventPattern, Payload, RmqContext } from '@nestjs/microservices';
 import {
-  ACCOUNT_EVENT,
+  ACCOUNT_SERVICE_EVENT,
   createdAccountEvent,
   deletedAccountEvent,
   RabbitMqService,
@@ -17,7 +17,7 @@ export class RabbitMqController {
     private readonly deleteProfileUseCase: DeleteProfileUseCase,
   ) {}
 
-  @EventPattern(ACCOUNT_EVENT.CREATED)
+  @EventPattern(ACCOUNT_SERVICE_EVENT.ACCOUNT_CREATED)
   async createdAccount(@Payload() data: unknown, @Ctx() context: RmqContext) {
     const decode = createdAccountEvent.safeParse(data);
 
@@ -38,7 +38,7 @@ export class RabbitMqController {
     }
   }
 
-  @EventPattern(ACCOUNT_EVENT.DELETED)
+  @EventPattern(ACCOUNT_SERVICE_EVENT.ACCOUNT_DELETED)
   async deleteAccount(@Payload() data: unknown, @Ctx() context: RmqContext) {
     const decode = deletedAccountEvent.safeParse(data);
 

@@ -1,6 +1,6 @@
 import { IAnimeEvent } from '@application/ports/IAnimeEvent.port';
 import { Anime } from '@domain/entities/anime/anime.entity';
-import { EventMapper } from '@infrastructure/mappers/animeEvent.mapper';
+import { AnimeEvent } from '@infrastructure/mappers/animeEvent.mapper';
 import { Inject, Injectable } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 
@@ -11,7 +11,7 @@ export class AnimeEventService implements IAnimeEvent {
   ) {}
 
   updated(anime: Anime, categoriesName: string[]) {
-    const data = EventMapper.updatedAnimeEventMapper(
+    const data = AnimeEvent.updatedAnimeEventMapper(
       anime,
       categoriesName,
       anime.getDescription()?.getValue(),
@@ -21,13 +21,13 @@ export class AnimeEventService implements IAnimeEvent {
   }
 
   deleted(animeId: string) {
-    const data = EventMapper.DeletedAnimeEventMapper(animeId);
+    const data = AnimeEvent.deletedAnimeEventMapper(animeId);
 
     this.rabbitMQ.emit(data.event, data);
   }
 
   created(anime: Anime, categoriesName: string[], description: string | null) {
-    const data = EventMapper.createdAnimeEventMapper(
+    const data = AnimeEvent.createdAnimeEventMapper(
       anime,
       categoriesName,
       description,

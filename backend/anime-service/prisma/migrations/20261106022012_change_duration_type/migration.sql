@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "Episode" ALTER COLUMN "duration" DROP NOT NULL,
+ALTER COLUMN "duration" SET DATA TYPE BIGINT;

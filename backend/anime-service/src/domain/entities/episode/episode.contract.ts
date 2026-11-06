@@ -2,7 +2,7 @@ export interface BaseEpisode {
   title: string | null;
   episodeNumber: number;
   videoMediaId: string | null;
-  duration: number;
+  duration: bigint | null;
   status: string | null;
 }
 

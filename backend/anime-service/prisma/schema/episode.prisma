@@ -10,7 +10,7 @@ model Episode {
     id String @id
     title String?
 
-    duration Int
+    duration BigInt?
     episodeNumber Decimal
     videoMediaId String? @unique
     status STATUS @default(DRAFT)

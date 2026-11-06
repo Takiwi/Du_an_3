@@ -1,7 +1,7 @@
 import { randomUUID } from 'crypto';
 import {
-  MEDIA_EVENT,
-  MEDIA_EVENT_SCHEMA_VERSION,
+  MEDIA_SERVICE_EVENT,
+  MEDIA_SERVICE_EVENT_VERSION,
   uploadedMediaEvent,
 } from '@packages/messaging';
 import { AppError } from '@packages/pattern';
@@ -9,7 +9,7 @@ import { InfrastructureErrorCode } from '../errors/infrastructure.error';
 
 export class EventMapper {
   static uploadedMediaMapper = (objectKey: string) => {
-    const envelop = this.enveloper(MEDIA_EVENT.UPLOADED);
+    const envelop = this.enveloper(MEDIA_SERVICE_EVENT.MEDIA_UPLOADED);
 
     // convert to object
     const key: unknown = JSON.parse(objectKey);
@@ -40,7 +40,7 @@ export class EventMapper {
 
     return {
       eventId,
-      version: MEDIA_EVENT_SCHEMA_VERSION,
+      version: MEDIA_SERVICE_EVENT_VERSION,
       event,
       source: 'Media-service',
       occurredAt: new Date().toLocaleDateString(),

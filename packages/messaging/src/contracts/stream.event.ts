@@ -1,25 +1,25 @@
 import z from "zod";
 import { createEventSchema } from "./base.event";
 
-export const STREAM_EVENT_SCHEMA_VERSION = 1;
+export const STREAM_SERVICE_EVENT_VERSION = 1;
 
-export const STREAM_EXCHANGE = {
+export const STREAM_SERVICE_EXCHANGE = {
   STREAM_TOPIC: "stream.topic",
   STREAM_FANOUT: "stream.fanout",
 };
 
-export const STREAM_QUEUES = {
-  STREAM_SERVICE_QUEUE: "STREAM_SERVICE_QUEUE",
+export const STREAM_SERVICE_QUEUES = {
+  STREAM_QUEUE: "STREAM_QUEUE",
 };
 
-export const STREAM_EVENT = {
-  TRANSCODING_SUCCESSES: "stream.transcoding_successes",
+export const STREAM_SERVICE_EVENT = {
+  STREAM_TRANSCODING_SUCCESSES: "stream.transcoding_successes",
 };
 
 const videoMetadataPayload = z.object({
   mimeType: z.string(),
   formatName: z.string(),
-  durationSeconds: z.number(),
+  durationSeconds: z.bigint(),
   width: z.number(),
   height: z.number(),
   codecName: z.string().optional(),

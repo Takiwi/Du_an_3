@@ -4,6 +4,4 @@ export interface FranchiseUseCaseInput {
   anime: string[];
 }
 
-export type FranchiseUseCaseUpdate = Partial<FranchiseUseCaseInput> & {
-  id: string;
-};
+export type FranchiseUseCaseUpdate = Partial<FranchiseUseCaseInput>;

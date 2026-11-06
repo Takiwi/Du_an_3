@@ -28,18 +28,19 @@ export class UpdateEpisodeUseCase {
     @Inject(TRANSACTION_ROLLBACK_ERROR)
     private readonly unitOfWork: IUnitOfWork,
   ) {}
-  async execute(input: UpdateEpisodeInput): Promise<Result<Episode, AppError>> {
+  async execute(
+    id: string,
+    input: UpdateEpisodeInput,
+  ): Promise<Result<Episode, AppError>> {
     // 1. check episode id
-    const id = EpisodeId.create(input.id);
+    const episodeId = EpisodeId.create(id);
 
-    if (id.isErr()) return err(id.error);
+    if (episodeId.isErr()) return err(episodeId.error);
 
-    const isExisted = await this.episodeRepository.findById(id.value);
+    const isExisted = await this.episodeRepository.findById(episodeId.value);
 
     if (!isExisted) {
-      return err(
-        new AppError('EPISODE_NOT_FOUND', `Episode ${input.id} not found`),
-      );
+      return err(new AppError('EPISODE_NOT_FOUND', `Episode ${id} not found`));
     }
 
     // 2. check rule
@@ -87,7 +88,10 @@ export class UpdateEpisodeUseCase {
 
     // 5. update episode
     await this.unitOfWork.runInTransaction(async () => {
-      await this.episodeRepository.updateEpisode(episode.value, id.value);
+      await this.episodeRepository.updateEpisode(
+        episode.value,
+        episodeId.value,
+      );
     });
 
     return ok(episode.value);

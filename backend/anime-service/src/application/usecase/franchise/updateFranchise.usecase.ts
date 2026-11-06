@@ -29,9 +29,10 @@ export class UpdateFranchiseUseCase {
   ) {}
 
   async execute(
+    franchiseId: string,
     input: FranchiseUseCaseUpdate,
   ): Promise<Result<Franchise, AppError>> {
-    const id = FranchiseId.create(input.id);
+    const id = FranchiseId.create(franchiseId);
 
     if (id.isErr()) return err(id.error);
 
@@ -42,7 +43,7 @@ export class UpdateFranchiseUseCase {
       return err(
         new AppError(
           'FRANCHISE_NOT_FOUND',
-          `Franchise ${input.id} is not found`,
+          `Franchise ${franchiseId} is not found`,
         ),
       );
     }

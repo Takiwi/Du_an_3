@@ -18,7 +18,7 @@
 
 - postgreSQL: 5434
 - redis: 6381
-  - gRPC: 5002
+- gRPC: 5002
 
 ### search service (3004)
 
