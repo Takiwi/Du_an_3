@@ -6,6 +6,9 @@ import { PrismaService } from '@infrastructure/database/prisma.service';
 import appConfig from './config/app.config';
 import rabbitmqConfig from './config/rabbitmq.config';
 import { AnimeController } from '@presentation/controllers/anime.controller';
+import { EpisodeController } from '@presentation/controllers/episode.controller';
+import { FranchiseController } from '@presentation/controllers/fanchise.controller';
+import { StreamEventController } from '@presentation/controllers/streamEvent.controller';
 import { CreateAnimeUseCase } from '@application/usecase/anime/createAnime.usecase';
 import { ANIME_REPOSITORY } from '@domain/repositories/IAnime.repository';
 import { AnimeRepository } from '@infrastructure/repositories/anime.repository';
@@ -14,7 +17,7 @@ import { PrismaUnitOfWork } from '@infrastructure/services/prismaUnitOfWork.serv
 import { AnimeSearch } from '@infrastructure/services/animeSearch.service';
 import { ANIME_SEARCH_EVENT } from '@application/ports/IAnimeSearch.port';
 import { PrismaTransaction } from '@infrastructure/services/prisma-transaction-context.service';
-import { APP_FILTER } from '@nestjs/core';
+import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
 import { PrismaExceptionFilter } from '@presentation/filters/prismaException.filter';
 import { AppLoggerModule } from '@packages/logging';
 import redisConfig from './config/redis.config';
@@ -53,6 +56,7 @@ import { OutboxPublisher } from '@infrastructure/schedulers/outbox-relay.schedul
 import { GetEpisodeUseCase } from '@application/usecase/episode/getEpisode.usecase';
 import { GetFranchiseUseCase } from '@application/usecase/franchise/getFranchise.usecase';
 import { AnimeDetailsUseCase } from '@application/usecase/anime/animeDetails.usecase';
+import { FormatResponse } from '@presentation/interceptors/formatResponse.interceptor';
 
 @Module({
   imports: [
@@ -73,8 +77,14 @@ import { AnimeDetailsUseCase } from '@application/usecase/anime/animeDetails.use
       GRPC_URL.MEDIA,
     ),
   ],
-  controllers: [AnimeController],
+  controllers: [
+    AnimeController,
+    EpisodeController,
+    FranchiseController,
+    StreamEventController,
+  ],
   providers: [
+    { provide: APP_INTERCEPTOR, useClass: FormatResponse },
     { provide: OUTBOX_PATTERN_TOKEN, useClass: OutboxEventRepository },
     { provide: EPISODE_REPOSITORY, useClass: EpisodeRepository },
     { provide: FRANCHISE_REPOSITORY, useClass: FranchiseRepository },

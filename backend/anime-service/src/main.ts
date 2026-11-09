@@ -41,9 +41,10 @@ async function bootstrap() {
 
   // Cấu hình tài liệu OpenAPI
   const config = new DocumentBuilder()
-    .setTitle('Auth service API')
-    .setDescription('Tài liệu api cho auth service')
+    .setTitle('Anime Service API')
+    .setDescription('Tài liệu API cho Anime Service')
     .setVersion('1.0')
+    .addBearerAuth()
     .build();
 
   // Tạo document

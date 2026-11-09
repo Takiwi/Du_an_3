@@ -41,7 +41,7 @@ export class CreateEpisodeUseCase {
       title: input.title,
       videoMediaId: null,
       duration: null,
-      episodeNumber: lastEpisode ? lastEpisode + 1 : 0,
+      episodeNumber: lastEpisode ? lastEpisode + 1 : 1,
       status: null,
     });
 

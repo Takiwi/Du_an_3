@@ -15,7 +15,7 @@ import { DeleteProfileUseCase } from '@application/useCases/deleteProfile/delete
 import jwksConfig from './config/jwks.config';
 import jwtConfig from './config/jwt.config';
 import { PrismaExceptionFilter } from './presentation/filters/prismaException.filter';
-import { APP_FILTER } from '@nestjs/core/constants';
+import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core/constants';
 import { ClsModule, RequestIdMiddleware } from '@packages/request-context';
 import { RabbitMqController } from '@presentation/controllers/rabbitMq.controller';
 import { PrismaUnitOfWork } from '@infrastructure/services/prismaUnitOfWork.service';
@@ -35,6 +35,7 @@ import {
   PROTO_PATHS,
   GRPC_URL,
 } from '@packages/grpc';
+import { FormatResponse } from '@presentation/interceptors/formatResponse.interceptor';
 
 @Module({
   imports: [
@@ -62,6 +63,7 @@ import {
   ],
   controllers: [UserController, RabbitMqController],
   providers: [
+    { provide: APP_INTERCEPTOR, useClass: FormatResponse },
     { provide: MEDIA_CLIENT_TOKEN, useClass: MediaClient },
     { provide: GENERATE_USERNAME, useClass: GenerateUsername },
     { provide: TRANSACTION_ROLLBACK_ERROR, useClass: PrismaUnitOfWork },

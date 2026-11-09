@@ -6,7 +6,6 @@ import {
   Post,
   Inject,
   UseGuards,
-  UseInterceptors,
 } from '@nestjs/common';
 import {
   ApiCommonErrors,
@@ -20,7 +19,6 @@ import { UserProfileMapper } from '../mappers/userProfile.mapper';
 import { UpdateUserDto } from '../dto/requests/updateUser.dto';
 import { ERROR_DEFINITIONS } from '../configs/error.config';
 import { type ILogger, LOGGER_TOKEN } from '@packages/logging';
-import { LoggingInterceptor } from '../interceptors/logging.interceptor';
 import { Permissions, RoleAndPermissionGuard } from '@packages/authorization';
 import { ClsService } from '@packages/request-context';
 import { UploadImageDto } from '@presentation/dto/requests/uploadImage.dto';
@@ -28,7 +26,6 @@ import { UploadImageUseCase } from '@application/useCases/uploadImage/uploadImag
 
 @ApiCommonErrors()
 @UseGuards(RoleAndPermissionGuard)
-@UseInterceptors(LoggingInterceptor)
 @Controller('user/')
 export class UserController {
   constructor(

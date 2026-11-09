@@ -13,6 +13,8 @@ import { MediaAssetMessaging } from '@infrastructure/messaging/media.mesaging';
 import { S3Service } from '@infrastructure/services/s3.service';
 import { S3_TOKEN } from '@application/ports/IS3.port';
 import { TranscodeVideoUseCase } from '@application/usecases/transcodeVideo.usecase';
+import { APP_INTERCEPTOR } from '@nestjs/core';
+import { FormatResponse } from '@presentation/interceptors/formatResponse.interceptor';
 
 @Module({
   imports: [
@@ -22,6 +24,7 @@ import { TranscodeVideoUseCase } from '@application/usecases/transcodeVideo.usec
     AppLoggerModule.forRoot('STREAM_SERVICE'),
   ],
   providers: [
+    { provide: APP_INTERCEPTOR, useClass: FormatResponse },
     { provide: FFMPEG_TOKEN, useClass: FFmpegService },
     { provide: MEDIA_EVENT_TOKEN, useClass: MediaAssetMessaging },
     { provide: S3_TOKEN, useClass: S3Service },

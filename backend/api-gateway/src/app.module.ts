@@ -3,7 +3,7 @@ import { REDIS_CLIENT, RedisModule } from '@packages/redis';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { ThrottlerStorageRedisService } from '@nest-lab/throttler-storage-redis';
 import Redis from 'ioredis';
-import { APP_FILTER, APP_GUARD } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { getPrefix } from './helpers/getPrefix.helper';
 import { PrefixThrottlerGuard } from './guards/prefixThrottler.guard';
 import { STRICT_KEY } from './decorators/strictThrottle.decorator';
@@ -17,6 +17,7 @@ import redisConfig from './configs/redis.config';
 import { ProxyController } from './proxy/proxy.controller';
 import { ClsModule, RequestIdMiddleware } from '@packages/request-context';
 import { PREFIX_LIMITS } from '@contracts/routeLimits.contract';
+import { FormatResponse } from './interceptors/formatResponse.interceptor';
 
 @Module({
   imports: [
@@ -56,6 +57,7 @@ import { PREFIX_LIMITS } from '@contracts/routeLimits.contract';
   ],
   controllers: [HealthController, ProxyController],
   providers: [
+    { provide: APP_INTERCEPTOR, useClass: FormatResponse },
     { provide: APP_GUARD, useClass: PrefixThrottlerGuard },
     { provide: APP_FILTER, useClass: ApiGateWayFilter },
   ],

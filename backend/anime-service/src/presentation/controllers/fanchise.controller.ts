@@ -10,10 +10,25 @@ import {
   Param,
   Patch,
   Post,
+  UseGuards,
 } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ApiCommonErrors,
+  ApiSuccessResponse,
+  ApplyApiErrorsResponse,
+} from '@packages/api-docs';
+import { RoleAndPermissionGuard } from '@packages/authorization';
 import { CreateFranchiseDto } from '@presentation/dto/requests/createFranchise.dto';
 import { UpdateFranchiseDto } from '@presentation/dto/requests/updateFranchise.dto';
+import { FranchiseResponseDto } from '@presentation/dto/responses/franchiseResponse.dto';
+import { franchiseMapper } from '@presentation/mapper/franchise.mapper';
+import { ERROR_DEFINITIONS } from '../configs/error.config';
 
+@ApiTags('Franchise')
+@ApiBearerAuth()
+@ApiCommonErrors()
+@UseGuards(RoleAndPermissionGuard)
 @Controller('franchise')
 export class FranchiseController {
   constructor(
@@ -23,15 +38,41 @@ export class FranchiseController {
     private readonly deleteFranchiseUseCase: DeleteFranchiseUseCase,
   ) {}
 
+  @ApiOperation({
+    summary: 'Lấy thông tin franchise',
+    description: 'Lấy chi tiết franchise cùng danh sách anime theo ID',
+  })
+  @ApiSuccessResponse({
+    status: 200,
+    model: FranchiseResponseDto,
+    message: 'Get franchise successfully',
+  })
+  @ApplyApiErrorsResponse(ERROR_DEFINITIONS, [
+    'INVALID_UUID',
+    'FRANCHISE_NOT_FOUND',
+  ])
   @Get('/:id')
-  async getFranchise(@Param() id: string) {
+  async getFranchise(@Param('id') id: string) {
     const result = await this.getFranchiseUseCase.execute(id);
 
     if (result.isErr()) throw result.error;
 
-    return result.value;
+    return franchiseMapper(result.value);
   }
 
+  @ApiOperation({
+    summary: 'Tạo franchise mới',
+    description: 'Tạo một franchise mới liên kết với danh sách anime',
+  })
+  @ApiSuccessResponse({
+    status: 201,
+    model: FranchiseResponseDto,
+    message: 'Create franchise successfully',
+  })
+  @ApplyApiErrorsResponse(ERROR_DEFINITIONS, [
+    'FRANCHISE_ALREADY_EXISTED',
+    'INVALID_UUID',
+  ])
   @Post('create')
   async create(@Body() createFranchiseDto: CreateFranchiseDto) {
     const result =
@@ -39,12 +80,26 @@ export class FranchiseController {
 
     if (result.isErr()) throw result.error;
 
-    return result.value;
+    return franchiseMapper(result.value);
   }
 
+  @ApiOperation({
+    summary: 'Cập nhật franchise',
+    description: 'Cập nhật tên, mô tả hoặc danh sách anime của franchise',
+  })
+  @ApiSuccessResponse({
+    status: 200,
+    model: FranchiseResponseDto,
+    message: 'Update franchise successfully',
+  })
+  @ApplyApiErrorsResponse(ERROR_DEFINITIONS, [
+    'INVALID_UUID',
+    'FRANCHISE_NOT_FOUND',
+    'INVALID_ANIME_ID_LIST',
+  ])
   @Patch('update/:id')
   async update(
-    @Param() id: string,
+    @Param('id') id: string,
     @Body() updateFranchiseDto: UpdateFranchiseDto,
   ) {
     const result = await this.updateFranchiseUseCase.execute(
@@ -54,15 +109,27 @@ export class FranchiseController {
 
     if (result.isErr()) throw result.error;
 
-    return result.value;
+    return franchiseMapper(result.value);
   }
 
+  @ApiOperation({
+    summary: 'Xóa franchise',
+    description: 'Xóa franchise theo ID',
+  })
+  @ApiSuccessResponse({
+    status: 200,
+    message: 'Delete franchise successfully',
+  })
+  @ApplyApiErrorsResponse(ERROR_DEFINITIONS, [
+    'INVALID_UUID',
+    'FRANCHISE_NOT_FOUND',
+  ])
   @Delete('delete/:id')
-  async delete(@Param() id: string) {
+  async delete(@Param('id') id: string) {
     const result = await this.deleteFranchiseUseCase.execute(id);
 
-    if (result.isErr()) return result.error;
+    if (result.isErr()) throw result.error;
 
-    return result.value;
+    return { message: 'Franchise deleted successfully' };
   }
 }

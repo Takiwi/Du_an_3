@@ -21,17 +21,18 @@ export const ERROR_DEFINITIONS: Record<
   ErrorKeys,
   ErrorDefinition<ErrorKeys>
 > = {
+  // Domain errors
   INVALID_UUID: {
     code: ErrorCode.INVALID_UUID,
     status: HttpStatus.BAD_REQUEST,
     message: 'Invalid identifier',
-    description: 'The anime identifier has an invalid UUID format',
+    description: 'The identifier has an invalid UUID format',
   },
   INVALID_STATUS: {
     code: ErrorCode.INVALID_STATUS,
     status: HttpStatus.BAD_REQUEST,
     message: 'Invalid anime status',
-    description: 'The anime status is not supported',
+    description: 'The status is not supported',
   },
   INVALID_TYPE: {
     code: ErrorCode.INVALID_TYPE,
@@ -63,11 +64,73 @@ export const ERROR_DEFINITIONS: Record<
     message: 'Anime cannot relate to itself',
     description: 'The source and target anime must be different',
   },
+  INVALID_DESCRIPTION: {
+    code: ErrorCode.INVALID_DESCRIPTION,
+    status: HttpStatus.BAD_REQUEST,
+    message: 'Invalid description',
+    description: 'The description exceeds the allowed character limit (1000 characters)',
+  },
+  INVALID_NUMBER_IN_EPISODE: {
+    code: ErrorCode.INVALID_NUMBER_IN_EPISODE,
+    status: HttpStatus.BAD_REQUEST,
+    message: 'Invalid episode number',
+    description: 'The episodeNumber must be a positive integer greater than 0',
+  },
+  INVALID_DURATION: {
+    code: ErrorCode.INVALID_DURATION,
+    status: HttpStatus.BAD_REQUEST,
+    message: 'Invalid duration',
+    description: 'The duration must be a positive integer greater than 0',
+  },
+
+  // Application errors
   ANIME_NOT_FOUND: {
     code: ErrorCode.ANIME_NOT_FOUND,
     status: HttpStatus.NOT_FOUND,
     message: 'Anime not found',
-    description: 'One or both anime in the relation do not exist',
+    description: 'The requested anime was not found',
+  },
+  CATEGORY_NOT_FOUND: {
+    code: ErrorCode.CATEGORY_NOT_FOUND,
+    status: HttpStatus.NOT_FOUND,
+    message: 'Category not found',
+    description: 'The specified genre/category does not exist',
+  },
+  EPISODE_NOT_FOUND: {
+    code: ErrorCode.EPISODE_NOT_FOUND,
+    status: HttpStatus.NOT_FOUND,
+    message: 'Episode not found',
+    description: 'The requested episode was not found',
+  },
+  INVALID_EPISODE: {
+    code: ErrorCode.INVALID_EPISODE,
+    status: HttpStatus.BAD_REQUEST,
+    message: 'Invalid episode configuration',
+    description: 'The episode cannot be created (e.g. MOVIE anime only allows 1 episode)',
+  },
+  UPDATE_MOVIE_CONFLICT: {
+    code: ErrorCode.UPDATE_MOVIE_CONFLICT,
+    status: HttpStatus.CONFLICT,
+    message: 'Movie episode update conflict',
+    description: 'Cannot update or assign another episode number for MOVIE type anime',
+  },
+  FRANCHISE_ALREADY_EXISTED: {
+    code: ErrorCode.FRANCHISE_ALREADY_EXISTED,
+    status: HttpStatus.CONFLICT,
+    message: 'Franchise already exists',
+    description: 'A franchise with this name already exists',
+  },
+  FRANCHISE_NOT_FOUND: {
+    code: ErrorCode.FRANCHISE_NOT_FOUND,
+    status: HttpStatus.NOT_FOUND,
+    message: 'Franchise not found',
+    description: 'The requested franchise was not found',
+  },
+  INVALID_ANIME_ID_LIST: {
+    code: ErrorCode.INVALID_ANIME_ID_LIST,
+    status: HttpStatus.BAD_REQUEST,
+    message: 'Invalid anime ID list',
+    description: 'One or more anime IDs in the list do not exist',
   },
   RELATION_ALREADY_EXISTS_BETWEEN_PAIR: {
     code: ErrorCode.RELATION_ALREADY_EXISTS_BETWEEN_PAIR,
@@ -81,11 +144,13 @@ export const ERROR_DEFINITIONS: Record<
     message: 'Anime relation would create a cycle',
     description: 'The relation would create a cycle in the anime graph',
   },
+
+  // Presentation / System errors
   CONVERT_FAIL: {
     code: ErrorCode.CONVERT_FAIL,
     status: HttpStatus.INTERNAL_SERVER_ERROR,
     message: 'Failed to convert anime event',
-    description: 'The anime could not be converted to an event payload',
+    description: 'The anime or episode could not be converted to an event payload',
   },
   VALIDATION_ERROR: {
     code: ErrorCode.VALIDATION_ERROR,

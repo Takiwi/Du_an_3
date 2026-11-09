@@ -8,7 +8,12 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common';
-import { ApiCommonErrors } from '@packages/api-docs';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ApiCommonErrors,
+  ApiSuccessResponse,
+  ApplyApiErrorsResponse,
+} from '@packages/api-docs';
 import { CreateAnimeDto } from '../dto/requests/createAnime.dto';
 import { animeMapper } from '@presentation/mapper/anime.mapper';
 import { UpdateAnimeUseCase } from '@application/usecase/anime/updateAnime.usecase';
@@ -17,6 +22,11 @@ import { DeleteAnimeUseCase } from '@application/usecase/anime/deleteAnime.useca
 import { CreateAnimeWithFranchiseUseCase } from '@application/usecase/anime/createAnimeWithFranchise.usecase';
 import { AnimeDetailsUseCase } from '@application/usecase/anime/animeDetails.usecase';
 import { RoleAndPermissionGuard } from '@packages/authorization';
+import { AnimeResponseDto } from '@presentation/dto/responses/animeResponse.dto';
+import { ERROR_DEFINITIONS } from '../configs/error.config';
+
+@ApiTags('Anime')
+@ApiBearerAuth()
 @ApiCommonErrors()
 @UseGuards(RoleAndPermissionGuard)
 @Controller('anime')
@@ -28,6 +38,23 @@ export class AnimeController {
     private readonly animeDetailsUseCase: AnimeDetailsUseCase,
   ) {}
 
+  @ApiOperation({
+    summary: 'Tạo anime mới',
+    description: 'Tạo một bộ anime mới cùng với thông tin franchise (nếu có)',
+  })
+  @ApiSuccessResponse({
+    status: 201,
+    model: AnimeResponseDto,
+    message: 'Create anime successfully',
+  })
+  @ApplyApiErrorsResponse(ERROR_DEFINITIONS, [
+    'INVALID_STATUS',
+    'INVALID_TYPE',
+    'INVALID_SEASON',
+    'INVALID_RELEASE_DATE',
+    'INVALID_DESCRIPTION',
+    'CATEGORY_NOT_FOUND',
+  ])
   @Post('create')
   async create(@Body() createAnimeDto: CreateAnimeDto) {
     const result =
@@ -38,8 +65,30 @@ export class AnimeController {
     return animeMapper(result.value);
   }
 
+  @ApiOperation({
+    summary: 'Cập nhật thông tin anime',
+    description: 'Cập nhật thông tin chi tiết của một bộ anime theo ID',
+  })
+  @ApiSuccessResponse({
+    status: 200,
+    model: AnimeResponseDto,
+    message: 'Update anime successfully',
+  })
+  @ApplyApiErrorsResponse(ERROR_DEFINITIONS, [
+    'INVALID_UUID',
+    'ANIME_NOT_FOUND',
+    'INVALID_STATUS',
+    'INVALID_TYPE',
+    'INVALID_SEASON',
+    'INVALID_RELEASE_DATE',
+    'INVALID_DESCRIPTION',
+    'CATEGORY_NOT_FOUND',
+  ])
   @Patch('update/:id')
-  async update(@Param() id: string, @Body() updateAnimeDto: UpdateAnimeDto) {
+  async update(
+    @Param('id') id: string,
+    @Body() updateAnimeDto: UpdateAnimeDto,
+  ) {
     const result = await this.updateAnimeUseCase.execute(id, updateAnimeDto);
 
     if (result.isErr()) throw result.error;
@@ -47,19 +96,46 @@ export class AnimeController {
     return animeMapper(result.value);
   }
 
+  @ApiOperation({
+    summary: 'Xóa anime',
+    description: 'Xóa một bộ anime khỏi hệ thống theo ID',
+  })
+  @ApiSuccessResponse({
+    status: 200,
+    message: 'Delete anime successfully',
+  })
+  @ApplyApiErrorsResponse(ERROR_DEFINITIONS, [
+    'INVALID_UUID',
+    'ANIME_NOT_FOUND',
+  ])
   @Delete('delete/:id')
-  async delete(@Param() id: string) {
+  async delete(@Param('id') id: string) {
     const result = await this.deleteAnimeUseCase.execute(id);
 
     if (result.isErr()) throw result.error;
+
+    return { message: 'Anime deleted successfully' };
   }
 
+  @ApiOperation({
+    summary: 'Lấy chi tiết anime',
+    description: 'Lấy thông tin chi tiết của anime theo ID',
+  })
+  @ApiSuccessResponse({
+    status: 200,
+    model: AnimeResponseDto,
+    message: 'Get anime details successfully',
+  })
+  @ApplyApiErrorsResponse(ERROR_DEFINITIONS, [
+    'INVALID_UUID',
+    'ANIME_NOT_FOUND',
+  ])
   @Get('/:id')
-  async detail(@Param() id: string) {
+  async detail(@Param('id') id: string) {
     const result = await this.animeDetailsUseCase.execute(id);
 
     if (result.isErr()) throw result.error;
 
-    return result.value;
+    return animeMapper(result.value);
   }
 }

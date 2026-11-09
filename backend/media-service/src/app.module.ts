@@ -11,7 +11,7 @@ import { S3UploadEventsConsumer } from '@infrastructure/messaging/s3-upload-even
 import { RabbitMqModule } from '@packages/messaging';
 import { S3Controller } from '@presentation/controllers/s3.controller';
 import { ClsModule, RequestIdMiddleware } from '@packages/request-context';
-import { APP_FILTER } from '@nestjs/core';
+import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
 import { PrismaExceptionFilter } from '@presentation/filters/prismaException.filter';
 import { HandlerUploadedUseCase } from '@application/usecases/handlerUploaded.usecase';
 import { CreateUploadVideoUrlUseCase } from '@application/usecases/createUploadVideoUrl.usecase';
@@ -32,6 +32,7 @@ import { FileTypeService } from '@infrastructure/services/fileType.service';
 import { StreamEventController } from '@presentation/controllers/streamEvent.controller';
 import { HandleTranscodingSuccessUseCase } from '@application/usecases/handleTranscodingSuccess.usecase';
 import { CreateUploadImageUrlUseCase } from '@application/usecases/createUploadImageUrl.usecase';
+import { FormatResponse } from '@presentation/interceptors/formatResponse.interceptor';
 
 @Module({
   imports: [
@@ -46,6 +47,7 @@ import { CreateUploadImageUrlUseCase } from '@application/usecases/createUploadI
     ScheduleModule.forRoot(),
   ],
   providers: [
+    { provide: APP_INTERCEPTOR, useClass: FormatResponse },
     { provide: FILE_TYPE_TOKEN, useClass: FileTypeService },
     { provide: OUTBOX_EVENT_TOKEN, useClass: OutboxEventRepository },
     { provide: MEDIA_ASSET_TOKEN, useClass: MediaAssetRepository },

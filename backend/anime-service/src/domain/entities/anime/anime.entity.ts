@@ -74,12 +74,12 @@ export class Anime {
       !['COMING_SOON', 'CURRENT_SHOWING', 'COMPLETED'].includes(props.status)
     ) {
       return err(
-        new AppError('INVALIDstatus', `Invalid status ${props.status}`),
+        new AppError('INVALID_STATUS', `Invalid status ${props.status}`),
       );
     }
 
     if (!['TV_SHOW', 'MOVIE', 'OVE', 'SPECIAL'].includes(props.type)) {
-      return err(new AppError('INVALIDtype', `Invalid type ${props.type}`));
+      return err(new AppError('INVALID_TYPE', `Invalid type ${props.type}`));
     }
 
     return ok(
