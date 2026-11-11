@@ -1,3 +1,4 @@
+import { IEventFactory } from '@application/ports/IEventFactory.port';
 import {
   ANIME_SERVICE_EVENT,
   ANIME_SERVICE_EVENT_VERSION,
@@ -6,13 +7,13 @@ import {
 import { AppError } from '@packages/pattern';
 import { randomUUID } from 'crypto';
 
-export class EpisodeEvent {
-  static deletedEpisodeEventMapper = (id: string) => {
+export class EpisodeEvent implements IEventFactory {
+  deletedEpisodeEventMapper = (episodeId: string) => {
     const envelope = this.enveloper(ANIME_SERVICE_EVENT.EPISODE_DELETE);
 
     const deletedEvent = deletedEpisodeEvent.safeParse({
       data: {
-        id,
+        episodeId,
       },
       ...envelope,
     });
@@ -23,7 +24,7 @@ export class EpisodeEvent {
     return deletedEvent.data;
   };
 
-  private static enveloper(event: string) {
+  private enveloper(event: string) {
     const eventId = randomUUID();
 
     return {

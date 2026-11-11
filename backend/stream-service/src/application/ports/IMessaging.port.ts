@@ -1,8 +1,8 @@
 import { ValidatedVideoInfo } from './IFfmpeg.port';
 
-export const MEDIA_EVENT_TOKEN = 'IMediaAssetEvent';
+export const FANOUT_EVENT_TOKEN = 'IFanoutEvent';
 
-export interface IMediaAssetEvent {
+export interface IFanoutEvent {
   transcodingSuccessful(
     mediaAssetId: string,
     metadata: ValidatedVideoInfo,

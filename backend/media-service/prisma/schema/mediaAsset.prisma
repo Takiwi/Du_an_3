@@ -17,6 +17,7 @@ enum STATUS {
     PROCESSING
     READY
     FAILED
+    DELETING
 }
 
 model MediaAsset {

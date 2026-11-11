@@ -29,6 +29,7 @@
     "@nestjs/platform-express": "^11.0.1",
     "@nestjs/swagger": "^11.4.6",
     "@packages/api-docs": "workspace:*",
+    "@packages/grpc": "workspace:*",
     "@packages/logging": "workspace:*",
     "@packages/messaging": "workspace:*",
     "@packages/pattern": "workspace:*",

@@ -8,10 +8,6 @@
 import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
 import { Any } from "../protobuf/any";
 
-export const protobufPackage = "google.rpc";
-
-export const protobufFileName = "google/rpc/status.proto";
-
 /**
  * The `Status` type defines a logical error model that is suitable for
  * different programming environments, including REST APIs and RPC APIs. It is
@@ -40,8 +36,6 @@ export interface Status {
    */
   details: Any[];
 }
-
-export const GOOGLE_RPC_PACKAGE_NAME = "google.rpc";
 
 function createBaseStatus(): Status {
   return { code: 0, message: "", details: [] };
@@ -111,7 +105,7 @@ export const Status: MessageFns<Status> = {
   },
 };
 
-export interface MessageFns<T> {
+interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
   decode(input: BinaryReader | Uint8Array, length?: number): T;
 }

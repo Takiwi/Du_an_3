@@ -1,7 +1,7 @@
 import { FFMPEG_TOKEN, type IFfmpeg } from '@application/ports/IFfmpeg.port';
 import {
-  type IMediaAssetEvent,
-  MEDIA_EVENT_TOKEN,
+  FANOUT_EVENT_TOKEN,
+  type IFanoutEvent,
 } from '@application/ports/IMessaging.port';
 import { S3_TOKEN, type IS3 } from '@application/ports/IS3.port';
 import { Inject, Injectable } from '@nestjs/common';
@@ -14,7 +14,7 @@ export class TranscodeVideoUseCase {
   constructor(
     @Inject(S3_TOKEN) private readonly s3: IS3,
     @Inject(FFMPEG_TOKEN) private readonly ffmpeg: IFfmpeg,
-    @Inject(MEDIA_EVENT_TOKEN) private readonly event: IMediaAssetEvent,
+    @Inject(FANOUT_EVENT_TOKEN) private readonly event: IFanoutEvent,
     @Inject(LOGGER_TOKEN) private readonly logger: ILogger,
   ) {}
 

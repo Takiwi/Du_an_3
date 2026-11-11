@@ -12,6 +12,12 @@ export class MediaAssetRepository implements IMediaAssetRepository {
     private readonly prismaTransaction: PrismaTransaction,
   ) {}
 
+  async deleteMediaAsset(mediaAssetId: MediaAssetId): Promise<void> {
+    await this.client.mediaAsset.delete({
+      where: { id: mediaAssetId.toString() },
+    });
+  }
+
   async updateMimeTypeAndStatus(
     mediaAssetId: MediaAssetId,
     mimeType: string,

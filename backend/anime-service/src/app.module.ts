@@ -7,7 +7,7 @@ import appConfig from './config/app.config';
 import rabbitmqConfig from './config/rabbitmq.config';
 import { AnimeController } from '@presentation/controllers/anime.controller';
 import { EpisodeController } from '@presentation/controllers/episode.controller';
-import { FranchiseController } from '@presentation/controllers/fanchise.controller';
+import { FranchiseController } from '@presentation/controllers/franchise.controller';
 import { StreamEventController } from '@presentation/controllers/streamEvent.controller';
 import { CreateAnimeUseCase } from '@application/usecase/anime/createAnime.usecase';
 import { ANIME_REPOSITORY } from '@domain/repositories/IAnime.repository';
@@ -57,24 +57,32 @@ import { GetEpisodeUseCase } from '@application/usecase/episode/getEpisode.useca
 import { GetFranchiseUseCase } from '@application/usecase/franchise/getFranchise.usecase';
 import { AnimeDetailsUseCase } from '@application/usecase/anime/animeDetails.usecase';
 import { FormatResponse } from '@presentation/interceptors/formatResponse.interceptor';
+import { EVENT_FACTORY_TOKEN } from '@application/ports/IEventFactory.port';
+import { EpisodeEvent } from '@infrastructure/mappers/episodeEvent.mapper';
 
 @Module({
   imports: [
     ClsModule,
-    AppLoggerModule.forRoot('ANIME_SERVICE'),
+    AppLoggerModule.forRoot('ANIME_SERVICE_LOGGER'),
     ConfigModule.forRoot({
       isGlobal: true,
       load: [appConfig, prismaDatabaseConfig, rabbitmqConfig, redisConfig],
     }),
     RedisModule.register(),
     ScheduleModule.forRoot(),
-    RabbitMqModule.register({ name: 'ANIME_SERVICE' }),
+    RabbitMqModule.register({ name: 'ANIME_SERVICE_RABBITMQ' }),
     CqrsModule.forRoot(),
     GRpcModule.register(
-      'MEDIA_SERVICE',
+      'MEDIA_SERVICE_GRPC',
       PROTO_PACKAGES.MEDIA,
       PROTO_PATHS.MEDIA,
       GRPC_URL.MEDIA,
+    ),
+    GRpcModule.register(
+      'STREAM_SERVICE_GRPC',
+      PROTO_PACKAGES.STREAM,
+      PROTO_PATHS.STREAM,
+      GRPC_URL.STREAM,
     ),
   ],
   controllers: [
@@ -84,6 +92,7 @@ import { FormatResponse } from '@presentation/interceptors/formatResponse.interc
     StreamEventController,
   ],
   providers: [
+    { provide: EVENT_FACTORY_TOKEN, useClass: EpisodeEvent },
     { provide: APP_INTERCEPTOR, useClass: FormatResponse },
     { provide: OUTBOX_PATTERN_TOKEN, useClass: OutboxEventRepository },
     { provide: EPISODE_REPOSITORY, useClass: EpisodeRepository },

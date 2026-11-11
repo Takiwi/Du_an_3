@@ -15,3 +15,4 @@ plugins:
     opt:
       - nestJs=true
       - outputEncodeMethods=true
+      - exportCommonSymbols=false

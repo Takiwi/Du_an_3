@@ -7,10 +7,6 @@
 /* eslint-disable */
 import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
 
-export const protobufPackage = "google.protobuf";
-
-export const protobufFileName = "google/protobuf/any.proto";
-
 /**
  * `Any` contains an arbitrary serialized protocol buffer message along with a
  * URL that describes the type of the serialized message.
@@ -80,8 +76,6 @@ export interface Any {
   value: Uint8Array;
 }
 
-export const GOOGLE_PROTOBUF_PACKAGE_NAME = "google.protobuf";
-
 function createBaseAny(): Any {
   return { typeUrl: "", value: new Uint8Array(0) };
 }
@@ -139,7 +133,7 @@ export const Any: MessageFns<Any> = {
   },
 };
 
-export interface MessageFns<T> {
+interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
   decode(input: BinaryReader | Uint8Array, length?: number): T;
 }

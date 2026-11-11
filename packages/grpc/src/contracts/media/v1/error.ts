@@ -6,10 +6,6 @@
 
 /* eslint-disable */
 
-export const protobufPackage = "media.v1";
-
-export const protobufFileName = "media/v1/error.proto";
-
 export enum MediaErrorReason {
   MEDIA_ERROR_REASON_UNSPECIFIED = 0,
   MEDIA_ERROR_REASON_ASSET_NOT_FOUND = 1,
@@ -19,5 +15,3 @@ export enum MediaErrorReason {
   MEDIA_ERROR_REASON_UPLOAD_FAILED = 5,
   UNRECOGNIZED = -1,
 }
-
-export const MEDIA_V1_PACKAGE_NAME = "media.v1";

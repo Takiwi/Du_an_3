@@ -1,4 +1,8 @@
 import {
+  EVENT_FACTORY_TOKEN,
+  type IEventFactory,
+} from '@application/ports/IEventFactory.port';
+import {
   type IUnitOfWork,
   TRANSACTION_ROLLBACK_ERROR,
 } from '@application/ports/IUnitOfWork.port';
@@ -14,6 +18,7 @@ import { EpisodeId } from '@domain/value-objects/episodeId.vo';
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '@packages/pattern';
 import { err, ok, Result } from 'neverthrow';
+import { ANIME_SERVICE_EVENT } from '@packages/messaging';
 
 @Injectable()
 export class DeleteEpisodeUseCase {
@@ -24,6 +29,7 @@ export class DeleteEpisodeUseCase {
     private readonly unitOfWork: IUnitOfWork,
     @Inject(OUTBOX_PATTERN_TOKEN)
     private readonly outboxEvent: IOutboxEventRepository,
+    @Inject(EVENT_FACTORY_TOKEN) private readonly eventFactory: IEventFactory,
   ) {}
 
   async execute(episodeId: string): Promise<Result<void, AppError>> {
@@ -47,13 +53,18 @@ export class DeleteEpisodeUseCase {
 
       // If the episode has a media asset, then delete the asset in the media service
       if (mediaVideoId) {
+        // event wrapper
+        const payload = this.eventFactory.deletedEpisodeEventMapper(
+          episode.getId().toString(),
+        );
+
         await this.outboxEvent.insertOutbox(
           {
-            eventType: 'anime.delete',
-            aggregateType: 'Anime',
+            eventType: ANIME_SERVICE_EVENT.EPISODE_DELETE,
+            aggregateType: 'Episode',
             aggregateId: episode.getId().toString(),
           },
-          { mediaVideoId },
+          payload,
         );
       }
     });

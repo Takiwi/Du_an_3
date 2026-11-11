@@ -9,10 +9,6 @@ import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
 import { GrpcMethod, GrpcStreamMethod } from "@nestjs/microservices";
 import { Observable } from "rxjs";
 
-export const protobufPackage = "media.v1";
-
-export const protobufFileName = "media/v1/media.proto";
-
 export interface CreateUploadUrlRequest {
   purpose: string;
   mediaType: string;
@@ -23,8 +19,6 @@ export interface CreateUploadUrlResponse {
   objectKey: string;
   url: string;
 }
-
-export const MEDIA_V1_PACKAGE_NAME = "media.v1";
 
 function createBaseCreateUploadUrlRequest(): CreateUploadUrlRequest {
   return { purpose: "", mediaType: "", mimeType: "" };
@@ -180,7 +174,7 @@ export function MediaServiceControllerMethods() {
 
 export const MEDIA_SERVICE_NAME = "MediaService";
 
-export interface MessageFns<T> {
+interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
   decode(input: BinaryReader | Uint8Array, length?: number): T;
 }

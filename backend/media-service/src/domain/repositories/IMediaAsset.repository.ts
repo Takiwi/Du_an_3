@@ -17,5 +17,7 @@ export interface IMediaAssetRepository {
     mimeType: string,
   ): Promise<void>;
 
+  deleteMediaAsset(mediaAssetId: MediaAssetId): Promise<void>;
+
   insertMediaAsset(mediaAsset: MediaAsset): Promise<MediaAsset>;
 }

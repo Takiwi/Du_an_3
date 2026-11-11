@@ -5,9 +5,3 @@
 // source: user/v1/user.proto
 
 /* eslint-disable */
-
-export const protobufPackage = "user.v1";
-
-export const protobufFileName = "user/v1/user.proto";
-
-export const USER_V1_PACKAGE_NAME = "user.v1";

@@ -5,9 +5,3 @@
 // source: anime/v1/anime.proto
 
 /* eslint-disable */
-
-export const protobufPackage = "anime.v1";
-
-export const protobufFileName = "anime/v1/anime.proto";
-
-export const ANIME_V1_PACKAGE_NAME = "anime.v1";

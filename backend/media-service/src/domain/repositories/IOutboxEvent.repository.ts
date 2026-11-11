@@ -1,18 +1,8 @@
-export interface Payload {
-  objectKey: string;
-}
-
 export interface OutboxEventSchema {
   eventType: string;
   aggregateType: string;
   aggregateId: string;
-  payload: Payload;
-}
-
-export interface OutboxEvent extends OutboxEventSchema {
-  attempts: number;
-  nextAttemptAt: Date;
-  lastError: string | null;
+  payload: unknown;
 }
 
 export const OUTBOX_EVENT_TOKEN = 'IOutboxEventRepository';
@@ -24,5 +14,7 @@ export interface IOutboxEventRepository {
 
   updateAttemptOutboxEvent(id: string, error: string): Promise<void>;
 
-  findManyByPendingStatus(): Promise<{ id: string; objectKey: string }[]>;
+  findManyByPendingStatus(): Promise<
+    { id: string; eventType: string; payload: unknown }[]
+  >;
 }

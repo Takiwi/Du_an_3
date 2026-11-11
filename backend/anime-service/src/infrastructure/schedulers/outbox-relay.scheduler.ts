@@ -6,7 +6,6 @@ import {
   type IOutboxEventRepository,
   OUTBOX_PATTERN_TOKEN,
 } from '@domain/repositories/IOutbox.repository';
-import { EpisodeEvent } from '@infrastructure/mappers/episodeEvent.mapper';
 import { Inject, Injectable } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import { Interval } from '@nestjs/schedule';
@@ -19,7 +18,8 @@ export class OutboxPublisher {
   constructor(
     @Inject(OUTBOX_PATTERN_TOKEN)
     private readonly outboxEventRepository: IOutboxEventRepository,
-    @Inject('MEDIA_SERVICE') private readonly rabbitClient: ClientProxy,
+    @Inject('ANIME_SERVICE_RABBITMQ')
+    private readonly rabbitClient: ClientProxy,
     @Inject(TRANSACTION_ROLLBACK_ERROR)
     private readonly unitOfWork: IUnitOfWork,
   ) {}
@@ -34,20 +34,20 @@ export class OutboxPublisher {
       const events = await this.outboxEventRepository.findManyByPendingStatus();
 
       for (const event of events) {
-        const data = EpisodeEvent.deletedEpisodeEventMapper(event.id);
-
         try {
           await this.unitOfWork.runInTransaction(async () => {
-            await lastValueFrom(this.rabbitClient.emit(data.event, data));
+            await lastValueFrom(
+              this.rabbitClient.emit(event.eventType, event.payload),
+            );
 
             await this.outboxEventRepository.updateStatusOutboxEvent(
-              event.id,
+              event.eventId,
               'PUBLISHED',
             );
           });
         } catch (error) {
           await this.outboxEventRepository.updateAttemptOutboxEvent(
-            event.id,
+            event.eventId,
             String(error),
           );
         }

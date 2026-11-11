@@ -5,6 +5,7 @@ export const MEDIA_SERVICE_EVENT_VERSION = 1;
 
 export const MEDIA_SERVICE_EXCHANGE = {
   MEDIA_TOPIC: "media.topic",
+  MEDIA_FANOUT: "media.fanout",
 };
 
 export const MEDIA_SERVICE_QUEUES = {

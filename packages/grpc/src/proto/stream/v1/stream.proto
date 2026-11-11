@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package stream.v1;
+
+service StreamService {
+    rpc CreateStreamUrl (CreateStreamUrlRequest) returns (CreateStreamUrlResponse);
+}
+
+message CreateStreamUrlRequest {
+    string media_asset_id = 1;
+}
+
+message CreateStreamUrlResponse {
+    string object_key = 1;
+    string url = 2;
+}

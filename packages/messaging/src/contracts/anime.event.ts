@@ -57,4 +57,4 @@ export const deletedEpisodeSchema = z.object({
 
 // 1. deleted episode
 export const deletedEpisodeEvent = createEventSchema(deletedEpisodeSchema);
-export type DeletedEpisodeEvent = z.infer<typeof deletedAnimeEvent>;
+export type DeletedEpisodeEvent = z.infer<typeof deletedEpisodeEvent>;

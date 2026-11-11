@@ -33,6 +33,9 @@ import { StreamEventController } from '@presentation/controllers/streamEvent.con
 import { HandleTranscodingSuccessUseCase } from '@application/usecases/handleTranscodingSuccess.usecase';
 import { CreateUploadImageUrlUseCase } from '@application/usecases/createUploadImageUrl.usecase';
 import { FormatResponse } from '@presentation/interceptors/formatResponse.interceptor';
+import { DeleteMediaAssetUsecase } from '@application/usecases/deleteMediaAsset.usecase';
+import { EVENT_FACTORY_TOKEN } from '@application/ports/IEventFactory.port';
+import { EventMapper } from '@infrastructure/mappers/mediaEvent.mapper';
 
 @Module({
   imports: [
@@ -43,10 +46,11 @@ import { FormatResponse } from '@presentation/interceptors/formatResponse.interc
     }),
     S3Module.register({ name: 'S3_CLIENT' }),
     AppLoggerModule.forRoot('MEDIA_SERVICE'),
-    RabbitMqModule.register({ name: 'MEDIA_SERVICE' }),
+    RabbitMqModule.registerDirectPublisher(),
     ScheduleModule.forRoot(),
   ],
   providers: [
+    { provide: EVENT_FACTORY_TOKEN, useClass: EventMapper },
     { provide: APP_INTERCEPTOR, useClass: FormatResponse },
     { provide: FILE_TYPE_TOKEN, useClass: FileTypeService },
     { provide: OUTBOX_EVENT_TOKEN, useClass: OutboxEventRepository },
@@ -74,6 +78,7 @@ import { FormatResponse } from '@presentation/interceptors/formatResponse.interc
     OutboxPublisher,
     HandleTranscodingSuccessUseCase,
     CreateUploadImageUrlUseCase,
+    DeleteMediaAssetUsecase,
   ],
   controllers: [S3Controller, StreamEventController],
 })

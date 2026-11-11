@@ -33,6 +33,8 @@
 
 ### stream service (3006)
 
+- gRPC: 5005
+
 ### api gateway (3007)
 
 - redis: 6385

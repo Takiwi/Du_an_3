@@ -5,9 +5,3 @@
 // source: auth/v1/auth.proto
 
 /* eslint-disable */
-
-export const protobufPackage = "auth.v1";
-
-export const protobufFileName = "auth/v1/auth.proto";
-
-export const AUTH_V1_PACKAGE_NAME = "auth.v1";

@@ -33,24 +33,19 @@ export class OutboxEventRepository implements IOutboxEventRepository {
   }
 
   async findManyByPendingStatus(): Promise<
-    {
-      id: string;
-      mediaVideoId: string;
-    }[]
+    { eventId: string; eventType: string; payload: unknown }[]
   > {
-    const result = await this.client.outboxEvent.findMany({
+    const results = await this.client.outboxEvent.findMany({
       where: { status: 'PENDING' },
-      select: { id: true, payload: true },
+      select: { id: true, eventType: true, payload: true },
       orderBy: { createdAt: 'asc' },
       take: 50,
     });
 
-    return result.map((event) => ({
-      id: event.id,
-      mediaVideoId:
-        typeof event.payload === 'string'
-          ? event.payload
-          : (JSON.stringify(event.payload) ?? 'null'),
+    return results.map((item) => ({
+      eventId: item.id,
+      eventType: item.eventType,
+      payload: item.payload,
     }));
   }
 
@@ -61,6 +56,7 @@ export class OutboxEventRepository implements IOutboxEventRepository {
         aggregateType: event.aggregateType,
         eventType: event.eventType,
         payload: JSON.stringify(payload),
+        status: 'PENDING',
       },
     });
   }

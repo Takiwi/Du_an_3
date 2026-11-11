@@ -39,7 +39,7 @@ export class OutboxEventRepository implements IOutboxEventRepository {
   }
 
   async findManyByPendingStatus(): Promise<
-    { id: string; objectKey: string }[]
+    { id: string; eventType: string; payload: unknown }[]
   > {
     const result = await this.prisma.outboxEvent.findMany({
       where: { status: 'PENDING', nextAttemptAt: { lte: new Date() } },
@@ -49,10 +49,8 @@ export class OutboxEventRepository implements IOutboxEventRepository {
 
     return result.map((event) => ({
       id: event.id,
-      objectKey:
-        typeof event.payload === 'string'
-          ? event.payload
-          : (JSON.stringify(event.payload) ?? 'null'),
+      eventType: event.eventType,
+      payload: event.payload,
     }));
   }
 

@@ -20,6 +20,10 @@ import {
   type IFileType,
 } from '@application/ports/IFileType.port';
 import { type IS3, S3_TOKEN } from '@application/ports/IS3.port';
+import {
+  EVENT_FACTORY_TOKEN,
+  type IEventFactory,
+} from '@application/ports/IEventFactory.port';
 
 @Injectable()
 export class HandlerUploadedUseCase {
@@ -33,6 +37,7 @@ export class HandlerUploadedUseCase {
     @Inject(FILE_TYPE_TOKEN)
     private readonly fileType: IFileType,
     @Inject(S3_TOKEN) private readonly s3: IS3,
+    @Inject(EVENT_FACTORY_TOKEN) private readonly eventFactory: IEventFactory,
   ) {}
 
   async execute(objectKey: string) {
@@ -98,14 +103,19 @@ export class HandlerUploadedUseCase {
         BigInt(objectSize),
       );
 
-      // save event
+      // 5.1 check payload
+      const event = this.eventFactory.uploadedMediaMapper(
+        media.getOriginalObjectKey(),
+      );
+
+      if (event.isErr()) return err(event.error);
+
+      // 5.2 save event
       await this.outboxEventRepository.insertOutboxEvent({
         eventType: MEDIA_SERVICE_EVENT.MEDIA_UPLOADED,
         aggregateType: 'MEDIA',
         aggregateId: media.getId().toString(),
-        payload: {
-          objectKey: media.getOriginalObjectKey(),
-        },
+        payload: event.value,
       });
     });
 
