@@ -9,6 +9,7 @@ export interface BaseMediaAsset {
   purpose: string;
   status: string;
   mimeType: string;
+  ownerId: string;
 }
 
 export interface PureMediaAsset extends BaseMediaAsset {

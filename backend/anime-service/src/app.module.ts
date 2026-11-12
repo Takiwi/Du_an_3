@@ -59,6 +59,7 @@ import { AnimeDetailsUseCase } from '@application/usecase/anime/animeDetails.use
 import { FormatResponse } from '@presentation/interceptors/formatResponse.interceptor';
 import { EVENT_FACTORY_TOKEN } from '@application/ports/IEventFactory.port';
 import { EpisodeEvent } from '@infrastructure/mappers/episodeEvent.mapper';
+import { MediaEventController } from '@presentation/controllers/mediaEvent.controller';
 
 @Module({
   imports: [
@@ -90,6 +91,7 @@ import { EpisodeEvent } from '@infrastructure/mappers/episodeEvent.mapper';
     EpisodeController,
     FranchiseController,
     StreamEventController,
+    MediaEventController,
   ],
   providers: [
     { provide: EVENT_FACTORY_TOKEN, useClass: EpisodeEvent },

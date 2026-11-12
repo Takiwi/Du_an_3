@@ -32,8 +32,6 @@ export class Episode {
   }
 
   static create(props: BaseEpisode): Result<Episode, AppError> {
-    const id = EpisodeId.createId();
-
     if (props.episodeNumber <= 0) {
       return err(
         new AppError(
@@ -66,9 +64,26 @@ export class Episode {
       props.status = 'DRAFT';
     }
 
+    const id = props.id ? EpisodeId.create(props.id) : EpisodeId.createId();
+
+    if (id instanceof EpisodeId) {
+      return ok(
+        new Episode(
+          id,
+          props.title,
+          props.episodeNumber,
+          props.videoMediaId,
+          props.duration,
+          props.status,
+        ),
+      );
+    }
+
+    if (id.isErr()) return err(id.error);
+
     return ok(
       new Episode(
-        id,
+        id.value,
         props.title,
         props.episodeNumber,
         props.videoMediaId,
@@ -100,6 +115,7 @@ export class Episode {
       duration: updateData.duration,
       videoMediaId: updateData.videoMediaId,
       status: updateData.status,
+      id: this.id.toString(),
     });
 
     if (newEpisode.isErr()) return err(newEpisode.error);

@@ -3,11 +3,11 @@ export interface CreateEpisodeInput {
   animeId: string;
 }
 
-export type UpdateEpisodeInput = Partial<CreateEpisodeInput> & {
-  animeId: string;
-  episodeNumber: number;
-  videoMediaId: string;
-};
+export interface UpdateEpisodeInput {
+  title?: string | null;
+  episodeNumber?: number;
+  videoMediaId?: string;
+}
 
 export interface UpdateEpisodeStatusInput {
   videoMediaId: string;

@@ -828,6 +828,9 @@ importers:
       '@packages/pattern':
         specifier: workspace:*
         version: link:../../packages/pattern
+      '@packages/request-context':
+        specifier: workspace:*
+        version: link:../../packages/request-context
       '@packages/s3':
         specifier: workspace:*
         version: link:../../packages/s3

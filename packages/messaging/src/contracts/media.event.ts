@@ -19,6 +19,8 @@ export const MEDIA_SERVICE_EVENT = {
 // uploaded event
 const uploadedMediaSchema = z.object({
   objectKey: z.string(),
+  ownerId: z.uuidv4(),
+  purpose: z.enum(["AVATAR", "POSTER", "BANNER", "EPISODE_VIDEO", "THUMBNAIL"]),
 });
 
 export const uploadedMediaEvent = createEventSchema(uploadedMediaSchema);

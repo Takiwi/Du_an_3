@@ -9,10 +9,10 @@ export class FanoutMessaging implements OnModuleInit, IFanoutEvent {
     @Inject('RMQ_PUBLISHER_CHANNEL') private readonly rabbitMQ: Channel,
   ) {}
 
-  uploadedVideoSuccess(mediaAssetId: string): Promise<void> {
-    const event = Buffer.from();
+  uploadedVideoSuccess(pattern: string, payload: unknown): void {
+    const event = Buffer.from(JSON.stringify({ pattern, data: payload }));
 
-    this.rabbitMQ.publish(MEDIA_SERVICE_EXCHANGE.MEDIA_FANOUT, '');
+    this.rabbitMQ.publish(MEDIA_SERVICE_EXCHANGE.MEDIA_FANOUT, '', event);
   }
 
   async onModuleInit() {

@@ -10,6 +10,7 @@ message CreateUploadUrlRequest {
     string purpose = 1;
     string media_type = 2;
     string mime_type = 3;
+    string owner_id = 4;
 }
 
 message CreateUploadUrlResponse {

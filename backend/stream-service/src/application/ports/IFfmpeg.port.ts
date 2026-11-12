@@ -19,7 +19,7 @@ export interface VideoMetadata {
 export interface ValidatedVideoInfo {
   mimeType: string;
   formatName: string;
-  durationSeconds: number;
+  durationSeconds: bigint;
   width: number;
   height: number;
   codecName?: string;

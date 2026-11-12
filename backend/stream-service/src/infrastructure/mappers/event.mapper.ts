@@ -1,8 +1,8 @@
 import { ValidatedVideoInfo } from '@application/ports/IFfmpeg.port';
 import { InfrastructureErrorCode } from '@infrastructure/errors/infrastructure.error';
 import {
-  STREAM_EVENT,
-  STREAM_EVENT_SCHEMA_VERSION,
+  STREAM_SERVICE_EVENT,
+  STREAM_SERVICE_EVENT_VERSION,
   transcodingVideoEvent,
 } from '@packages/messaging';
 import { AppError } from '@packages/pattern';
@@ -13,7 +13,9 @@ export class EventMapper {
     mediaAssetId: string,
     metadata: ValidatedVideoInfo,
   ) {
-    const envelop = this.enveloper(STREAM_EVENT.TRANSCODING_SUCCESSES);
+    const envelop = this.enveloper(
+      STREAM_SERVICE_EVENT.STREAM_TRANSCODING_SUCCESSES,
+    );
 
     const transcodingEvent = transcodingVideoEvent.safeParse({
       data: { mediaAssetId, metadata },
@@ -35,7 +37,7 @@ export class EventMapper {
 
     return {
       eventId,
-      version: STREAM_EVENT_SCHEMA_VERSION,
+      version: STREAM_SERVICE_EVENT_VERSION,
       event,
       source: 'Media-service',
       occurredAt: new Date().toLocaleDateString(),

@@ -10,11 +10,17 @@ import { type IEventFactory } from '@application/ports/IEventFactory.port';
 import { err, ok } from 'neverthrow';
 
 export class EventMapper implements IEventFactory {
-  uploadedMediaMapper = (objectKey: string) => {
+  uploadedMediaMapper = (
+    objectKey: string,
+    ownerId: string,
+    purpose: string,
+  ) => {
     const envelop = this.enveloper(MEDIA_SERVICE_EVENT.MEDIA_UPLOADED);
 
     const uploadedEvent = uploadedMediaEvent.safeParse(
-      Object.assign(envelop, { data: { objectKey: objectKey } }),
+      Object.assign(envelop, {
+        data: { objectKey: objectKey, ownerId: ownerId, purpose: purpose },
+      }),
     );
 
     if (uploadedEvent.error) {

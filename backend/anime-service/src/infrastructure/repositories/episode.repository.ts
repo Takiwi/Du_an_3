@@ -55,7 +55,7 @@ export class EpisodeRepository implements IEpisodeRepository {
     return last ? last.episodeNumber.toNumber() : null;
   }
 
-  async updateEpisode(episode: Episode, animeId: AnimeId): Promise<void> {
+  async updateEpisode(episode: Episode): Promise<void> {
     await this.client.episode.update({
       where: {
         id: episode.getId().toString(),
@@ -65,7 +65,6 @@ export class EpisodeRepository implements IEpisodeRepository {
         episodeNumber: episode.getEpisodeNumber(),
         duration: episode.getDuration(),
         videoMediaId: episode.getVideoMediaId(),
-        animeId: animeId.toString(),
         status: episode.getStatus() as STATUS,
       },
     });

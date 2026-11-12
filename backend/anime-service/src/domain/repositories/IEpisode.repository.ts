@@ -16,7 +16,7 @@ export interface IEpisodeRepository {
 
   insertEpisode(episode: Episode, animeId: AnimeId): Promise<void>;
 
-  updateEpisode(episode: Episode, animeId: AnimeId): Promise<void>;
+  updateEpisode(episode: Episode): Promise<void>;
 
   updateEpisodeStatusAndDuration(episode: Episode): Promise<void>;
 

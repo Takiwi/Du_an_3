@@ -1,4 +1,5 @@
 export interface BaseEpisode {
+  id: string | null;
   title: string | null;
   episodeNumber: number;
   videoMediaId: string | null;

@@ -43,6 +43,7 @@ export class CreateEpisodeUseCase {
       duration: null,
       episodeNumber: lastEpisode ? lastEpisode + 1 : 1,
       status: null,
+      id: null,
     });
 
     if (episode.isErr()) return err(episode.error);

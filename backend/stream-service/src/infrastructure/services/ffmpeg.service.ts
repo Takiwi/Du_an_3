@@ -210,9 +210,10 @@ export class FFmpegService implements IFfmpeg {
     }
 
     // validate duration
-    const duration = Number(info.format?.duration);
-
-    if (!Number.isFinite(duration) || duration <= 0) {
+    const durationValue = info.format?.duration;
+    const parsedDuration =
+      typeof durationValue === 'string' ? Number(durationValue) : NaN;
+    if (!Number.isFinite(parsedDuration) || parsedDuration <= 0) {
       return err(
         new AppError(
           InfrastructureErrorCode.INVALID_VIDEO,
@@ -220,6 +221,8 @@ export class FFmpegService implements IFfmpeg {
         ),
       );
     }
+
+    const duration = BigInt(Math.round(parsedDuration));
 
     const mimeType = this.FORMAT_TO_MIME[formatName];
 

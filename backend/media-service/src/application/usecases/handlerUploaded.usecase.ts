@@ -41,7 +41,7 @@ export class HandlerUploadedUseCase {
   ) {}
 
   async execute(objectKey: string) {
-    // 1. find key
+    // 1. find media asset
     const media = await this.mediaAssetRepository.findByObjectKey(objectKey);
 
     if (!media) {
@@ -97,7 +97,7 @@ export class HandlerUploadedUseCase {
     const objectSize = await this.s3.getObjectSize(objectKey);
 
     // 5. update media asset status
-    await this.unitOfWork.runInTransaction(async () => {
+    const result = await this.unitOfWork.runInTransaction(async () => {
       await this.mediaAssetRepository.changeSizeAndStatusToUploaded(
         media.getId(),
         BigInt(objectSize),
@@ -106,6 +106,8 @@ export class HandlerUploadedUseCase {
       // 5.1 check payload
       const event = this.eventFactory.uploadedMediaMapper(
         media.getOriginalObjectKey(),
+        media.getOwnerId().toString(),
+        media.getPurpose(),
       );
 
       if (event.isErr()) return err(event.error);
@@ -118,6 +120,8 @@ export class HandlerUploadedUseCase {
         payload: event.value,
       });
     });
+
+    if (result?.isErr()) return err(result.error);
 
     return ok();
   }

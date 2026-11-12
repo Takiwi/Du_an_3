@@ -1,7 +1,11 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { MicroserviceOptions, Transport } from '@nestjs/microservices';
-import { MEDIA_SERVICE_QUEUES, RabbitMqService } from '@packages/messaging';
+import {
+  MEDIA_SERVICE_EXCHANGE,
+  RabbitMqService,
+  STREAM_SERVICE_QUEUES,
+} from '@packages/messaging';
 import { Logger } from 'nestjs-pino';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { PROTO_PACKAGES, PROTO_PATHS, GRPC_URL } from '@packages/grpc';
@@ -39,7 +43,10 @@ async function bootstrap() {
 
   // rabbit
   app.connectMicroservice<MicroserviceOptions>(
-    rabbitMqService.getOptions(MEDIA_SERVICE_QUEUES.MEDIA_QUEUE, false),
+    rabbitMqService.getOptionsTopic(STREAM_SERVICE_QUEUES.STREAM_QUEUE, false, {
+      name: MEDIA_SERVICE_EXCHANGE.MEDIA_FANOUT,
+      type: 'fanout',
+    }),
   );
 
   await app.startAllMicroservices();

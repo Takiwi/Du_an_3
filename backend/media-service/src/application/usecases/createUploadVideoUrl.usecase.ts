@@ -36,6 +36,7 @@ export class CreateUploadVideoUrlUseCase {
       dto.contentType,
       dto.purpose,
       dto.mimeType,
+      dto.ownerId,
     );
 
     if (media.isErr()) return err(media.error);

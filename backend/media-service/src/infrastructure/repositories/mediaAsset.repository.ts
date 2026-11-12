@@ -50,6 +50,7 @@ export class MediaAssetRepository implements IMediaAssetRepository {
         mediaType: mediaAsset.getMediaType(),
         purpose: mediaAsset.getPurpose(),
         status: mediaAsset.getStatus(),
+        ownerId: mediaAsset.getOwnerId().toString(),
       },
     });
 

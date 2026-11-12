@@ -54,9 +54,8 @@ export class DeleteEpisodeUseCase {
       // If the episode has a media asset, then delete the asset in the media service
       if (mediaVideoId) {
         // event wrapper
-        const payload = this.eventFactory.deletedEpisodeEventMapper(
-          episode.getId().toString(),
-        );
+        const payload =
+          this.eventFactory.deletedEpisodeEventMapper(mediaVideoId);
 
         await this.outboxEvent.insertOutbox(
           {

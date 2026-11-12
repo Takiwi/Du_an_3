@@ -33,6 +33,7 @@
     "@packages/logging": "workspace:*",
     "@packages/messaging": "workspace:*",
     "@packages/pattern": "workspace:*",
+    "@packages/request-context": "workspace:*",
     "@packages/s3": "workspace:*",
     "amqplib": "^2.0.1",
     "nestjs-pino": "^4.6.1",

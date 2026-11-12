@@ -10,6 +10,7 @@ import {
 } from './mediaAsset.contract';
 import { AppError } from '@packages/pattern';
 import { DomainErrorCode } from '../errors/domain.error';
+import { OwnerId } from '@domain/value-objects/ownerId.vo';
 
 export class MediaAsset {
   private readonly ALLOWED_IMAGE_FORMATS = [
@@ -51,6 +52,7 @@ export class MediaAsset {
   private status: Status;
   private originalObjectKey: string;
   private mimeType: string;
+  private ownerId: OwnerId;
 
   private constructor(
     id: MediaAssetId,
@@ -59,6 +61,7 @@ export class MediaAsset {
     status: Status,
     originalObjectKey: string,
     mimeType: string,
+    ownerId: OwnerId,
   ) {
     this.id = id;
     this.mediaType = mediaType;
@@ -66,6 +69,7 @@ export class MediaAsset {
     this.status = status;
     this.originalObjectKey = originalObjectKey;
     this.mimeType = mimeType;
+    this.ownerId = ownerId;
   }
 
   static create(props: BaseMediaAsset): Result<MediaAsset, AppError> {
@@ -119,6 +123,11 @@ export class MediaAsset {
       );
     }
 
+    // check ownerId
+    const ownerId = OwnerId.create(props.ownerId);
+
+    if (ownerId.isErr()) return err(ownerId.error);
+
     const id = MediaAssetId.createId();
     const originalObjectKey = `episode/${id.toString()}/origin.mp4`;
 
@@ -130,12 +139,14 @@ export class MediaAsset {
         props.status as Status,
         originalObjectKey,
         props.mimeType,
+        ownerId.value,
       ),
     );
   }
 
   static reconstitute(props: PureMediaAsset) {
     const id = MediaAssetId.reconstitute(props.id);
+    const ownerId = OwnerId.reconstitute(props.ownerId);
 
     return new MediaAsset(
       id,
@@ -144,24 +155,27 @@ export class MediaAsset {
       props.status as Status,
       props.originalObjectKey,
       props.mimeType,
+      ownerId,
     );
   }
 
-  static videoMediaAsset(mimeType: string) {
+  static videoMediaAsset(mimeType: string, ownerId: string) {
     return this.create({
       mediaType: 'VIDEO',
       purpose: 'EPISODE_VIDEO',
       mimeType,
       status: 'UPLOADING',
+      ownerId,
     });
   }
 
-  static imageMediaAsset(purpose: string, mimeType: string) {
+  static imageMediaAsset(purpose: string, mimeType: string, ownerId: string) {
     return this.create({
       mediaType: 'IMAGE',
       purpose,
       mimeType,
       status: 'UPLOADING',
+      ownerId,
     });
   }
 
@@ -169,12 +183,13 @@ export class MediaAsset {
     mediaType: string,
     purpose: string,
     mimeType: string,
+    ownerId: string,
   ) {
     if (mediaType === 'VIDEO') {
-      return this.videoMediaAsset(mimeType);
+      return this.videoMediaAsset(mimeType, ownerId);
     }
 
-    return this.imageMediaAsset(purpose, mimeType);
+    return this.imageMediaAsset(purpose, mimeType, ownerId);
   }
 
   update(mediaAsset: UpdateMediaAssetProps): Result<MediaAsset, AppError> {
@@ -246,5 +261,9 @@ export class MediaAsset {
 
   getMimeType() {
     return this.mimeType;
+  }
+
+  getOwnerId() {
+    return this.ownerId;
   }
 }

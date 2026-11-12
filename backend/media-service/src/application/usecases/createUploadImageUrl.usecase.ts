@@ -31,6 +31,7 @@ export class CreateUploadImageUrlUseCase {
       input.mediaType,
       input.purpose,
       input.mimeType,
+      input.ownerId,
     );
 
     if (media.isErr()) return err(media.error);

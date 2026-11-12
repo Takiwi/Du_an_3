@@ -6,6 +6,7 @@ export interface CreateUploadUrlInput {
   contentType: string;
   purpose: string;
   mimeType: string;
+  ownerId: string;
 }
 
 export type handleTranscodingSuccessInput = Pick<TranscodingVideoEvent, 'data'>;

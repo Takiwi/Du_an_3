@@ -19,7 +19,7 @@ export const STREAM_SERVICE_EVENT = {
 const videoMetadataPayload = z.object({
   mimeType: z.string(),
   formatName: z.string(),
-  durationSeconds: z.bigint(),
+  durationSeconds: z.coerce.bigint(),
   width: z.number(),
   height: z.number(),
   codecName: z.string().optional(),

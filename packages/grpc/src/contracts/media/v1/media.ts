@@ -13,6 +13,7 @@ export interface CreateUploadUrlRequest {
   purpose: string;
   mediaType: string;
   mimeType: string;
+  ownerId: string;
 }
 
 export interface CreateUploadUrlResponse {
@@ -21,7 +22,7 @@ export interface CreateUploadUrlResponse {
 }
 
 function createBaseCreateUploadUrlRequest(): CreateUploadUrlRequest {
-  return { purpose: "", mediaType: "", mimeType: "" };
+  return { purpose: "", mediaType: "", mimeType: "", ownerId: "" };
 }
 
 export const CreateUploadUrlRequest: MessageFns<CreateUploadUrlRequest> = {
@@ -34,6 +35,9 @@ export const CreateUploadUrlRequest: MessageFns<CreateUploadUrlRequest> = {
     }
     if (message.mimeType !== "") {
       writer.uint32(26).string(message.mimeType);
+    }
+    if (message.ownerId !== "") {
+      writer.uint32(34).string(message.ownerId);
     }
     return writer;
   },
@@ -73,6 +77,14 @@ export const CreateUploadUrlRequest: MessageFns<CreateUploadUrlRequest> = {
             }
 
             message.mimeType = reader.string();
+            continue;
+          }
+          case 4: {
+            if (tag !== 34) {
+              break;
+            }
+
+            message.ownerId = reader.string();
             continue;
           }
         }

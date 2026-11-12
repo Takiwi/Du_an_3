@@ -4,7 +4,7 @@ import { Ctx, EventPattern, Payload, RmqContext } from '@nestjs/microservices';
 import { ApiCommonErrors } from '@packages/api-docs';
 import { type ILogger, LOGGER_TOKEN } from '@packages/logging';
 import {
-  MEDIA_EVENT,
+  MEDIA_SERVICE_EVENT,
   RabbitMqService,
   uploadedMediaEvent,
   type UploadedMediaEvent,
@@ -19,7 +19,7 @@ export class RabbitMqController {
     @Inject(LOGGER_TOKEN) private readonly logger: ILogger,
   ) {}
 
-  @EventPattern(MEDIA_EVENT.UPLOADED)
+  @EventPattern(MEDIA_SERVICE_EVENT.MEDIA_UPLOADED)
   async mediaUploaded(
     @Payload() data: UploadedMediaEvent,
     @Ctx() context: RmqContext,
@@ -28,6 +28,11 @@ export class RabbitMqController {
 
     if (media.error) {
       this.rabbitMqService.nack(context);
+      return;
+    }
+
+    if (media.data.data.purpose !== 'EPISODE_VIDEO') {
+      this.rabbitMqService.ack(context);
       return;
     }
 

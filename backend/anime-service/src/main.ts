@@ -8,6 +8,7 @@ import { MicroserviceOptions } from '@nestjs/microservices';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import {
   RabbitMqService,
+  MEDIA_SERVICE_EXCHANGE,
   STREAM_SERVICE_EXCHANGE,
   ANIME_SERVICE_QUEUES,
 } from '@packages/messaging';
@@ -59,6 +60,13 @@ async function bootstrap() {
   app.connectMicroservice<MicroserviceOptions>(
     rabbitMqService.getOptionsTopic(ANIME_SERVICE_QUEUES.ANIME_QUEUE, false, {
       name: STREAM_SERVICE_EXCHANGE.STREAM_FANOUT,
+      type: 'fanout',
+    }),
+  );
+
+  app.connectMicroservice<MicroserviceOptions>(
+    rabbitMqService.getOptionsTopic(ANIME_SERVICE_QUEUES.ANIME_QUEUE, false, {
+      name: MEDIA_SERVICE_EXCHANGE.MEDIA_FANOUT,
       type: 'fanout',
     }),
   );

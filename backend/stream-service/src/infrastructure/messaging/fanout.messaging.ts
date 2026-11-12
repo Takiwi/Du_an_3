@@ -27,8 +27,19 @@ export class FanoutMessaging implements IFanoutEvent, OnModuleInit {
       metadata,
     );
 
+    const serializableData = {
+      ...data,
+      data: {
+        ...data.data,
+        metadata: {
+          ...data.data.metadata,
+          durationSeconds: data.data.metadata.durationSeconds.toString(),
+        },
+      },
+    };
+
     const messageBuffer = Buffer.from(
-      JSON.stringify({ pattern: data.event, data }),
+      JSON.stringify({ pattern: data.event, data: serializableData }),
     );
 
     this.rabbitMQ.publish(

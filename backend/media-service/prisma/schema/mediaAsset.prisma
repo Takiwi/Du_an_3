@@ -28,6 +28,9 @@ model MediaAsset {
     originalObjectKey String @unique()
     mimeType String
     size BigInt?
+    ownerId String 
     createdAt DateTime @default(now())
     updateAt DateTime @updatedAt
+
+    @@index([ownerId])
 }

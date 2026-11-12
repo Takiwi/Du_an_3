@@ -8,7 +8,7 @@ import { AppLoggerModule } from '@packages/logging';
 import { RabbitMqController } from '@presentation/controllers/rabbitmq.controller';
 import { FFMPEG_TOKEN } from '@application/ports/IFfmpeg.port';
 import { FFmpegService } from '@infrastructure/services/ffmpeg.service';
-import { MEDIA_EVENT_TOKEN } from '@application/ports/IMessaging.port';
+import { FANOUT_EVENT_TOKEN } from '@application/ports/IMessaging.port';
 import { S3Service } from '@infrastructure/services/s3.service';
 import { S3_TOKEN } from '@application/ports/IS3.port';
 import { TranscodeVideoUseCase } from '@application/usecases/transcodeVideo.usecase';
@@ -27,7 +27,7 @@ import { FanoutMessaging } from '@infrastructure/messaging/fanout.messaging';
   providers: [
     { provide: APP_INTERCEPTOR, useClass: FormatResponse },
     { provide: FFMPEG_TOKEN, useClass: FFmpegService },
-    { provide: MEDIA_EVENT_TOKEN, useClass: FanoutMessaging },
+    { provide: FANOUT_EVENT_TOKEN, useClass: FanoutMessaging },
     { provide: S3_TOKEN, useClass: S3Service },
     TranscodeVideoUseCase,
   ],

@@ -4,5 +4,9 @@ import { Result } from 'neverthrow';
 export const EVENT_FACTORY_TOKEN = 'IEventFactory';
 
 export interface IEventFactory {
-  uploadedMediaMapper(objectKey: string): Result<unknown, AppError>;
+  uploadedMediaMapper(
+    objectKey: string,
+    ownerId: string,
+    purpose: string,
+  ): Result<unknown, AppError>;
 }

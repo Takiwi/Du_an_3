@@ -8,12 +8,12 @@ import { AppError } from '@packages/pattern';
 import { randomUUID } from 'crypto';
 
 export class EpisodeEvent implements IEventFactory {
-  deletedEpisodeEventMapper = (episodeId: string) => {
+  deletedEpisodeEventMapper = (mediaVideoId: string) => {
     const envelope = this.enveloper(ANIME_SERVICE_EVENT.EPISODE_DELETE);
 
     const deletedEvent = deletedEpisodeEvent.safeParse({
       data: {
-        episodeId,
+        mediaVideoId,
       },
       ...envelope,
     });
