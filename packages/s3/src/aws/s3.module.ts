@@ -1,19 +1,20 @@
 import { DynamicModule, Module } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { S3Client } from "@aws-sdk/client-s3";
+import { S3_CLIENT } from "./s3.constants";
+import { S3Service } from "./s3.service";
 
-interface S3Config {
-  name: string;
-}
+export { S3_CLIENT } from "./s3.constants";
 
 @Module({})
 export class S3Module {
-  static register({ name }: S3Config): DynamicModule {
+  static register(): DynamicModule {
     return {
       module: S3Module,
       providers: [
+        S3Service,
         {
-          provide: name,
+          provide: S3_CLIENT,
           inject: [ConfigService],
           useFactory: (configService: ConfigService) => {
             return new S3Client({
@@ -28,7 +29,7 @@ export class S3Module {
           },
         },
       ],
-      exports: [name],
+      exports: [S3Service, S3_CLIENT],
     };
   }
 }

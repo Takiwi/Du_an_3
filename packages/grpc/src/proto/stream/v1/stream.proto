@@ -10,7 +10,14 @@ message CreateStreamUrlRequest {
     string media_asset_id = 1;
 }
 
+message SignedParams {
+  string policy = 1;
+  string signature = 2;
+  string key_pair_id = 3;
+}
+
 message CreateStreamUrlResponse {
-    string object_key = 1;
-    string url = 2;
+  string manifest_url = 1;
+  SignedParams signed_params = 2;
+  int64 expires_at = 3;
 }

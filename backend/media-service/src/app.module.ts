@@ -44,7 +44,7 @@ import { EventMapper } from '@infrastructure/mappers/mediaEvent.mapper';
       isGlobal: true,
       load: [appConfig, s3Config, sqsConfig, databaseConfig],
     }),
-    S3Module.register({ name: 'S3_CLIENT' }),
+    S3Module.register(),
     AppLoggerModule.forRoot('MEDIA_SERVICE'),
     RabbitMqModule.registerDirectPublisher(),
     ScheduleModule.forRoot(),

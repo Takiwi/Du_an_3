@@ -17,6 +17,8 @@ import { readdir } from 'node:fs/promises';
 import pLimit from 'p-limit';
 import { getVideoId } from '@infrastructure/helpers/getVideoId.helper';
 import { InfrastructureErrorCode } from '@infrastructure/errors/infrastructure.error';
+import { getSignedUrl } from '@aws-sdk/cloudfront-signer';
+import { CreateStreamUrlResponse } from '@packages/grpc';
 
 const TYPES: Record<string, string> = {
   '.m3u8': 'application/vnd.apple.mpegurl',
@@ -26,12 +28,50 @@ const TYPES: Record<string, string> = {
 @Injectable()
 export class S3Service implements IS3, OnModuleInit {
   private bucketName!: string;
+  private CDN!: string;
+  private KEY_PAIR_ID!: string;
+  private PRIVATE_KEY!: string;
   private RESOLUTION_DIRECTORIES_NAME = ['v0', 'v1', 'v2'];
 
   constructor(
     @Inject('S3_CLIENT') private readonly s3: S3Client,
     private readonly configService: ConfigService,
   ) {}
+
+  createStreamUrl(
+    mediaAssetId: string,
+    ttlSeconds: number = 3 * 3600,
+  ): CreateStreamUrlResponse {
+    const expires = Math.floor(Date.now() / 1000) + ttlSeconds;
+
+    const policy = JSON.stringify({
+      Statement: [
+        {
+          Resource: `${this.CDN}/hls/${mediaAssetId}/*`,
+          Condition: { DateLessThan: { 'AWS:EpochTime': expires } },
+        },
+      ],
+    });
+
+    const signed = getSignedUrl({
+      url: `${this.CDN}/hls/${mediaAssetId}/master.m3u8`,
+      keyPairId: this.KEY_PAIR_ID,
+      privateKey: this.PRIVATE_KEY,
+      policy,
+    });
+
+    const params = new URL(signed).searchParams;
+
+    return {
+      manifestUrl: `${this.CDN}/hls/${mediaAssetId}/master.m3u8`,
+      signedParams: {
+        policy: params.get('Policy')!,
+        signature: params.get('Signature')!,
+        keyPairId: params.get('Key-Pair-Id')!,
+      },
+      expiresAt: expires * 1000,
+    };
+  }
 
   async uploadFile(objectKey: string, filePath: string) {
     const ext = path.extname(filePath);
@@ -196,5 +236,15 @@ export class S3Service implements IS3, OnModuleInit {
 
   onModuleInit() {
     this.bucketName = this.configService.getOrThrow<string>('s3.bucketName');
+
+    this.CDN = this.configService.getOrThrow<string>('s3.cloudfrontDomain');
+
+    this.KEY_PAIR_ID =
+      this.configService.getOrThrow<string>('s3.cloudfrontKeyId');
+
+    this.PRIVATE_KEY = Buffer.from(
+      this.configService.getOrThrow<string>('s3.cloudfrontPrivateKey'),
+      'base64',
+    ).toString('utf-8');
   }
 }

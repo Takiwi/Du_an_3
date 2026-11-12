@@ -13,9 +13,16 @@ export interface CreateStreamUrlRequest {
   mediaAssetId: string;
 }
 
+export interface SignedParams {
+  policy: string;
+  signature: string;
+  keyPairId: string;
+}
+
 export interface CreateStreamUrlResponse {
-  objectKey: string;
-  url: string;
+  manifestUrl: string;
+  signedParams: SignedParams | undefined;
+  expiresAt: number;
 }
 
 function createBaseCreateStreamUrlRequest(): CreateStreamUrlRequest {
@@ -64,17 +71,88 @@ export const CreateStreamUrlRequest: MessageFns<CreateStreamUrlRequest> = {
   },
 };
 
+function createBaseSignedParams(): SignedParams {
+  return { policy: "", signature: "", keyPairId: "" };
+}
+
+export const SignedParams: MessageFns<SignedParams> = {
+  encode(message: SignedParams, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.policy !== "") {
+      writer.uint32(10).string(message.policy);
+    }
+    if (message.signature !== "") {
+      writer.uint32(18).string(message.signature);
+    }
+    if (message.keyPairId !== "") {
+      writer.uint32(26).string(message.keyPairId);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): SignedParams {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseSignedParams();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.policy = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.signature = reader.string();
+            continue;
+          }
+          case 3: {
+            if (tag !== 26) {
+              break;
+            }
+
+            message.keyPairId = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+};
+
 function createBaseCreateStreamUrlResponse(): CreateStreamUrlResponse {
-  return { objectKey: "", url: "" };
+  return { manifestUrl: "", signedParams: undefined, expiresAt: 0 };
 }
 
 export const CreateStreamUrlResponse: MessageFns<CreateStreamUrlResponse> = {
   encode(message: CreateStreamUrlResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.objectKey !== "") {
-      writer.uint32(10).string(message.objectKey);
+    if (message.manifestUrl !== "") {
+      writer.uint32(10).string(message.manifestUrl);
     }
-    if (message.url !== "") {
-      writer.uint32(18).string(message.url);
+    if (message.signedParams !== undefined) {
+      SignedParams.encode(message.signedParams, writer.uint32(18).fork()).join();
+    }
+    if (message.expiresAt !== 0) {
+      writer.uint32(24).int64(message.expiresAt);
     }
     return writer;
   },
@@ -97,7 +175,7 @@ export const CreateStreamUrlResponse: MessageFns<CreateStreamUrlResponse> = {
               break;
             }
 
-            message.objectKey = reader.string();
+            message.manifestUrl = reader.string();
             continue;
           }
           case 2: {
@@ -105,7 +183,15 @@ export const CreateStreamUrlResponse: MessageFns<CreateStreamUrlResponse> = {
               break;
             }
 
-            message.url = reader.string();
+            message.signedParams = SignedParams.decode(reader, reader.uint32());
+            continue;
+          }
+          case 3: {
+            if (tag !== 24) {
+              break;
+            }
+
+            message.expiresAt = longToNumber(reader.int64());
             continue;
           }
         }
@@ -149,6 +235,17 @@ export function StreamServiceControllerMethods() {
 }
 
 export const STREAM_SERVICE_NAME = "StreamService";
+
+function longToNumber(int64: { toString(): string }): number {
+  const num = globalThis.Number(int64.toString());
+  if (num > globalThis.Number.MAX_SAFE_INTEGER) {
+    throw new globalThis.Error("Value is larger than Number.MAX_SAFE_INTEGER");
+  }
+  if (num < globalThis.Number.MIN_SAFE_INTEGER) {
+    throw new globalThis.Error("Value is smaller than Number.MIN_SAFE_INTEGER");
+  }
+  return num;
+}
 
 interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
