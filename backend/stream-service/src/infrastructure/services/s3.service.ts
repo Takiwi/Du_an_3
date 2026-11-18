@@ -9,7 +9,7 @@ import { mkdir } from 'fs/promises';
 import { createWriteStream } from 'fs';
 import path from 'path';
 import { AppError } from '@packages/pattern';
-import { IS3 } from '@application/ports/IS3.port';
+import { CreateStreamUrlOutput, IS3 } from '@application/ports/IS3.port';
 import { err, ok, Result } from 'neverthrow';
 import { ConfigService } from '@nestjs/config';
 import { createReadStream } from 'node:fs';
@@ -18,7 +18,6 @@ import pLimit from 'p-limit';
 import { getVideoId } from '@infrastructure/helpers/getVideoId.helper';
 import { InfrastructureErrorCode } from '@infrastructure/errors/infrastructure.error';
 import { getSignedUrl } from '@aws-sdk/cloudfront-signer';
-import { CreateStreamUrlResponse } from '@packages/grpc';
 
 const TYPES: Record<string, string> = {
   '.m3u8': 'application/vnd.apple.mpegurl',
@@ -41,7 +40,7 @@ export class S3Service implements IS3, OnModuleInit {
   createStreamUrl(
     mediaAssetId: string,
     ttlSeconds: number = 3 * 3600,
-  ): CreateStreamUrlResponse {
+  ): CreateStreamUrlOutput {
     const expires = Math.floor(Date.now() / 1000) + ttlSeconds;
 
     const policy = JSON.stringify({
@@ -54,7 +53,7 @@ export class S3Service implements IS3, OnModuleInit {
     });
 
     const signed = getSignedUrl({
-      url: `${this.CDN}/hls/${mediaAssetId}/master.m3u8`,
+      url: `https://${this.CDN}/hls/${mediaAssetId}/master.m3u8`,
       keyPairId: this.KEY_PAIR_ID,
       privateKey: this.PRIVATE_KEY,
       policy,
@@ -110,7 +109,7 @@ export class S3Service implements IS3, OnModuleInit {
       if (folders.length === 0) {
         return err(
           new AppError(
-            'NOT_FOUND_MEDIA_ASSET',
+            InfrastructureErrorCode.NOT_FOUND_MEDIA_ASSET,
             'Video resolution folder not found',
           ),
         );
@@ -123,7 +122,10 @@ export class S3Service implements IS3, OnModuleInit {
 
       if (files.length === 0) {
         return err(
-          new AppError('NOT_FOUND_MASTER_FILE', 'Master.m3u8 not found'),
+          new AppError(
+            InfrastructureErrorCode.NOT_FOUND_MASTER_FILE,
+            'Master.m3u8 not found',
+          ),
         );
       }
 
@@ -137,13 +139,19 @@ export class S3Service implements IS3, OnModuleInit {
 
         if (segments.length === 0) {
           return err(
-            new AppError('NOT_FOUND_SEGMENT', 'Segment files not found'),
+            new AppError(
+              InfrastructureErrorCode.NOT_FOUND_SEGMENT,
+              'Segment files not found',
+            ),
           );
         }
 
         if (playlists.length === 0) {
           return err(
-            new AppError('NOT_FOUND_PLAYLIST', 'Playlist files not found'),
+            new AppError(
+              InfrastructureErrorCode.NOT_FOUND_PLAYLIST,
+              'Playlist files not found',
+            ),
           );
         }
 

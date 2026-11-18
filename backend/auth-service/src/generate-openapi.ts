@@ -1,22 +1,23 @@
-import { NestFactory } from '@nestjs/core';
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import { writeFileSync } from 'fs';
+import { generateOpenApiSpec } from '@packages/api-docs';
 import { AppModule } from './app.module';
+import path from 'path';
 
 async function generate() {
-  // preview: true => không khởi tạo provider, nên không cần DB/Redis
-  const app = await NestFactory.create(AppModule, {
-    preview: true,
-    logger: false,
+  await generateOpenApiSpec({
+    appModule: AppModule,
+    title: 'Auth service API',
+    description: 'Tài liệu api cho auth service',
+    version: '1.0',
+    globalPrefix: '/api/v1',
+    bearerAuth: true,
+    outputPath: [
+      path.resolve(__dirname, '../openapi.json'),
+      path.resolve(__dirname, '../../../frontend/swaggers/auth.openapi.json'),
+    ],
   });
-
-  const config = new DocumentBuilder()
-    .setTitle('Auth API')
-    .setVersion('1.0')
-    .build();
-  const document = SwaggerModule.createDocument(app, config);
-
-  writeFileSync('./openapi.json', JSON.stringify(document, null, 2));
-  await app.close();
 }
-generate();
+
+generate().catch((err) => {
+  console.error('Error generating OpenAPI:', err);
+  process.exit(1);
+});

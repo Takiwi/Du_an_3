@@ -1,13 +1,13 @@
-import { CreateStreamUrlResponse } from '@packages/grpc';
 import { AppError } from '@packages/pattern';
 import { Result } from 'neverthrow';
+export interface SignedParams {
+  policy: string;
+  signature: string;
+  keyPairId: string;
+}
 export interface CreateStreamUrlOutput {
   manifestUrl: string;
-  signedParams: {
-    Policy: string;
-    Signature: string;
-    'Key-Pair-Id': string;
-  };
+  signedParams: SignedParams | undefined;
   expiresAt: number;
 }
 
@@ -20,5 +20,5 @@ export interface IS3 {
   createStreamUrl(
     mediaAssetId: string,
     ttlSeconds?: number,
-  ): CreateStreamUrlResponse;
+  ): CreateStreamUrlOutput;
 }

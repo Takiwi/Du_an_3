@@ -15,8 +15,8 @@ import Visibility from "@mui/icons-material/Visibility";
 import VisibilityOff from "@mui/icons-material/VisibilityOff";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
-import { AuthenticationControllerLoginBody } from "@/api/generated/auth/zod/authentication/authentication";
-import { useAuthenticationControllerLogin } from "@/api/generated/auth/authentication/authentication";
+import { AuthenticationControllerLoginBody } from "@/generated/auth/zod/authentication/authentication";
+import { useAuthenticationControllerLogin } from "@/generated/auth/authentication/authentication";
 import { LoginFormValues } from "../types/auth.type";
 
 export default function LoginForm() {

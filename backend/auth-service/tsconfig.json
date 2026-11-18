@@ -17,13 +17,17 @@
       "@generated/*": ["src/generated/*"],
 
       // Path trỏ ra các package dùng chung bên ngoài
+      "@packages/pattern": ["../../packages/pattern/src/index.ts"],
       "@packages/pattern/*": ["../../packages/pattern/src/*"],
+      "@packages/request-context": ["../../packages/request-context/src/index.ts"],
       "@packages/request-context/*": ["../../packages/request-context/src/*"],
+      "@packages/logging": ["../../packages/logging/src/index.ts"],
       "@packages/logging/*": ["../../packages/logging/src/*"],
+      "@packages/api-docs": ["../../packages/api-docs/src/index.ts"],
       "@packages/api-docs/*": ["../../packages/api-docs/src/*"],
-      "@packages/grpc": ["../../packages/grpc/src/*"],
-      "@packages/authorization": ["../../packages/authorization/src/*"],
-      "@packages/messaging": ["../../packages/messaging/src/*"]
+      "@packages/grpc": ["../../packages/grpc/src/index.ts"],
+      "@packages/authorization": ["../../packages/authorization/src/index.ts"],
+      "@packages/messaging": ["../../packages/messaging/src/index.ts"]
     }
   },
   "references": [
@@ -32,7 +36,8 @@
     { "path": "../../packages/logging" },
     { "path": "../../packages/api-docs" },
     { "path": "../../packages/grpc" },
-    { "path": "../../packages/authorization" }
+    { "path": "../../packages/authorization" },
+    { "path": "../../packages/messaging" }
   ],
   "include": ["src/**/*"],
   "exclude": ["node_modules", "test", "dist", "**/*.spec.ts"]

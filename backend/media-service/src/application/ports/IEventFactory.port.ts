@@ -8,5 +8,6 @@ export interface IEventFactory {
     objectKey: string,
     ownerId: string,
     purpose: string,
+    mediaType: string,
   ): Result<unknown, AppError>;
 }

@@ -9,5 +9,6 @@
     "neverthrow",
     "usecase",
     "usecases"
-  ]
+  ],
+  "eslint.workingDirectories": [{ "mode": "auto" }]
 }

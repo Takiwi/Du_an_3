@@ -1,6 +1,6 @@
 import { randomUUID } from 'crypto';
 import {
-  MEDIA_SERVICE_EVENT,
+  getMediaUploadedRoutingKey,
   MEDIA_SERVICE_EVENT_VERSION,
   uploadedMediaEvent,
 } from '@packages/messaging';
@@ -14,8 +14,11 @@ export class EventMapper implements IEventFactory {
     objectKey: string,
     ownerId: string,
     purpose: string,
+    mediaType: string,
   ) => {
-    const envelop = this.enveloper(MEDIA_SERVICE_EVENT.MEDIA_UPLOADED);
+    const eventName = getMediaUploadedRoutingKey(mediaType, purpose);
+
+    const envelop = this.enveloper(eventName);
 
     const uploadedEvent = uploadedMediaEvent.safeParse(
       Object.assign(envelop, {

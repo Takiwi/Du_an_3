@@ -21,10 +21,12 @@
   "peerDependencies": {
     "@nestjs/common": "^11.0.1",
     "@nestjs/config": "^4.0.4",
+    "@nestjs/core": "^11.0.1",
     "@nestjs/swagger": "^11.4.6",
     "class-validator": "^0.15.1"
   },
   "devDependencies": {
+    "@nestjs/core": "^11.0.1",
     "@types/express": "^5.0.6",
     "typescript": "^5.9.3"
   }

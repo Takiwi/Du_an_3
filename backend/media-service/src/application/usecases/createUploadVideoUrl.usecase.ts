@@ -33,7 +33,7 @@ export class CreateUploadVideoUrlUseCase {
   ): Promise<Result<CreateUploadUrlOutput, AppError>> {
     // 1. create entity
     const media = MediaAsset.createDefaultMediaAsset(
-      dto.contentType,
+      dto.mediaType,
       dto.purpose,
       dto.mimeType,
       dto.ownerId,

@@ -1,4 +1,5 @@
 import { InfrastructureErrorCode } from '@infrastructure/errors/infrastructure.error';
+import { StreamErrorCode } from '@application/errors/stream.error';
 import { HttpStatus } from '@nestjs/common';
 import { ErrorDefinition } from '@packages/api-docs';
 
@@ -9,6 +10,7 @@ const PresentationErrorCode = {
 
 export const ErrorCode = {
   ...InfrastructureErrorCode,
+  ...StreamErrorCode,
   ...PresentationErrorCode,
 } as const;
 
@@ -76,6 +78,37 @@ export const ERROR_DEFINITIONS: Record<
     status: HttpStatus.INTERNAL_SERVER_ERROR,
     message: 'Failed to convert stream event',
     description: 'The stream event could not be converted or validated',
+  },
+  OBJECT_NOT_FOUND: {
+    code: ErrorCode.OBJECT_NOT_FOUND,
+    status: HttpStatus.NOT_FOUND,
+    message: 'Stream asset not found',
+    description:
+      'The requested streaming asset/master playlist was not found on S3',
+  },
+  NOT_FOUND_MEDIA_ASSET: {
+    code: ErrorCode.NOT_FOUND_MEDIA_ASSET,
+    status: HttpStatus.NOT_FOUND,
+    message: 'Video resolution folder not found',
+    description: 'Video resolution folder not found on disk',
+  },
+  NOT_FOUND_MASTER_FILE: {
+    code: ErrorCode.NOT_FOUND_MASTER_FILE,
+    status: HttpStatus.NOT_FOUND,
+    message: 'Master.m3u8 not found',
+    description: 'Master playlist file not found on disk',
+  },
+  NOT_FOUND_SEGMENT: {
+    code: ErrorCode.NOT_FOUND_SEGMENT,
+    status: HttpStatus.NOT_FOUND,
+    message: 'Segment files not found',
+    description: 'HLS segment files not found on disk',
+  },
+  NOT_FOUND_PLAYLIST: {
+    code: ErrorCode.NOT_FOUND_PLAYLIST,
+    status: HttpStatus.NOT_FOUND,
+    message: 'Playlist files not found',
+    description: 'HLS playlist files not found on disk',
   },
   VALIDATION_ERROR: {
     code: ErrorCode.VALIDATION_ERROR,

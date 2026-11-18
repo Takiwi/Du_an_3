@@ -5,13 +5,13 @@ export default defineConfig({
     input: "./swaggers/auth.openapi.json",
     output: {
       mode: "tags-split",
-      target: "./src/api/generated/auth",
-      schemas: "./src/api/generated/auth/model",
+      target: "./src/generated/auth",
+      schemas: "./src/generated/auth/model",
       client: "react-query",
       httpClient: "axios",
       override: {
         mutator: {
-          path: "./src/api/axios-instance.ts",
+          path: "./src/libs/axios/axios-instance.ts",
           name: "customInstance",
         },
       },
@@ -21,7 +21,31 @@ export default defineConfig({
     input: "./swaggers/auth.openapi.json",
     output: {
       mode: "tags-split",
-      target: "./src/api/generated/auth/zod",
+      target: "./src/generated/auth/zod",
+      client: "zod",
+    },
+  },
+  streamApi: {
+    input: "./swaggers/stream.openapi.json",
+    output: {
+      mode: "tags-split",
+      target: "./src/generated/stream",
+      schemas: "./src/generated/stream/model",
+      client: "react-query",
+      httpClient: "axios",
+      override: {
+        mutator: {
+          path: "./src/libs/axios/axios-instance.ts",
+          name: "customInstance",
+        },
+      },
+    },
+  },
+  streamZod: {
+    input: "./swaggers/stream.openapi.json",
+    output: {
+      mode: "tags-split",
+      target: "./src/generated/stream/zod",
       client: "zod",
     },
   },

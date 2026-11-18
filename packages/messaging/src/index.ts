@@ -4,3 +4,4 @@ export * from "./contracts/account.event";
 export * from "./contracts/anime.event";
 export * from "./contracts/media.event";
 export * from "./contracts/stream.event";
+export { default as rabbitmqConfig } from "./contracts/rabbitmq.config";

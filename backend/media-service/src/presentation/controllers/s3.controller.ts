@@ -4,6 +4,7 @@ import { CreateUploadUrlDto } from '@presentation/dto/createUploadUrl.dto';
 import { ApiCommonErrors, ApplyApiErrorsResponse } from '@packages/api-docs';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ERROR_DEFINITIONS } from '../configs/error.config';
+import { CreateUploadImageUrlUseCase } from '@application/usecases/createUploadImageUrl.usecase';
 
 @ApiTags('Files')
 @ApiCommonErrors()
@@ -11,6 +12,7 @@ import { ERROR_DEFINITIONS } from '../configs/error.config';
 export class S3Controller {
   constructor(
     private readonly createUploadVideoUrlUseCase: CreateUploadVideoUrlUseCase,
+    private readonly createUploadImageUrlUseCase: CreateUploadImageUrlUseCase,
   ) {}
 
   @ApiOperation({ summary: 'Generate S3 presigned upload URL' })
@@ -23,8 +25,17 @@ export class S3Controller {
   ])
   @Post('upload-url')
   async uploadUrl(@Body() createUploadUrlDto: CreateUploadUrlDto) {
+    if (createUploadUrlDto.mediaType === 'VIDEO') {
+      const result =
+        await this.createUploadVideoUrlUseCase.execute(createUploadUrlDto);
+
+      if (result.isErr()) throw result.error;
+
+      return result.value;
+    }
+
     const result =
-      await this.createUploadVideoUrlUseCase.execute(createUploadUrlDto);
+      await this.createUploadImageUrlUseCase.execute(createUploadUrlDto);
 
     if (result.isErr()) throw result.error;
 

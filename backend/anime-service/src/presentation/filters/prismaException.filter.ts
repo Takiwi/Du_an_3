@@ -68,4 +68,3 @@ export function isPrismaException(
     exception instanceof Prisma.PrismaClientValidationError
   );
 }
-

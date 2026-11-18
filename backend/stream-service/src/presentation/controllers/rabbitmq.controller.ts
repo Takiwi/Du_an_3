@@ -19,7 +19,7 @@ export class RabbitMqController {
     @Inject(LOGGER_TOKEN) private readonly logger: ILogger,
   ) {}
 
-  @EventPattern(MEDIA_SERVICE_EVENT.MEDIA_UPLOADED)
+  @EventPattern(MEDIA_SERVICE_EVENT.EPISODE_VIDEO_UPLOADED)
   async mediaUploaded(
     @Payload() data: UploadedMediaEvent,
     @Ctx() context: RmqContext,

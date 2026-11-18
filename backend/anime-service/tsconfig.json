@@ -20,6 +20,7 @@
       "@packages/request-context/*": ["../../packages/request-context/src/*"],
       "@packages/logging/*": ["../../packages/logging/src/*"],
       "@packages/api-docs/*": ["../../packages/api-docs/src/*"],
+      "@packages/messaging": ["../../packages/messaging/src/index.ts"],
       "@packages/messaging/*": ["../../packages/messaging/src/*"]
     }
   },
@@ -27,7 +28,8 @@
     { "path": "../../packages/pattern" },
     { "path": "../../packages/request-context" },
     { "path": "../../packages/logging" },
-    { "path": "../../packages/api-docs" }
+    { "path": "../../packages/api-docs" },
+    { "path": "../../packages/messaging" }
   ],
   "include": ["src/**/*"],
   "exclude": ["node_modules", "test", "dist", "**/*.spec.ts"]

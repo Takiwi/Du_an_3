@@ -9,9 +9,9 @@ import {
   MEDIA_ASSET_TOKEN,
 } from '@domain/repositories/IMediaAsset.repository';
 import { Inject, Injectable } from '@nestjs/common';
-import { CreateUploadUrlRequest } from '@packages/grpc';
 import { AppError } from '@packages/pattern';
 import { err, ok, Result } from 'neverthrow';
+import { CreateUploadUrlInput } from './usecase.contract';
 
 @Injectable()
 export class CreateUploadImageUrlUseCase {
@@ -24,7 +24,7 @@ export class CreateUploadImageUrlUseCase {
   ) {}
 
   async execute(
-    input: CreateUploadUrlRequest,
+    input: CreateUploadUrlInput,
   ): Promise<Result<string, AppError>> {
     // 1. create entity
     const media = MediaAsset.createDefaultMediaAsset(

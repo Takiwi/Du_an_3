@@ -13,7 +13,18 @@ export const MEDIA_SERVICE_QUEUES = {
 };
 
 export const MEDIA_SERVICE_EVENT = {
-  MEDIA_UPLOADED: "object.uploaded",
+  AVATAR_UPLOADED: "media.image.avatar.uploaded",
+  POSTER_UPLOADED: "media.image.poster.uploaded",
+  BANNER_UPLOADED: "media.image.banner.uploaded",
+  THUMBNAIL_UPLOADED: "media.image.thumbnail.uploaded",
+  EPISODE_VIDEO_UPLOADED: "media.video.episode_video.uploaded",
+} as const;
+
+export const getMediaUploadedRoutingKey = (
+  mediaType: string,
+  purpose: string,
+): string => {
+  return `media.${mediaType.toLowerCase()}.${purpose.toLowerCase()}.uploaded`;
 };
 
 // uploaded event

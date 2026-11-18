@@ -8,7 +8,7 @@ export class CreateUploadUrlDto implements CreateUploadUrlInput {
     description: 'Media type (e.g. VIDEO, IMAGE)',
   })
   @IsString({ message: 'This must be a string' })
-  contentType: string;
+  mediaType: string;
 
   @ApiProperty({
     example: 'EPISODE_VIDEO',
@@ -32,12 +32,12 @@ export class CreateUploadUrlDto implements CreateUploadUrlInput {
   ownerId: string;
 
   constructor(
-    contentType: string,
+    mediaType: string,
     purpose: string,
     mimeType: string,
     ownerId: string,
   ) {
-    this.contentType = contentType;
+    this.mediaType = mediaType;
     this.purpose = purpose;
     this.mimeType = mimeType;
     this.ownerId = ownerId;

@@ -3,7 +3,7 @@ import { TranscodingVideoEvent } from '@packages/messaging';
 export type ContentType = 'contextType/image' | 'contextType/video';
 
 export interface CreateUploadUrlInput {
-  contentType: string;
+  mediaType: string;
   purpose: string;
   mimeType: string;
   ownerId: string;

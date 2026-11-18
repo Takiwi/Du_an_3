@@ -11,7 +11,6 @@ import {
   OUTBOX_EVENT_TOKEN,
 } from '@domain/repositories/IOutboxEvent.repository';
 import { Inject, Injectable } from '@nestjs/common';
-import { MEDIA_SERVICE_EVENT } from '@packages/messaging';
 import { AppError } from '@packages/pattern';
 import { err, ok } from 'neverthrow';
 import { ApplicationErrorCode } from '../errors/application.error';
@@ -24,6 +23,7 @@ import {
   EVENT_FACTORY_TOKEN,
   type IEventFactory,
 } from '@application/ports/IEventFactory.port';
+import { getMediaUploadedRoutingKey } from '@packages/messaging';
 
 @Injectable()
 export class HandlerUploadedUseCase {
@@ -108,13 +108,19 @@ export class HandlerUploadedUseCase {
         media.getOriginalObjectKey(),
         media.getOwnerId().toString(),
         media.getPurpose(),
+        media.getMediaType(),
       );
 
       if (event.isErr()) return err(event.error);
 
       // 5.2 save event
+      const eventType = getMediaUploadedRoutingKey(
+        media.getMediaType(),
+        media.getPurpose(),
+      );
+
       await this.outboxEventRepository.insertOutboxEvent({
-        eventType: MEDIA_SERVICE_EVENT.MEDIA_UPLOADED,
+        eventType,
         aggregateType: 'MEDIA',
         aggregateId: media.getId().toString(),
         payload: event.value,

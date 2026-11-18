@@ -1,7 +1,10 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 export class FranchiseResponseDto {
-  @ApiProperty({ example: '123e4567-e89b-12d3-a456-426614174000', description: 'UUID of the franchise' })
+  @ApiProperty({
+    example: '123e4567-e89b-12d3-a456-426614174000',
+    description: 'UUID of the franchise',
+  })
   id: string;
 
   @ApiProperty({ example: 'Fate Series', description: 'Name of the franchise' })

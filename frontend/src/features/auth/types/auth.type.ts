@@ -1,7 +1,7 @@
 import {
   AuthenticationControllerLoginBody,
   AuthenticationControllerLoginResponse,
-} from "@/api/generated/auth/zod/authentication/authentication";
+} from "@/generated/auth/zod/authentication/authentication";
 import z from "zod";
 
 // form

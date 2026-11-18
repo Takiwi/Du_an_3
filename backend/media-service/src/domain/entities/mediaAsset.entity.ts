@@ -185,6 +185,15 @@ export class MediaAsset {
     mimeType: string,
     ownerId: string,
   ) {
+    if (!['IMAGE', 'VIDEO'].includes(mediaType)) {
+      return err(
+        new AppError(
+          DomainErrorCode.INVALID_MEDIA_TYPE,
+          `Media type ${mediaType} is invalid`,
+        ),
+      );
+    }
+
     if (mediaType === 'VIDEO') {
       return this.videoMediaAsset(mimeType, ownerId);
     }

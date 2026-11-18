@@ -1,0 +1,255 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/v1/play/{id}": {
+      "get": {
+        "description": "Tạo URL kèm chữ ký số (CloudFront signed parameters) cho file master.m3u8 của video asset",
+        "operationId": "StreamController_createUrl",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "ID của media asset video cần phát",
+            "schema": {
+              "example": "123e4567-e89b-12d3-a456-426614174000",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/StreamResponseDto"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "Create stream url successfully"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested streaming asset/master playlist was not found on S3",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "OBJECT_NOT_FOUND"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Stream asset not found"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "INTERNAL_SERVER_ERROR"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "summary": "Tạo URL phát video stream (HLS)",
+        "tags": [
+          "Stream"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Stream Service API",
+    "description": "Tài liệu API cho Stream Service",
+    "version": "1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "schemas": {
+      "MetaDto": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "example": "a1b2c3d4-..."
+          },
+          "timestamp": {
+            "type": "string",
+            "example": "2025-01-01T00:00:00.000Z"
+          }
+        },
+        "required": [
+          "requestId",
+          "timestamp"
+        ]
+      },
+      "ValidationDetailDto": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "example": "email"
+          },
+          "constraints": {
+            "example": [
+              "must be a valid email",
+              "should not be empty"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "field",
+          "constraints"
+        ]
+      },
+      "ApiSuccessResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "example": "Thành công"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/MetaDto"
+          }
+        },
+        "required": [
+          "success",
+          "message",
+          "meta"
+        ]
+      },
+      "SignedParamsDto": {
+        "type": "object",
+        "properties": {
+          "policy": {
+            "type": "string",
+            "description": "CloudFront canned/custom policy",
+            "example": "eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly8qIiwiQ29uZGl0aW9uIjp7IkRhdGVMZXNzVGhhbiI6eyJBV1M6RXBvY2hUaW1lIjoxNzM5ODc2MDAwfX19XX0_"
+          },
+          "signature": {
+            "type": "string",
+            "description": "CloudFront signature",
+            "example": "abc123signature..."
+          },
+          "keyPairId": {
+            "type": "string",
+            "description": "CloudFront key pair ID",
+            "example": "K2JC5XXXXXX"
+          }
+        },
+        "required": [
+          "policy",
+          "signature",
+          "keyPairId"
+        ]
+      },
+      "StreamResponseDto": {
+        "type": "object",
+        "properties": {
+          "manifestUrl": {
+            "type": "string",
+            "description": "URL to the HLS master playlist (master.m3u8)",
+            "example": "https://cdn.example.com/hls/123/master.m3u8"
+          },
+          "signedParams": {
+            "description": "CloudFront signed parameters (policy, signature, keyPairId)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SignedParamsDto"
+              }
+            ]
+          },
+          "expiresAt": {
+            "type": "number",
+            "description": "Expiration timestamp (epoch ms)",
+            "example": 1739876000000
+          }
+        },
+        "required": [
+          "manifestUrl",
+          "expiresAt"
+        ]
+      }
+    }
+  }
+}

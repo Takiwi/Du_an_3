@@ -16,8 +16,8 @@ import VisibilityOff from "@mui/icons-material/VisibilityOff";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import z from "zod";
-import { AuthenticationControllerRegisterBody } from "@/api/generated/auth/zod/authentication/authentication";
-import { useAuthenticationControllerRegister } from "@/api/generated/auth/authentication/authentication";
+import { AuthenticationControllerRegisterBody } from "@/generated/auth/zod/authentication/authentication";
+import { useAuthenticationControllerRegister } from "@/generated/auth/authentication/authentication";
 
 type RegisterFormValues = z.infer<typeof AuthenticationControllerRegisterBody>;
 

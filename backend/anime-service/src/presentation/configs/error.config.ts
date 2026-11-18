@@ -68,7 +68,8 @@ export const ERROR_DEFINITIONS: Record<
     code: ErrorCode.INVALID_DESCRIPTION,
     status: HttpStatus.BAD_REQUEST,
     message: 'Invalid description',
-    description: 'The description exceeds the allowed character limit (1000 characters)',
+    description:
+      'The description exceeds the allowed character limit (1000 characters)',
   },
   INVALID_NUMBER_IN_EPISODE: {
     code: ErrorCode.INVALID_NUMBER_IN_EPISODE,
@@ -106,13 +107,15 @@ export const ERROR_DEFINITIONS: Record<
     code: ErrorCode.INVALID_EPISODE,
     status: HttpStatus.BAD_REQUEST,
     message: 'Invalid episode configuration',
-    description: 'The episode cannot be created (e.g. MOVIE anime only allows 1 episode)',
+    description:
+      'The episode cannot be created (e.g. MOVIE anime only allows 1 episode)',
   },
   UPDATE_MOVIE_CONFLICT: {
     code: ErrorCode.UPDATE_MOVIE_CONFLICT,
     status: HttpStatus.CONFLICT,
     message: 'Movie episode update conflict',
-    description: 'Cannot update or assign another episode number for MOVIE type anime',
+    description:
+      'Cannot update or assign another episode number for MOVIE type anime',
   },
   FRANCHISE_ALREADY_EXISTED: {
     code: ErrorCode.FRANCHISE_ALREADY_EXISTED,
@@ -150,7 +153,8 @@ export const ERROR_DEFINITIONS: Record<
     code: ErrorCode.CONVERT_FAIL,
     status: HttpStatus.INTERNAL_SERVER_ERROR,
     message: 'Failed to convert anime event',
-    description: 'The anime or episode could not be converted to an event payload',
+    description:
+      'The anime or episode could not be converted to an event payload',
   },
   VALIDATION_ERROR: {
     code: ErrorCode.VALIDATION_ERROR,

@@ -14,12 +14,18 @@
       "@shared/*": ["src/shared/*"],
       "@generated/*": ["src/generated/*"],
 
+      "@packages/messaging": ["../../packages/messaging/src/index.ts"],
       "@packages/messaging/*": ["../../packages/messaging/src/*"],
+      "@packages/s3": ["../../packages/s3/src/index.ts"],
       "@packages/s3/*": ["../../packages/s3/src/*"],
+      "@packages/logging": ["../../packages/logging/src/index.ts"],
       "@packages/logging/*": ["../../packages/logging/src/*"],
+      "@packages/pattern": ["../../packages/pattern/src/index.ts"],
       "@packages/pattern/*": ["../../packages/pattern/src/*"],
-      "@packages/api-docs/*": ["../../packages/api-docs/src/*"],
-      "@packages/api-docs": ["../../packages/api-docs/src/index.ts"]
+      "@packages/request-context": ["../../packages/request-context/src/index.ts"],
+      "@packages/request-context/*": ["../../packages/request-context/src/*"],
+      "@packages/api-docs": ["../../packages/api-docs/src/index.ts"],
+      "@packages/api-docs/*": ["../../packages/api-docs/src/*"]
     }
   },
   "references": [
@@ -27,7 +33,8 @@
     { "path": "../../packages/messaging" },
     { "path": "../../packages/logging" },
     { "path": "../../packages/pattern" },
-    { "path": "../../packages/api-docs" }
+    { "path": "../../packages/api-docs" },
+    { "path": "../../packages/request-context" }
   ],
   "include": ["src/**/*"],
   "exclude": ["node_modules", "test", "dist", "**/*.spec.ts"]

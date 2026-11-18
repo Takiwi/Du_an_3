@@ -9,10 +9,11 @@ export class FanoutMessaging implements OnModuleInit, IFanoutEvent {
     @Inject('RMQ_PUBLISHER_CHANNEL') private readonly rabbitMQ: Channel,
   ) {}
 
-  uploadedVideoSuccess(pattern: string, payload: unknown): void {
+  publish(pattern: string, payload: unknown): void {
     const event = Buffer.from(JSON.stringify({ pattern, data: payload }));
 
-    this.rabbitMQ.publish(MEDIA_SERVICE_EXCHANGE.MEDIA_FANOUT, '', event);
+    // Publish to fanout exchange (RabbitMQ fanout will ignore routing key but NestJS client reads pattern inside body)
+    this.rabbitMQ.publish(MEDIA_SERVICE_EXCHANGE.MEDIA_FANOUT, pattern, event);
   }
 
   async onModuleInit() {

@@ -21,4 +21,5 @@ export const ROUTE_MAP: Record<string, string> = {
   user: SERVICES.USER,
   search: SERVICES.SEARCH,
   stream: SERVICES.STREAM,
+  play: SERVICES.STREAM,
 };

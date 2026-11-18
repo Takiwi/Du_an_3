@@ -8,3 +8,4 @@ export * from "./dto/successResponse.dto";
 export * from "./dto/validationErrorDetail.dto";
 export * from "./dto/validationErrorResponse.dto";
 export * from "./dto/id.dto";
+export * from "./generator/generateOpenApi";

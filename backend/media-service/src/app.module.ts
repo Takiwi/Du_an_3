@@ -7,7 +7,6 @@ import { S3Module } from '@packages/s3';
 import { AppLoggerModule } from '@packages/logging';
 import { SQSClient } from '@aws-sdk/client-sqs';
 import { ScheduleModule } from '@nestjs/schedule';
-import { S3UploadEventsConsumer } from '@infrastructure/messaging/s3-upload-events.consumer';
 import { RabbitMqModule } from '@packages/messaging';
 import { S3Controller } from '@presentation/controllers/s3.controller';
 import { ClsModule, RequestIdMiddleware } from '@packages/request-context';
@@ -36,6 +35,9 @@ import { FormatResponse } from '@presentation/interceptors/formatResponse.interc
 import { DeleteMediaAssetUsecase } from '@application/usecases/deleteMediaAsset.usecase';
 import { EVENT_FACTORY_TOKEN } from '@application/ports/IEventFactory.port';
 import { EventMapper } from '@infrastructure/mappers/mediaEvent.mapper';
+import { MediaUploadEventsConsumer } from '@infrastructure/messaging/mediaUploadEvent.consumer';
+import { FANOUT_EVENT_TOKEN } from '@application/ports/IFanoutEvent.port';
+import { FanoutMessaging } from '@infrastructure/messaging/fanout.messaging';
 
 @Module({
   imports: [
@@ -50,6 +52,7 @@ import { EventMapper } from '@infrastructure/mappers/mediaEvent.mapper';
     ScheduleModule.forRoot(),
   ],
   providers: [
+    { provide: FANOUT_EVENT_TOKEN, useClass: FanoutMessaging },
     { provide: EVENT_FACTORY_TOKEN, useClass: EventMapper },
     { provide: APP_INTERCEPTOR, useClass: FormatResponse },
     { provide: FILE_TYPE_TOKEN, useClass: FileTypeService },
@@ -72,7 +75,7 @@ import { EventMapper } from '@infrastructure/mappers/mediaEvent.mapper';
     },
     PrismaService,
     PrismaTransaction,
-    S3UploadEventsConsumer,
+    MediaUploadEventsConsumer,
     HandlerUploadedUseCase,
     CreateUploadVideoUrlUseCase,
     OutboxPublisher,

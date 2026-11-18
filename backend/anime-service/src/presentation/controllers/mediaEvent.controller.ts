@@ -15,7 +15,7 @@ export class MediaEventController {
     private readonly updateEpisodeUseCase: UpdateEpisodeUseCase,
   ) {}
 
-  @EventPattern(MEDIA_SERVICE_EVENT.MEDIA_UPLOADED)
+  @EventPattern(MEDIA_SERVICE_EVENT.EPISODE_VIDEO_UPLOADED)
   async mediaUploadedHandle(
     @Payload() event: UploadedMediaEvent,
     @Ctx() context: RmqContext,

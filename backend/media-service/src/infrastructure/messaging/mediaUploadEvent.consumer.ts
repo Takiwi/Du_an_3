@@ -14,8 +14,10 @@ import { AppError } from '@packages/pattern';
 import { InfrastructureErrorCode } from '../errors/infrastructure.error';
 
 @Injectable()
-export class S3UploadEventsConsumer implements OnModuleInit, OnModuleDestroy {
-  private consumer: Consumer | undefined;
+export class MediaUploadEventsConsumer
+  implements OnModuleInit, OnModuleDestroy
+{
+  private consumers: Consumer[] = [];
 
   constructor(
     @Inject('S3_CLIENT') private readonly s3: S3Client,
@@ -26,46 +28,81 @@ export class S3UploadEventsConsumer implements OnModuleInit, OnModuleDestroy {
   ) {}
 
   onModuleInit() {
-    this.consumer = Consumer.create({
-      queueUrl: this.configService.getOrThrow<string>('sqs.queueUrl'),
-      sqs: this.sqs,
-      batchSize: 1,
-      waitTimeSeconds: 20,
-      visibilityTimeout: 60,
-      handleMessage: async (message) => {
-        if (!message.Body) {
-          throw new Error('Received an SQS message without a body');
-        }
+    const queueConfigs: Array<{
+      name: string;
+      url: string;
+      visibilityTimeout: number;
+    }> = [];
 
-        const objectKeys = await this.handleMessage(message.Body);
+    const videoQueueUrl = this.configService.get<string>('sqs.videoQueueUrl');
+    if (videoQueueUrl) {
+      queueConfigs.push({
+        name: 'VIDEO',
+        url: videoQueueUrl,
+        visibilityTimeout: 60,
+      });
+    }
 
-        for (const objectKey of objectKeys) {
-          const result = await this.handlerUploadedUseCase.execute(objectKey);
-          if (result.isErr()) throw result.error;
-        }
+    const imageQueueUrl = this.configService.get<string>('sqs.imageQueueUrl');
+    if (imageQueueUrl) {
+      queueConfigs.push({
+        name: 'IMAGE',
+        url: imageQueueUrl,
+        visibilityTimeout: 30,
+      });
+    }
 
-        return message;
-      },
-    });
+    for (const config of queueConfigs) {
+      const consumer = Consumer.create({
+        queueUrl: config.url,
+        sqs: this.sqs,
+        batchSize: 1,
+        waitTimeSeconds: 20,
+        visibilityTimeout: config.visibilityTimeout,
+        handleMessage: async (message) => {
+          if (!message.Body) {
+            throw new Error('Received an SQS message without a body');
+          }
 
-    this.consumer.on('error', (error) => {
-      this.logger.error('SQS polling failed', error);
-    });
+          const objectKeys = await this.handleMessage(message.Body);
 
-    this.consumer.on('processing_error', (error) => {
-      this.logger.error('Failed to process S3 upload event', error);
-    });
+          for (const objectKey of objectKeys) {
+            const result = await this.handlerUploadedUseCase.execute(objectKey);
+            if (result.isErr()) throw result.error;
+          }
 
-    this.consumer.on('timeout_error', (error) => {
-      this.logger.error('Timed out processing S3 upload event', error);
-    });
+          return message;
+        },
+      });
 
-    this.consumer.start();
-    this.logger.info('Started listening for S3 upload events');
+      consumer.on('error', (error) => {
+        this.logger.error(`[${config.name}] SQS polling failed`, error);
+      });
+
+      consumer.on('processing_error', (error) => {
+        this.logger.error(
+          `[${config.name}] Failed to process S3 upload event`,
+          error,
+        );
+      });
+
+      consumer.on('timeout_error', (error) => {
+        this.logger.error(
+          `[${config.name}] Timed out processing S3 upload event`,
+          error,
+        );
+      });
+
+      consumer.start();
+      this.consumers.push(consumer);
+      this.logger.info(`Started listening for ${config.name} S3 upload events`);
+    }
   }
 
   onModuleDestroy() {
-    this.consumer?.stop({ abort: true });
+    for (const consumer of this.consumers) {
+      consumer.stop({ abort: true });
+    }
     this.sqs.destroy();
   }
 

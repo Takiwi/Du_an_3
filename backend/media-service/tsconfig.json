@@ -22,7 +22,8 @@
       "@packages/api-docs/*": ["../../packages/api-docs/src/*"],
       "@packages/grpc": ["../../packages/grpc/src/*"],
       "@packages/authorization": ["../../packages/authorization/src/*"],
-      "@packages/messaging": ["../../packages/messaging/src/*"]
+      "@packages/messaging": ["../../packages/messaging/src/index.ts"],
+      "@packages/messaging/*": ["../../packages/messaging/src/*"]
     }
   },
   "references": [
@@ -31,7 +32,8 @@
     { "path": "../../packages/logging" },
     { "path": "../../packages/api-docs" },
     { "path": "../../packages/grpc" },
-    { "path": "../../packages/authorization" }
+    { "path": "../../packages/authorization" },
+    { "path": "../../packages/messaging" }
   ],
   "include": ["src/**/*"],
   "exclude": ["node_modules", "test", "dist", "**/*.spec.ts"]

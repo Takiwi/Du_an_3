@@ -31,7 +31,7 @@ export class OutboxPublisher {
 
       for (const event of events) {
         try {
-          this.fanoutEvent.uploadedVideoSuccess(event.eventType, event.payload);
+          await this.fanoutEvent.publish(event.eventType, event.payload);
 
           await this.outboxEventRepository.updateStatusOutboxEvent(event.id);
         } catch (error) {
