@@ -1,4 +1,7 @@
+import { IAnimeEventFactory } from '@application/ports/IAnimeEventFactory.port';
 import { Anime } from '@domain/entities/anime/anime.entity';
+import { AnimeId } from '@domain/value-objects/animeId.vo';
+import { AssetId } from '@domain/value-objects/assetId.vo';
 import {
   ANIME_SERVICE_EVENT_VERSION,
   ANIME_SERVICE_EVENT,
@@ -9,8 +12,8 @@ import {
 import { AppError } from '@packages/pattern';
 import { randomUUID } from 'crypto';
 
-export class AnimeEvent {
-  static createdAnimeEventMapper = (
+export class AnimeEvent implements IAnimeEventFactory {
+  createdAnimeEventMapper = (
     anime: Anime,
     categoriesName: string[],
     description: string | null,
@@ -41,7 +44,7 @@ export class AnimeEvent {
     return createdEvent.data;
   };
 
-  static updatedAnimeEventMapper = (
+  updatedAnimeEventMapper = (
     anime: Anime,
     categoriesName: string[],
     description: string | null | undefined,
@@ -73,12 +76,18 @@ export class AnimeEvent {
     return updatedEvent.data;
   };
 
-  static deletedAnimeEventMapper = (id: string) => {
+  deletedAnimeEvent = (
+    animeId: AnimeId,
+    poster: AssetId | null,
+    banner: AssetId | null,
+  ): object => {
     const envelope = this.enveloper(ANIME_SERVICE_EVENT.ANIME_DELETED);
 
     const deletedEvent = deletedAnimeEvent.safeParse({
       data: {
-        id,
+        id: animeId.toString(),
+        poster: poster?.toString(),
+        banner: banner?.toString(),
       },
       ...envelope,
     });
@@ -89,7 +98,7 @@ export class AnimeEvent {
     return deletedEvent.data;
   };
 
-  private static enveloper(event: string) {
+  private enveloper(event: string) {
     const eventId = randomUUID();
 
     return {

@@ -24,7 +24,6 @@ import redisConfig from './config/redis.config';
 import { RedisCache } from '@infrastructure/services/redisCache.service';
 import { UpdateAnimeUseCase } from '@application/usecase/anime/updateAnime.usecase';
 import { DeleteAnimeUseCase } from '@application/usecase/anime/deleteAnime.usecase';
-import { ANIME_EVENT_TOKEN } from '@application/ports/IAnimeEvent.port';
 import { CATEGORY_REPOSITORY_TOKEN } from '@domain/repositories/ICategory.repository';
 import { CategoryRepository } from '@infrastructure/repositories/category.repository';
 import { FRANCHISE_REPOSITORY } from '@domain/repositories/IFranchise.repository';
@@ -34,7 +33,6 @@ import { RabbitMqModule } from '@packages/messaging';
 import { CqrsModule } from '@nestjs/cqrs';
 import { UpdateFranchiseUseCase } from '@application/usecase/franchise/updateFranchise.usecase';
 import { CreateAnimeWithFranchiseUseCase } from '@application/usecase/anime/createAnimeWithFranchise.usecase';
-import { AnimeEventService } from '@infrastructure/messaging/animeEvent.service';
 import { CreateEpisodeUseCase } from '@application/usecase/episode/createEpisode.use.case';
 import { UpdateEpisodeUseCase } from '@application/usecase/episode/updateEpisode.usecase';
 import { EPISODE_REPOSITORY } from '@domain/repositories/IEpisode.repository';
@@ -57,9 +55,9 @@ import { GetEpisodeUseCase } from '@application/usecase/episode/getEpisode.useca
 import { GetFranchiseUseCase } from '@application/usecase/franchise/getFranchise.usecase';
 import { AnimeDetailsUseCase } from '@application/usecase/anime/animeDetails.usecase';
 import { FormatResponse } from '@presentation/interceptors/formatResponse.interceptor';
-import { EVENT_FACTORY_TOKEN } from '@application/ports/IEventFactory.port';
 import { EpisodeEvent } from '@infrastructure/mappers/episodeEvent.mapper';
 import { MediaEventController } from '@presentation/controllers/mediaEvent.controller';
+import { EPISODE_EVENT_FACTORY } from '@application/ports/IEventFactory.port';
 
 @Module({
   imports: [
@@ -94,7 +92,7 @@ import { MediaEventController } from '@presentation/controllers/mediaEvent.contr
     MediaEventController,
   ],
   providers: [
-    { provide: EVENT_FACTORY_TOKEN, useClass: EpisodeEvent },
+    { provide: EPISODE_EVENT_FACTORY, useClass: EpisodeEvent },
     { provide: APP_INTERCEPTOR, useClass: FormatResponse },
     { provide: OUTBOX_PATTERN_TOKEN, useClass: OutboxEventRepository },
     { provide: EPISODE_REPOSITORY, useClass: EpisodeRepository },
@@ -103,7 +101,6 @@ import { MediaEventController } from '@presentation/controllers/mediaEvent.contr
     { provide: ANIME_REPOSITORY, useClass: AnimeRepository },
     { provide: TRANSACTION_ROLLBACK_ERROR, useClass: PrismaUnitOfWork },
     { provide: ANIME_SEARCH_EVENT, useClass: AnimeSearch },
-    { provide: ANIME_EVENT_TOKEN, useClass: AnimeEventService },
     { provide: CATEGORY_REPOSITORY_TOKEN, useClass: CategoryRepository },
     RedisCache,
     PrismaService,

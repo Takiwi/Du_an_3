@@ -45,7 +45,7 @@ export class TranscodeVideoUseCase {
 
     // 5. emit event
     this.logger.debug('5. Start fine event');
-    const mediaAssetId = objectKey.split('/')[1]!;
+    const mediaAssetId = objectKey.split('/')[2]!;
 
     this.event.transcodingSuccessful(mediaAssetId, validationResult.value);
 

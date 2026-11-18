@@ -37,7 +37,7 @@ export class HandleTranscodingSuccessUseCase {
     });
 
     // 2. update Content-type in s3
-    const objectKey = `episode/${input.data.mediaAssetId}/origin.mp4`;
+    const objectKey = `videos/episode/${input.data.mediaAssetId}/origin.mp4`;
     await this.s3.updateContentType(objectKey, input.data.metadata.mimeType);
 
     return ok();

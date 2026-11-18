@@ -22,7 +22,7 @@ export class CreateAnimeUseCase {
   ) {}
 
   async execute(dto: CreateAnimeInput): Promise<Result<Anime, AppError>> {
-    const rawAnime = Anime.create(dto);
+    const rawAnime = Anime.create({ ...dto });
 
     if (rawAnime.isErr()) {
       return err(rawAnime.error);

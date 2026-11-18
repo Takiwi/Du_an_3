@@ -5,7 +5,6 @@ export interface CreateEpisodeInput {
 
 export interface UpdateEpisodeInput {
   title?: string | null;
-  episodeNumber?: number;
   videoMediaId?: string;
 }
 

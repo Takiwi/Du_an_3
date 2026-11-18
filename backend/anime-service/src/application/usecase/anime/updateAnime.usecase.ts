@@ -12,14 +12,14 @@ import {
   TRANSACTION_ROLLBACK_ERROR,
 } from '@application/ports/IUnitOfWork.port';
 import {
-  ANIME_EVENT_TOKEN,
-  type IAnimeEvent,
-} from '@application/ports/IAnimeEvent.port';
-import {
   CATEGORY_REPOSITORY_TOKEN,
   type ICategoryRepository,
 } from '@domain/repositories/ICategory.repository';
 import { Anime } from '@domain/entities/anime/anime.entity';
+import {
+  EPISODE_REPOSITORY,
+  type IEpisodeRepository,
+} from '@domain/repositories/IEpisode.repository';
 
 @Injectable()
 export class UpdateAnimeUseCase {
@@ -28,17 +28,17 @@ export class UpdateAnimeUseCase {
     private readonly animeRepository: IAnimeRepository,
     @Inject(CATEGORY_REPOSITORY_TOKEN)
     private readonly categoryRepository: ICategoryRepository,
+    @Inject(EPISODE_REPOSITORY)
+    private readonly episodeRepository: IEpisodeRepository,
     @Inject(TRANSACTION_ROLLBACK_ERROR)
     private readonly unitOfWork: IUnitOfWork,
-    @Inject(ANIME_EVENT_TOKEN)
-    private readonly animeEvent: IAnimeEvent,
   ) {}
 
   async execute(
     id: string,
     input: UpdateAnimeInput,
   ): Promise<Result<Anime, AppError>> {
-    // is anime existed
+    // 1. is anime existed
     const animeId = AnimeId.create(id);
 
     if (animeId.isErr()) return err(animeId.error);
@@ -49,12 +49,17 @@ export class UpdateAnimeUseCase {
       return err(new AppError('ANIME_NOT_FOUND', `Anime ${id} is not found`));
     }
 
-    // check business logic
-    const updateAnime = anime.update(input);
+    // 2. get number of episode
+    const episodes = await this.episodeRepository.countEpisodeByAnimeId(
+      anime.getId(),
+    );
+
+    // 3. check business logic
+    const updateAnime = anime.update({ ...input, episodes: episodes });
 
     if (updateAnime.isErr()) return err(updateAnime.error);
 
-    // update record
+    // 4. update record
     await this.unitOfWork.runInTransaction(async () => {
       await this.animeRepository.updateAnime(updateAnime.value);
     });
@@ -71,9 +76,6 @@ export class UpdateAnimeUseCase {
     }
 
     const categoriesName = categories.map((cate) => cate.getName());
-
-    // event
-    this.animeEvent.updated(updateAnime.value, categoriesName);
 
     return ok(anime);
   }

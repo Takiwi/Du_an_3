@@ -107,6 +107,10 @@ export class Episode {
   }
 
   update(props: UpdateEpisodeProps): Result<Episode, AppError> {
+    if (props.videoMediaId) {
+      props.status = 'PROCESSING';
+    }
+
     const updateData = Object.assign(this, props);
 
     const newEpisode = Episode.create({

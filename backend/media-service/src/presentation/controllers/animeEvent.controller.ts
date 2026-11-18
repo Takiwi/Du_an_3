@@ -3,9 +3,11 @@ import { Controller } from '@nestjs/common';
 import { Ctx, EventPattern, Payload, RmqContext } from '@nestjs/microservices';
 import {
   ANIME_SERVICE_EVENT,
+  type DeletedAnimeEvent,
   deletedEpisodeEvent,
   RabbitMqService,
   type DeletedEpisodeEvent,
+  deletedAnimeEvent,
 } from '@packages/messaging';
 
 @Controller()
@@ -34,6 +36,41 @@ export class AnimeEventController {
     if (result.isErr()) {
       this.rabbitMqService.nack(context);
       return;
+    }
+
+    this.rabbitMqService.ack(context);
+  }
+
+  @EventPattern(ANIME_SERVICE_EVENT.ANIME_DELETED)
+  async deleteAnime(
+    @Payload() event: DeletedAnimeEvent,
+    @Ctx() context: RmqContext,
+  ) {
+    const payload = deletedAnimeEvent.safeParse(event);
+
+    if (payload.error) {
+      this.rabbitMqService.nack(context);
+      return;
+    }
+
+    const rawDate = payload.data.data;
+
+    if (rawDate.banner) {
+      const result = await this.deleteMediaAssetUsecase.execute(rawDate.banner);
+
+      if (result.isErr()) {
+        this.rabbitMqService.nack(context);
+        return;
+      }
+    }
+
+    if (rawDate.poster) {
+      const result = await this.deleteMediaAssetUsecase.execute(rawDate.poster);
+
+      if (result.isErr()) {
+        this.rabbitMqService.nack(context);
+        return;
+      }
     }
 
     this.rabbitMqService.ack(context);

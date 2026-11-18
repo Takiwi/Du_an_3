@@ -33,6 +33,16 @@ export class MediaAsset {
     gif: 'image/gif',
   };
 
+  private static readonly MIME_TO_EXT: Record<string, string> = {
+    'video/mp4': 'mp4',
+    'video/quicktime': 'mov',
+    'video/webm': 'webm',
+    'image/jpeg': 'jpg',
+    'image/png': 'png',
+    'image/webp': 'webp',
+    'image/gif': 'gif',
+  };
+
   private static readonly ALLOWED_VIDEO_MIMETYPES = [
     'video/mp4',
     'video/quicktime',
@@ -129,7 +139,10 @@ export class MediaAsset {
     if (ownerId.isErr()) return err(ownerId.error);
 
     const id = MediaAssetId.createId();
-    const originalObjectKey = `episode/${id.toString()}/origin.mp4`;
+    const originalObjectKey =
+      props.mediaType === 'VIDEO'
+        ? `videos/episode/${id.toString()}/origin.mp4`
+        : `images/${props.purpose.toLowerCase()}/${id.toString()}/origin.${this.MIME_TO_EXT[props.mimeType] ?? 'jpg'}`;
 
     return ok(
       new MediaAsset(

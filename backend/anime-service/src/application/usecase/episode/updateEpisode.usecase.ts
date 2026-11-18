@@ -40,6 +40,7 @@ export class UpdateEpisodeUseCase {
     const updateProps = Object.fromEntries(
       Object.entries(input).filter(([, value]) => value !== undefined),
     );
+
     const episode = isExisted.update(updateProps);
 
     if (episode.isErr()) return err(episode.error);

@@ -3,9 +3,10 @@ import { AppError } from '@packages/pattern';
 import { err, ok, Result } from 'neverthrow';
 
 export function getVideoId(objectKey: string): Result<string, AppError> {
-  const [, id, fileName, ...rest] = objectKey.split('/');
+  const [prefix, category, id, fileName, ...rest] = objectKey.split('/');
   if (
-    objectKey.startsWith('episode/') &&
+    prefix === 'videos' &&
+    category === 'episode' &&
     id &&
     /^[0-9a-f-]{36}$/i.test(id) &&
     fileName === 'origin.mp4' &&

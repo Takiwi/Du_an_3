@@ -32,6 +32,8 @@ export const createdAnimeSchema = z.object({
   rating: z.number(),
   description: z.string(),
   releaseDate: z.coerce.date().nullable(),
+  poster: z.uuidv4().nullable(),
+  banner: z.uuidv4().nullable(),
 });
 
 // 1. created anime
@@ -46,7 +48,7 @@ export type UpdatedAnimeEvent = z.infer<typeof updatedAnimeEvent>;
 
 // 3. deleted anime
 export const deletedAnimeEvent = createEventSchema(
-  createdAnimeSchema.pick({ id: true }),
+  createdAnimeSchema.pick({ id: true, poster: true, banner: true }),
 );
 export type DeletedAnimeEvent = z.infer<typeof deletedAnimeEvent>;
 

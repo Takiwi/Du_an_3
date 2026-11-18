@@ -1,5 +1,5 @@
-export const EVENT_FACTORY_TOKEN = 'IEventFactory';
+export const EPISODE_EVENT_FACTORY = 'IEpisodeEventFactory';
 
-export interface IEventFactory {
+export interface IEpisodeEventFactory {
   deletedEpisodeEventMapper(episodeId: string): object;
 }

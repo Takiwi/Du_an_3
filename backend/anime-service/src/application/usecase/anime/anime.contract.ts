@@ -13,7 +13,10 @@ export interface CreateAnimeInput {
   description: string | null;
 }
 
-export type UpdateAnimeInput = Partial<CreateAnimeInput>;
+export type UpdateAnimeInput = Partial<CreateAnimeInput> & {
+  banner?: string | null;
+  poster?: string | null;
+};
 
 export interface AnimeWithFranchiseInput extends CreateAnimeInput {
   franchiseName: string | null;

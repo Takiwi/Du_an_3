@@ -114,6 +114,16 @@ export class AnimeRepository implements IAnimeRepository {
         studio: anime.getStudio(),
         views: anime.getViews(),
         description: anime.getDescription()?.getValue(),
+        banner: anime.getBanner()?.toString(),
+        poster: anime.getPoster()?.toString(),
+        type: anime.getType(),
+        categories: {
+          create: anime.getCategories().map((category) => ({
+            category: {
+              connect: { id: category.toString() },
+            },
+          })),
+        },
       },
     });
   }

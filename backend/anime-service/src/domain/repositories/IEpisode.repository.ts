@@ -12,6 +12,8 @@ export interface IEpisodeRepository {
 
   findById(episodeId: EpisodeId): Promise<Episode | null>;
 
+  countEpisodeByAnimeId(animeId: AnimeId): Promise<number>;
+
   findByVideoMediaId(videoMediaId: string): Promise<Episode | null>;
 
   insertEpisode(episode: Episode, animeId: AnimeId): Promise<void>;

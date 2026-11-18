@@ -14,6 +14,12 @@ export class EpisodeRepository implements IEpisodeRepository {
     private readonly prismaTransaction: PrismaTransaction,
   ) {}
 
+  async countEpisodeByAnimeId(animeId: AnimeId): Promise<number> {
+    return await this.client.episode.count({
+      where: { animeId: animeId.toString() },
+    });
+  }
+
   async findByVideoMediaId(videoMediaId: string): Promise<Episode | null> {
     const result = await this.client.episode.findUnique({
       where: { videoMediaId },

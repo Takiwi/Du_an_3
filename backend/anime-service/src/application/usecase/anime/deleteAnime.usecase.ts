@@ -1,7 +1,7 @@
 import {
-  ANIME_EVENT_TOKEN,
-  type IAnimeEvent,
-} from '@application/ports/IAnimeEvent.port';
+  ANIME_EVENT_FACTORY,
+  type IAnimeEventFactory,
+} from '@application/ports/IAnimeEventFactory.port';
 import {
   type IUnitOfWork,
   TRANSACTION_ROLLBACK_ERROR,
@@ -10,8 +10,13 @@ import {
   ANIME_REPOSITORY,
   type IAnimeRepository,
 } from '@domain/repositories/IAnime.repository';
+import {
+  type IOutboxEventRepository,
+  OUTBOX_PATTERN_TOKEN,
+} from '@domain/repositories/IOutbox.repository';
 import { AnimeId } from '@domain/value-objects/animeId.vo';
 import { Inject, Injectable } from '@nestjs/common';
+import { ANIME_SERVICE_EVENT } from '@packages/messaging';
 import { AppError } from '@packages/pattern';
 import { err, ok, Result } from 'neverthrow';
 
@@ -22,8 +27,10 @@ export class DeleteAnimeUseCase {
     private readonly animeRepository: IAnimeRepository,
     @Inject(TRANSACTION_ROLLBACK_ERROR)
     private readonly unitOfWork: IUnitOfWork,
-    @Inject(ANIME_EVENT_TOKEN)
-    private readonly animeEvent: IAnimeEvent,
+    @Inject(OUTBOX_PATTERN_TOKEN)
+    private readonly outboxEvent: IOutboxEventRepository,
+    @Inject(ANIME_EVENT_FACTORY)
+    private readonly animeEventFactory: IAnimeEventFactory,
   ) {}
 
   async execute(id: string): Promise<Result<void, AppError>> {
@@ -40,9 +47,25 @@ export class DeleteAnimeUseCase {
     // delete anime and anime relation
     await this.unitOfWork.runInTransaction(async () => {
       await this.animeRepository.deleteAnimeById(animeId.value);
-    });
 
-    this.animeEvent.deleted(anime.getId().toString());
+      // outbox pattern
+      if (anime.getBanner() || anime.getPoster()) {
+        const payload = this.animeEventFactory.deletedAnimeEvent(
+          animeId.value,
+          anime.getPoster(),
+          anime.getBanner(),
+        );
+
+        await this.outboxEvent.insertOutbox(
+          {
+            aggregateId: anime.getId().toString(),
+            aggregateType: 'Anime',
+            eventType: ANIME_SERVICE_EVENT.ANIME_DELETED,
+          },
+          payload,
+        );
+      }
+    });
 
     return ok();
   }

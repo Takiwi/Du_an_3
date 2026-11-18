@@ -12,6 +12,7 @@ import { AnimeId } from '@domain/value-objects/animeId.vo';
 import { CategoryId } from '@domain/value-objects/categoryId.vo';
 import { ReleaseSchedule } from '@domain/value-objects/releaseSchedule.vo';
 import { Description } from '@domain/value-objects/description.vo';
+import { AssetId } from '@domain/value-objects/assetId.vo';
 
 export class Anime {
   private readonly id: AnimeId;
@@ -26,6 +27,8 @@ export class Anime {
   private rating: number;
   private isPublished: boolean;
   private description: Description | null;
+  private banner: AssetId | null;
+  private poster: AssetId | null;
 
   private constructor(
     id: AnimeId,
@@ -40,6 +43,8 @@ export class Anime {
     rating: number,
     isPublished: boolean,
     description: Description | null,
+    banner: AssetId | null,
+    poster: AssetId | null,
   ) {
     this.id = id;
     this.title = title.toLowerCase();
@@ -53,11 +58,11 @@ export class Anime {
     this.rating = rating;
     this.isPublished = isPublished;
     this.description = description;
+    this.banner = banner;
+    this.poster = poster;
   }
 
   static create(props: FullAnime): Result<Anime, AppError> {
-    const id = AnimeId.createId();
-
     const combined = Result.combine([
       ReleaseSchedule.create(props.season, props.releaseDate),
       Description.create(props.description),
@@ -82,9 +87,56 @@ export class Anime {
       return err(new AppError('INVALID_TYPE', `Invalid type ${props.type}`));
     }
 
+    let banner: AssetId | null = null;
+    if (props.banner) {
+      const result = AssetId.create(props.banner);
+
+      if (result.isErr()) {
+        return err(result.error);
+      }
+
+      banner = result.value;
+    }
+
+    let poster: AssetId | null = null;
+    if (props.poster) {
+      const result = AssetId.create(props.poster);
+
+      if (result.isErr()) {
+        return err(result.error);
+      }
+
+      poster = result.value;
+    }
+
+    const id = props.id ? AnimeId.create(props.id) : AnimeId.createId();
+
+    if (id instanceof AnimeId) {
+      return ok(
+        new Anime(
+          id,
+          props.title,
+          props.author,
+          props.studio,
+          releaseSchedule,
+          categoryIds,
+          props.status as Status,
+          props.type as Types,
+          props.views,
+          props.rating,
+          props.isPublished,
+          description,
+          banner,
+          poster,
+        ),
+      );
+    }
+
+    if (id.isErr()) return err(id.error);
+
     return ok(
       new Anime(
-        id,
+        id.value,
         props.title,
         props.author,
         props.studio,
@@ -96,6 +148,8 @@ export class Anime {
         props.rating,
         props.isPublished,
         description,
+        banner,
+        poster,
       ),
     );
   }
@@ -107,7 +161,9 @@ export class Anime {
     const defaultRating = 0;
     const defaultCategories = [];
     const defaultIsPublic = false;
-    const description = null;
+    const defaultDescription = null;
+    const defaultPoster = null;
+    const defaultBanner = null;
 
     const id = AnimeId.createId();
 
@@ -126,7 +182,9 @@ export class Anime {
         defaultView,
         defaultRating,
         defaultIsPublic,
-        description,
+        defaultDescription,
+        defaultBanner,
+        defaultPoster,
       ),
     );
   }
@@ -144,6 +202,8 @@ export class Anime {
     );
 
     const description = Description.reconstitute(props.description);
+    const banner = props.banner ? AssetId.reconstitute(props.banner) : null;
+    const poster = props.poster ? AssetId.reconstitute(props.poster) : null;
 
     return new Anime(
       id,
@@ -158,50 +218,62 @@ export class Anime {
       props.rating,
       props.isPublished,
       description,
+      banner,
+      poster,
     );
   }
 
   update(props: AnimeUpdateProps): Result<Anime, AppError> {
-    // check release date
-    if (props.releaseDate) {
-      if (props.season) {
-        const releaseSchedule = ReleaseSchedule.create(
-          props.season,
-          props.releaseDate,
-        );
-
-        if (releaseSchedule.isErr()) return err(releaseSchedule.error);
-
-        this.changeReleaseSchedule(releaseSchedule.value);
-      }
-
-      const releaseSchedule = ReleaseSchedule.create(
-        this.getReleaseSchedule().getSeason(),
-        props.releaseDate,
+    const targetType = (props.type ?? this.type) as Types;
+    if (
+      targetType === 'MOVIE' &&
+      props.episodes !== undefined &&
+      props.episodes > 1
+    ) {
+      return err(
+        new AppError(
+          'UPDATE_MOVIE_CONFLICT',
+          'Anime currently has more than one episode',
+        ),
       );
-
-      if (releaseSchedule.isErr()) return err(releaseSchedule.error);
     }
 
-    // check categories
-    if (props.categories) {
-      const categoryIds = Result.combine(
-        props.categories.map((cate) => CategoryId.create(cate)),
-      );
+    const newAnime = Anime.create({
+      id: this.id.toString(),
+      title: props.title ?? this.title,
+      author: props.author ?? this.author,
+      studio: props.studio ?? this.studio,
+      season: props.season ?? this.releaseSchedule.getSeason(),
+      releaseDate:
+        props.releaseDate !== undefined
+          ? props.releaseDate
+          : this.releaseSchedule.getReleaseDate(),
+      categories:
+        props.categories !== undefined
+          ? props.categories
+          : this.categories.map((c) => c.toString()),
+      status: props.status ?? this.status,
+      type: targetType,
+      views: props.views ?? this.views,
+      rating: props.rating ?? this.rating,
+      isPublished: props.isPublished ?? this.isPublished,
+      description:
+        props.description !== undefined
+          ? props.description
+          : (this.description?.getValue() ?? null),
+      banner:
+        props.banner !== undefined
+          ? props.banner
+          : (this.banner?.toString() ?? null),
+      poster:
+        props.poster !== undefined
+          ? props.poster
+          : (this.poster?.toString() ?? null),
+    });
 
-      if (categoryIds.isErr()) return err(categoryIds.error);
-    }
+    if (newAnime.isErr()) return err(newAnime.error);
 
-    // check description
-    if (props.description) {
-      const description = Description.create(props.description);
-
-      if (description.isErr()) return err(description.error);
-    }
-
-    const animeUpdate = Object.assign(this, props);
-
-    return ok(animeUpdate);
+    return ok(newAnime.value);
   }
 
   getId() {
@@ -262,5 +334,13 @@ export class Anime {
 
   changeDescription(description: Description | null) {
     this.description = description;
+  }
+
+  getPoster() {
+    return this.poster;
+  }
+
+  getBanner() {
+    return this.banner;
   }
 }

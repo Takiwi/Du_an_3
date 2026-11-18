@@ -1,8 +1,4 @@
 import {
-  EVENT_FACTORY_TOKEN,
-  type IEventFactory,
-} from '@application/ports/IEventFactory.port';
-import {
   type IUnitOfWork,
   TRANSACTION_ROLLBACK_ERROR,
 } from '@application/ports/IUnitOfWork.port';
@@ -19,6 +15,10 @@ import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '@packages/pattern';
 import { err, ok, Result } from 'neverthrow';
 import { ANIME_SERVICE_EVENT } from '@packages/messaging';
+import {
+  EPISODE_EVENT_FACTORY,
+  type IEpisodeEventFactory,
+} from '@application/ports/IEventFactory.port';
 
 @Injectable()
 export class DeleteEpisodeUseCase {
@@ -29,7 +29,8 @@ export class DeleteEpisodeUseCase {
     private readonly unitOfWork: IUnitOfWork,
     @Inject(OUTBOX_PATTERN_TOKEN)
     private readonly outboxEvent: IOutboxEventRepository,
-    @Inject(EVENT_FACTORY_TOKEN) private readonly eventFactory: IEventFactory,
+    @Inject(EPISODE_EVENT_FACTORY)
+    private readonly episodeEventFactory: IEpisodeEventFactory,
   ) {}
 
   async execute(episodeId: string): Promise<Result<void, AppError>> {
@@ -55,7 +56,7 @@ export class DeleteEpisodeUseCase {
       if (mediaVideoId) {
         // event wrapper
         const payload =
-          this.eventFactory.deletedEpisodeEventMapper(mediaVideoId);
+          this.episodeEventFactory.deletedEpisodeEventMapper(mediaVideoId);
 
         await this.outboxEvent.insertOutbox(
           {

@@ -1,4 +1,4 @@
-import { IEventFactory } from '@application/ports/IEventFactory.port';
+import { IEpisodeEventFactory } from '@application/ports/IEventFactory.port';
 import {
   ANIME_SERVICE_EVENT,
   ANIME_SERVICE_EVENT_VERSION,
@@ -7,7 +7,7 @@ import {
 import { AppError } from '@packages/pattern';
 import { randomUUID } from 'crypto';
 
-export class EpisodeEvent implements IEventFactory {
+export class EpisodeEvent implements IEpisodeEventFactory {
   deletedEpisodeEventMapper = (mediaVideoId: string) => {
     const envelope = this.enveloper(ANIME_SERVICE_EVENT.EPISODE_DELETE);
 

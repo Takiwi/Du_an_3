@@ -2,6 +2,7 @@ export type Status = 'COMING_SOON' | 'CURRENT_SHOWING' | 'COMPLETED';
 export type Types = 'TV_SHOW' | 'MOVIE' | 'OVE' | 'SPECIAL';
 
 export interface BaseAnime {
+  id?: string;
   title: string;
   season: string;
   author: string[];
@@ -16,10 +17,14 @@ export interface FullAnime extends BaseAnime {
   isPublished: boolean;
   releaseDate: Date | null;
   description: string | null;
+  banner?: string | null;
+  poster?: string | null;
 }
 
 export interface PureAnime extends FullAnime {
   id: string;
 }
 
-export type AnimeUpdateProps = Partial<FullAnime>;
+export type AnimeUpdateProps = Partial<FullAnime> & {
+  episodes?: number;
+};
