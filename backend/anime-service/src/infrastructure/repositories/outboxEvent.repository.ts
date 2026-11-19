@@ -17,7 +17,11 @@ export class OutboxEventRepository implements IOutboxEventRepository {
   async updateStatusOutboxEvent(id: string, status: string): Promise<void> {
     await this.client.outboxEvent.update({
       where: { id },
-      data: { status: status as OutboxStatus },
+      data: {
+        status: status as OutboxStatus,
+        publishedAt: status === 'PUBLISHED' ? new Date() : undefined,
+        lastError: null,
+      },
     });
   }
 
@@ -25,7 +29,7 @@ export class OutboxEventRepository implements IOutboxEventRepository {
     await this.client.outboxEvent.update({
       where: { id },
       data: {
-        attempts: 1,
+        attempts: { increment: 1 },
         nextAttemptAt: new Date(Date.now() + 5000),
         lastError: error,
       },
@@ -36,7 +40,10 @@ export class OutboxEventRepository implements IOutboxEventRepository {
     { eventId: string; eventType: string; payload: unknown }[]
   > {
     const results = await this.client.outboxEvent.findMany({
-      where: { status: 'PENDING' },
+      where: {
+        status: 'PENDING',
+        nextAttemptAt: { lte: new Date() },
+      },
       select: { id: true, eventType: true, payload: true },
       orderBy: { createdAt: 'asc' },
       take: 50,
@@ -55,7 +62,7 @@ export class OutboxEventRepository implements IOutboxEventRepository {
         aggregateId: event.aggregateId,
         aggregateType: event.aggregateType,
         eventType: event.eventType,
-        payload: JSON.stringify(payload),
+        payload: payload as any,
         status: 'PENDING',
       },
     });

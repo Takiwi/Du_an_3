@@ -24,6 +24,7 @@ import {
   type IEventFactory,
 } from '@application/ports/IEventFactory.port';
 import { getMediaUploadedRoutingKey } from '@packages/messaging';
+import { ProcessImageUseCase } from './processImage.usecase';
 
 @Injectable()
 export class HandlerUploadedUseCase {
@@ -38,6 +39,7 @@ export class HandlerUploadedUseCase {
     private readonly fileType: IFileType,
     @Inject(S3_TOKEN) private readonly s3: IS3,
     @Inject(EVENT_FACTORY_TOKEN) private readonly eventFactory: IEventFactory,
+    private readonly processImageUseCase: ProcessImageUseCase,
   ) {}
 
   async execute(objectKey: string) {
@@ -96,11 +98,31 @@ export class HandlerUploadedUseCase {
     // 4. get object size
     const objectSize = await this.s3.getObjectSize(objectKey);
 
-    // 5. update media asset status
+    if (media.getMediaType() === 'IMAGE') {
+      await this.mediaAssetRepository.changeSizeAndStatusToUploaded(
+        media.getId(),
+        BigInt(objectSize),
+      );
+
+      const fullBufferResult = await this.s3.getFullBufferObjectKey(objectKey);
+      if (fullBufferResult.isErr()) return err(fullBufferResult.error);
+
+      return await this.processImageUseCase.execute(
+        media,
+        fullBufferResult.value,
+      );
+    }
+
+    // 5. For VIDEO: update status to PROCESSING and emit outbox event
     const result = await this.unitOfWork.runInTransaction(async () => {
       await this.mediaAssetRepository.changeSizeAndStatusToUploaded(
         media.getId(),
         BigInt(objectSize),
+      );
+
+      await this.mediaAssetRepository.updateMediaAssetStatus(
+        media.getId(),
+        'PROCESSING',
       );
 
       // 5.1 check payload

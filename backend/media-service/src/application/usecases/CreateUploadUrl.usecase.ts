@@ -1,4 +1,8 @@
-import { type IS3, S3_TOKEN } from '@application/ports/IS3.port';
+import {
+  CreateUploadUrlOutput,
+  type IS3,
+  S3_TOKEN,
+} from '@application/ports/IS3.port';
 import {
   type IUnitOfWork,
   TRANSACTION_ROLLBACK_ERROR,
@@ -14,7 +18,7 @@ import { err, ok, Result } from 'neverthrow';
 import { CreateUploadUrlInput } from './usecase.contract';
 
 @Injectable()
-export class CreateUploadImageUrlUseCase {
+export class CreateUploadUrlUseCase {
   constructor(
     @Inject(MEDIA_ASSET_TOKEN)
     private readonly mediaAssetRepository: IMediaAssetRepository,
@@ -25,7 +29,7 @@ export class CreateUploadImageUrlUseCase {
 
   async execute(
     input: CreateUploadUrlInput,
-  ): Promise<Result<string, AppError>> {
+  ): Promise<Result<CreateUploadUrlOutput, AppError>> {
     // 1. create entity
     const media = MediaAsset.createDefaultMediaAsset(
       input.mediaType,
@@ -42,6 +46,15 @@ export class CreateUploadImageUrlUseCase {
     });
 
     // 3. get url
+    if (media.value.getMediaType() === 'VIDEO') {
+      const uploadUrl = await this.s3.createUploadVideoUrl(
+        result.getOriginalObjectKey(),
+        result.getMimeType(),
+      );
+
+      return ok(uploadUrl);
+    }
+
     const uploadUrl = await this.s3.createUploadImageUrl(
       result.getOriginalObjectKey(),
       result.getMimeType(),

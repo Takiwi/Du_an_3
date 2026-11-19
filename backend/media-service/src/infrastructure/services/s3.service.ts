@@ -13,7 +13,6 @@ import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
 import { err, ok, Result } from 'neverthrow';
 import { AppError } from '@packages/pattern';
 import { InfrastructureErrorCode } from '../errors/infrastructure.error';
-import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 
 @Injectable()
 export class S3Service implements IS3, OnModuleInit {
@@ -27,18 +26,23 @@ export class S3Service implements IS3, OnModuleInit {
   async createUploadImageUrl(
     objectKey: string,
     contentType: string,
-  ): Promise<string> {
-    const command = new PutObjectCommand({
+  ): Promise<CreateUploadUrlOutput> {
+    const presignedPost = await createPresignedPost(this.s3, {
       Bucket: this.bucketName,
       Key: objectKey,
-      ContentType: contentType,
+      Fields: { 'Content-Type': contentType },
+      Conditions: [
+        ['content-length-range', 1, 10 * 1024 * 1024], // Giới hạn ảnh 1 byte - 10MB
+        ['eq', '$Content-Type', contentType],
+      ],
+      Expires: 300,
     });
-
-    const uploadUrl = await getSignedUrl(this.s3, command, {
+    return {
+      uploadUrl: presignedPost.url,
+      fields: presignedPost.fields,
+      objectKey,
       expiresIn: 300,
-    });
-
-    return uploadUrl;
+    };
   }
 
   async updateContentType(
@@ -68,6 +72,43 @@ export class S3Service implements IS3, OnModuleInit {
     await this.s3.send(
       new DeleteObjectCommand({ Key: objectKey, Bucket: this.bucketName }),
     );
+  }
+
+  async uploadBuffer(
+    objectKey: string,
+    buffer: Buffer,
+    contentType: string,
+  ): Promise<void> {
+    await this.s3.send(
+      new PutObjectCommand({
+        Bucket: this.bucketName,
+        Key: objectKey,
+        Body: buffer,
+        ContentType: contentType,
+      }),
+    );
+  }
+
+  async getFullBufferObjectKey(
+    objectKey: string,
+  ): Promise<Result<Buffer, AppError>> {
+    const command = new GetObjectCommand({
+      Bucket: this.bucketName,
+      Key: objectKey,
+    });
+
+    const request = await this.s3.send(command);
+
+    if (!request.Body) {
+      return err(
+        new AppError(
+          InfrastructureErrorCode.OBJECT_NOT_FOUND,
+          `Object (${objectKey}) is not found`,
+        ),
+      );
+    }
+
+    return ok(Buffer.from(await request.Body.transformToByteArray()));
   }
 
   async getBufferObjectKey(

@@ -16,12 +16,22 @@ export interface IS3 {
     contentType: string,
   ): Promise<CreateUploadUrlOutput>;
 
-  createUploadImageUrl(objectKey: string, contentType: string): Promise<string>;
+  createUploadImageUrl(
+    objectKey: string,
+    contentType: string,
+  ): Promise<CreateUploadUrlOutput>;
 
   getBufferObjectKey(objectKey: string): Promise<Result<Buffer, AppError>>;
+  getFullBufferObjectKey(objectKey: string): Promise<Result<Buffer, AppError>>;
   getObjectSize(objectKey: string): Promise<number>;
 
   deleteObject(objectKey: string): Promise<void>;
+
+  uploadBuffer(
+    objectKey: string,
+    buffer: Buffer,
+    contentType: string,
+  ): Promise<void>;
 
   updateContentType(objectKey: string, contentType: string): Promise<void>;
 }

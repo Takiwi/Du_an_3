@@ -1,6 +1,9 @@
+import { Status } from '@domain/entities/mediaAsset.contract';
 import { MediaAsset } from '@domain/entities/mediaAsset.entity';
 import { IMediaAssetRepository } from '@domain/repositories/IMediaAsset.repository';
 import { MediaAssetId } from '@domain/value-objects/mediaAssetId.vo';
+import { OwnerId } from '@domain/value-objects/ownerId.vo';
+import { PURPOSE, STATUS } from '@generated/prisma/enums';
 import { PrismaService } from '@infrastructure/database/prisma.database';
 import { PrismaTransaction } from '@infrastructure/services/prisma-transaction-context.service';
 import { Injectable } from '@nestjs/common';
@@ -11,6 +14,50 @@ export class MediaAssetRepository implements IMediaAssetRepository {
     private readonly prisma: PrismaService,
     private readonly prismaTransaction: PrismaTransaction,
   ) {}
+
+  async findByOwnerIdAndPurposeAndStatus(
+    ownerId: OwnerId,
+    purpose: string,
+    status: string,
+  ): Promise<MediaAsset | null> {
+    const result = await this.client.mediaAsset.findFirst({
+      where: {
+        ownerId: ownerId.toString(),
+        purpose: purpose as PURPOSE,
+        status: status as STATUS,
+      },
+    });
+
+    return result ? MediaAsset.reconstitute(result) : null;
+  }
+
+  async findActiveAssetByOwnerAndPurpose(
+    ownerId: OwnerId,
+    purpose: string,
+    excludeId?: MediaAssetId,
+  ): Promise<MediaAsset | null> {
+    const result = await this.client.mediaAsset.findFirst({
+      where: {
+        ownerId: ownerId.toString(),
+        purpose: purpose as PURPOSE,
+        status: 'READY',
+        ...(excludeId ? { id: { not: excludeId.toString() } } : {}),
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    return result ? MediaAsset.reconstitute(result) : null;
+  }
+
+  async updateMediaAssetStatus(
+    mediaAssetId: MediaAssetId,
+    status: Status,
+  ): Promise<void> {
+    await this.client.mediaAsset.update({
+      where: { id: mediaAssetId.toString() },
+      data: { status },
+    });
+  }
 
   async deleteMediaAsset(mediaAssetId: MediaAssetId): Promise<void> {
     await this.client.mediaAsset.delete({

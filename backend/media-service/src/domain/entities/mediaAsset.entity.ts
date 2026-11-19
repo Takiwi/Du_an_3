@@ -106,9 +106,14 @@ export class MediaAsset {
     }
 
     if (
-      !['UPLOADED', 'UPLOADING', 'PROCESSING', 'READY', 'FAILED'].includes(
-        props.status,
-      )
+      ![
+        'UPLOADED',
+        'UPLOADING',
+        'PROCESSING',
+        'READY',
+        'FAILED',
+        'DELETING',
+      ].includes(props.status)
     ) {
       return err(
         new AppError(
@@ -138,15 +143,39 @@ export class MediaAsset {
 
     if (ownerId.isErr()) return err(ownerId.error);
 
-    const id = MediaAssetId.createId();
+    const id = props.id
+      ? MediaAssetId.create(props.id)
+      : MediaAssetId.createId();
+
+    if (id instanceof MediaAssetId) {
+      const originalObjectKey =
+        props.mediaType === 'VIDEO'
+          ? `videos/episode/${id.toString()}/origin.mp4`
+          : `images/${props.purpose.toLowerCase()}/${id.toString()}/origin.${this.MIME_TO_EXT[props.mimeType] ?? 'jpg'}`;
+
+      return ok(
+        new MediaAsset(
+          id,
+          props.mediaType as MediaType,
+          props.purpose as Purpose,
+          props.status as Status,
+          originalObjectKey,
+          props.mimeType,
+          ownerId.value,
+        ),
+      );
+    }
+
+    if (id.isErr()) return err(id.error);
+
     const originalObjectKey =
       props.mediaType === 'VIDEO'
-        ? `videos/episode/${id.toString()}/origin.mp4`
-        : `images/${props.purpose.toLowerCase()}/${id.toString()}/origin.${this.MIME_TO_EXT[props.mimeType] ?? 'jpg'}`;
+        ? `videos/episode/${id.value.toString()}/origin.mp4`
+        : `images/${props.purpose.toLowerCase()}/${id.value.toString()}/origin.${this.MIME_TO_EXT[props.mimeType] ?? 'jpg'}`;
 
     return ok(
       new MediaAsset(
-        id,
+        id.value,
         props.mediaType as MediaType,
         props.purpose as Purpose,
         props.status as Status,
@@ -233,9 +262,14 @@ export class MediaAsset {
 
     if (
       mediaAsset.status &&
-      !['UPLOADED', 'UPLOADING', 'PROCESSING', 'READY', 'FAILED'].includes(
-        mediaAsset.status,
-      )
+      ![
+        'UPLOADED',
+        'UPLOADING',
+        'PROCESSING',
+        'READY',
+        'FAILED',
+        'DELETING',
+      ].includes(mediaAsset.status)
     ) {
       this.status = mediaAsset.status as Status;
     }

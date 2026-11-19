@@ -18,10 +18,6 @@ import {
   CATEGORY_REPOSITORY_TOKEN,
   type ICategoryRepository,
 } from '@domain/repositories/ICategory.repository';
-import {
-  ANIME_EVENT_TOKEN,
-  type IAnimeEvent,
-} from '@application/ports/IAnimeEvent.port';
 
 @Injectable()
 export class CreateAnimeWithFranchiseUseCase {
@@ -35,8 +31,6 @@ export class CreateAnimeWithFranchiseUseCase {
     private readonly categoryRepository: ICategoryRepository,
     @Inject(TRANSACTION_ROLLBACK_ERROR)
     private readonly unitOfWork: IUnitOfWork,
-    @Inject(ANIME_EVENT_TOKEN)
-    private readonly animeEvent: IAnimeEvent,
   ) {}
 
   async execute(
@@ -95,7 +89,7 @@ export class CreateAnimeWithFranchiseUseCase {
 
     const categoriesName = categories.map((cate) => cate.getName());
 
-    this.animeEvent.created(result.value, categoriesName, input.description);
+    // event
 
     return ok(result.value);
   }

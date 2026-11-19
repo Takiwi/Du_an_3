@@ -35,16 +35,14 @@ export class OutboxPublisher {
 
       for (const event of events) {
         try {
-          await this.unitOfWork.runInTransaction(async () => {
-            await lastValueFrom(
-              this.rabbitClient.emit(event.eventType, event.payload),
-            );
+          await lastValueFrom(
+            this.rabbitClient.emit(event.eventType, event.payload),
+          );
 
-            await this.outboxEventRepository.updateStatusOutboxEvent(
-              event.eventId,
-              'PUBLISHED',
-            );
-          });
+          await this.outboxEventRepository.updateStatusOutboxEvent(
+            event.eventId,
+            'PUBLISHED',
+          );
         } catch (error) {
           await this.outboxEventRepository.updateAttemptOutboxEvent(
             event.eventId,

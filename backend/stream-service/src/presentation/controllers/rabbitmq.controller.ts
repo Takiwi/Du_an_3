@@ -27,6 +27,17 @@ export class RabbitMqController {
     const media = uploadedMediaEvent.safeParse(data);
 
     if (media.error) {
+      this.logger.error(
+        `Validation failed for EPISODE_VIDEO_UPLOADED event: ${media.error.message}`,
+        new Error(media.error.message),
+        {
+          receivedData:
+            typeof data === 'object'
+              ? (data as Record<string, unknown>)
+              : { data },
+          issues: media.error.issues,
+        },
+      );
       this.rabbitMqService.nack(context);
       return;
     }

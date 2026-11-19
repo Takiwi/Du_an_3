@@ -53,10 +53,10 @@ export class FranchiseRepository implements IFranchiseRepository {
       data: {
         name: franchise.getName(),
         animes: {
-          connect: franchise.getAnime().map((anime) => ({
-            animeId_franchiseId: {
-              animeId: anime.toString(),
-              franchiseId: franchise.getId().toString(),
+          deleteMany: {},
+          create: franchise.getAnime().map((animeId) => ({
+            anime: {
+              connect: { id: animeId.toString() },
             },
           })),
         },

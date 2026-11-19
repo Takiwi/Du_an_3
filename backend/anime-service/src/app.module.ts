@@ -58,6 +58,8 @@ import { FormatResponse } from '@presentation/interceptors/formatResponse.interc
 import { EpisodeEvent } from '@infrastructure/mappers/episodeEvent.mapper';
 import { MediaEventController } from '@presentation/controllers/mediaEvent.controller';
 import { EPISODE_EVENT_FACTORY } from '@application/ports/IEventFactory.port';
+import { AnimeEvent } from '@infrastructure/mappers/animeEvent.mapper';
+import { ANIME_EVENT_FACTORY } from '@application/ports/IAnimeEventFactory.port';
 
 @Module({
   imports: [
@@ -92,6 +94,7 @@ import { EPISODE_EVENT_FACTORY } from '@application/ports/IEventFactory.port';
     MediaEventController,
   ],
   providers: [
+    { provide: ANIME_EVENT_FACTORY, useClass: AnimeEvent },
     { provide: EPISODE_EVENT_FACTORY, useClass: EpisodeEvent },
     { provide: APP_INTERCEPTOR, useClass: FormatResponse },
     { provide: OUTBOX_PATTERN_TOKEN, useClass: OutboxEventRepository },

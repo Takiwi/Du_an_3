@@ -48,6 +48,8 @@ export class AnimeRepository implements IAnimeRepository {
         status: anime.getStatus(),
         views: anime.getViews(),
         description: anime.getDescription()?.getValue(),
+        poster: anime.getPoster()?.toString(),
+        banner: anime.getBanner()?.toString(),
         franchises: {
           create: {
             franchise: { connect: { id: franchiseId } },
@@ -118,6 +120,7 @@ export class AnimeRepository implements IAnimeRepository {
         poster: anime.getPoster()?.toString(),
         type: anime.getType(),
         categories: {
+          deleteMany: {},
           create: anime.getCategories().map((category) => ({
             category: {
               connect: { id: category.toString() },
@@ -171,6 +174,8 @@ export class AnimeRepository implements IAnimeRepository {
         views: anime.getViews(),
         releaseDate: anime.getReleaseSchedule().getReleaseDate(),
         description: anime.getDescription()?.getValue(),
+        poster: anime.getPoster()?.toString(),
+        banner: anime.getBanner()?.toString(),
         categories: {
           create: anime.getCategories().map((cate) => ({
             category: {

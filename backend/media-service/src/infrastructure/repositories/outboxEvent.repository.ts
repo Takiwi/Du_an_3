@@ -60,7 +60,7 @@ export class OutboxEventRepository implements IOutboxEventRepository {
         aggregateId: outboxEvent.aggregateId,
         aggregateType: outboxEvent.aggregateType,
         eventType: outboxEvent.eventType,
-        payload: JSON.stringify(outboxEvent.payload),
+        payload: outboxEvent.payload as any,
       },
     });
   }
