@@ -3,7 +3,7 @@ import { Account } from '@domain/entities/account/account.entity';
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '@packages/pattern';
 import { err, ok, Result } from 'neverthrow';
-import { ACCOUNT_EVENT } from '@packages/messaging';
+import { ACCOUNT_SERVICE_EVENT } from '@packages/messaging';
 import { ClientProxy } from '@nestjs/microservices';
 import { EventMapper } from '@infrastructure/mappers/eventMapper.mapper';
 
@@ -21,7 +21,7 @@ export class UserProfileService implements IUserFacade {
       return err(event.error);
     }
 
-    this.client.emit(ACCOUNT_EVENT.CREATED, event.value);
+    this.client.emit(ACCOUNT_SERVICE_EVENT.ACCOUNT_CREATED, event.value);
     return ok();
   }
 
@@ -32,7 +32,7 @@ export class UserProfileService implements IUserFacade {
       return err(event.error);
     }
 
-    this.client.emit(ACCOUNT_EVENT.DELETED, event.value);
+    this.client.emit(ACCOUNT_SERVICE_EVENT.ACCOUNT_DELETED, event.value);
     return ok();
   }
 }

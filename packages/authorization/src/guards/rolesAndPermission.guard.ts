@@ -38,16 +38,33 @@ export class RoleAndPermissionGuard implements CanActivate {
     }
 
     const request = context.switchToHttp().getRequest<Request>();
-    const roles = request.headers["x-user-roles"] as string[];
-    const permissions = request.headers["x-user-permissions"] as string[];
+    const rawRoles = request.headers["x-user-roles"];
+    const rawPermissions = request.headers["x-user-permissions"];
     const requestId = request.headers["x-request-id"] as string;
     const userId = request.headers["x-user-id"] as string;
 
-    if (!roles && !permissions && !requestId && !userId)
+    if (!rawRoles && !rawPermissions && !requestId && !userId)
       throw new AppError(
         "HEADER_MISSING",
         "Header of request is missing some key",
       );
+
+    const parseHeaderList = (val: unknown): string[] => {
+      if (!val) return [];
+      if (Array.isArray(val)) {
+        return val.flatMap((item) =>
+          String(item)
+            .split(",")
+            .map((s) => s.trim()),
+        );
+      }
+      return String(val)
+        .split(",")
+        .map((s) => s.trim());
+    };
+
+    const roles = parseHeaderList(rawRoles);
+    const permissions = parseHeaderList(rawPermissions);
 
     // 2. Kiểm tra Role (nếu có yêu cầu roles)
     const hasRole = requiredRoles?.length

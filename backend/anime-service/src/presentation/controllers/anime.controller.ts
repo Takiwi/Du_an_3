@@ -21,7 +21,11 @@ import { UpdateAnimeDto } from '@presentation/dto/requests/updateAnime.dto';
 import { DeleteAnimeUseCase } from '@application/usecase/anime/deleteAnime.usecase';
 import { CreateAnimeWithFranchiseUseCase } from '@application/usecase/anime/createAnimeWithFranchise.usecase';
 import { AnimeDetailsUseCase } from '@application/usecase/anime/animeDetails.usecase';
-import { RoleAndPermissionGuard } from '@packages/authorization';
+import {
+  Roles,
+  Permissions,
+  RoleAndPermissionGuard,
+} from '@packages/authorization';
 import { AnimeResponseDto } from '@presentation/dto/responses/animeResponse.dto';
 import { ERROR_DEFINITIONS } from '../configs/error.config';
 
@@ -55,6 +59,8 @@ export class AnimeController {
     'INVALID_DESCRIPTION',
     'CATEGORY_NOT_FOUND',
   ])
+  @Roles('ADMIN')
+  @Permissions('ANIME_DATA:WRITE')
   @Post('create')
   async create(@Body() createAnimeDto: CreateAnimeDto) {
     const result =
@@ -84,6 +90,8 @@ export class AnimeController {
     'INVALID_DESCRIPTION',
     'CATEGORY_NOT_FOUND',
   ])
+  @Roles('ADMIN')
+  @Permissions('ANIME_DATA:WRITE')
   @Patch('update/:id')
   async update(
     @Param('id') id: string,
@@ -108,6 +116,8 @@ export class AnimeController {
     'INVALID_UUID',
     'ANIME_NOT_FOUND',
   ])
+  @Roles('ADMIN')
+  @Permissions('ANIME_DATA:WRITE')
   @Delete('delete/:id')
   async delete(@Param('id') id: string) {
     const result = await this.deleteAnimeUseCase.execute(id);
@@ -130,6 +140,8 @@ export class AnimeController {
     'INVALID_UUID',
     'ANIME_NOT_FOUND',
   ])
+  @Roles('ADMIN', 'USER')
+  @Permissions('ANIME_DATA:READ')
   @Get('/:id')
   async detail(@Param('id') id: string) {
     const result = await this.animeDetailsUseCase.execute(id);

@@ -34,8 +34,6 @@ export class AnimeDetailsUseCase {
       );
     }
 
-    // 3. get image
-
     return ok(anime);
   }
 }

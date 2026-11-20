@@ -1,16 +1,28 @@
 import { CreateStreamUrlUseCase } from '@application/usecases/createStreamUrl.usecase';
-import { Controller, Get, Param } from '@nestjs/common';
-import { ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, Param, UseGuards } from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiParam,
+  ApiTags,
+} from '@nestjs/swagger';
 import {
   ApiCommonErrors,
   ApiSuccessResponse,
   ApplyApiErrorsResponse,
 } from '@packages/api-docs';
+import {
+  Roles,
+  Permissions,
+  RoleAndPermissionGuard,
+} from '@packages/authorization';
 import { ERROR_DEFINITIONS } from '../configs/error.config';
 import { StreamResponseDto } from '../dto/streamResponse.dto';
 
 @ApiTags('Stream')
+@ApiBearerAuth()
 @ApiCommonErrors()
+@UseGuards(RoleAndPermissionGuard)
 @Controller('play')
 export class StreamController {
   constructor(
@@ -33,6 +45,8 @@ export class StreamController {
     message: 'Create stream url successfully',
   })
   @ApplyApiErrorsResponse(ERROR_DEFINITIONS, ['OBJECT_NOT_FOUND'])
+  @Roles('ADMIN', 'USER')
+  @Permissions('STREAM_DATA:READ')
   @Get(':id')
   async createUrl(@Param('id') mediaAssetId: string) {
     const result = await this.createStreamUrlUseCase.execute({

@@ -9,7 +9,13 @@ import {
   Post,
   Req,
   Res,
+  UseGuards,
 } from '@nestjs/common';
+import {
+  Roles,
+  Permissions,
+  RoleAndPermissionGuard,
+} from '@packages/authorization';
 import { CreateUserDto } from '../dto/requests/createUser.dto';
 import {
   ApiSuccessResponse,
@@ -115,6 +121,8 @@ export class AuthenticationController {
     message: 'Logout successfully',
   })
   @ApplyApiErrorsResponse(ERROR_DEFINITIONS, ['TOKEN_NOT_FOUND'])
+  @Roles('ADMIN', 'USER')
+  @UseGuards(RoleAndPermissionGuard)
   @HttpCode(HttpStatus.NO_CONTENT)
   @Post('logout')
   async logout(@Res({ passthrough: true }) res: Response, @Req() req: Request) {
@@ -191,6 +199,9 @@ export class AuthenticationController {
     'PASSWORD_FORMAT',
     'SAME_CURRENT_PASSWORD',
   ])
+  @Roles('ADMIN', 'USER')
+  @Permissions('USER_DATA:WRITE')
+  @UseGuards(RoleAndPermissionGuard)
   @Patch('change-password/:id')
   async changePassword(
     @Param('id') userId: string,

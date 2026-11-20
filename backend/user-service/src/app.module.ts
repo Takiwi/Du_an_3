@@ -26,7 +26,6 @@ import rabbitConfig from './config/rabbit.config';
 import { GENERATE_USERNAME } from '@application/ports/IGenerateUsername.port';
 import { GenerateUsername } from '@infrastructure/services/generateUsername.service';
 import { RedisModule } from '@packages/redis';
-import { UploadImageUseCase } from '@application/useCases/uploadImage/uploadImage.usecasse';
 import { MediaClient } from '@infrastructure/services/mediaClient.service';
 import { MEDIA_CLIENT_TOKEN } from '@application/ports/IMediaClient.port';
 import {
@@ -76,7 +75,6 @@ import { FormatResponse } from '@presentation/interceptors/formatResponse.interc
       useClass: PrismaExceptionFilter,
     },
     PrismaService,
-    UploadImageUseCase,
     DeleteProfileUseCase,
     GetProfileUseCase,
     UpdateProfileUseCase,

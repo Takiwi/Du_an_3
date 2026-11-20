@@ -33,6 +33,7 @@
     "@nestjs/schedule": "^12.0.2",
     "@nestjs/swagger": "^11.4.6",
     "@packages/api-docs": "workspace:*",
+    "@packages/authorization": "workspace:*",
     "@packages/grpc": "workspace:*",
     "@packages/logging": "workspace:*",
     "@packages/messaging": "workspace:*",

@@ -56,6 +56,8 @@ export class DeleteAnimeUseCase {
           anime.getBanner(),
         );
 
+        if (payload.isErr()) throw payload.error;
+
         await this.outboxEvent.insertOutbox(
           {
             aggregateId: anime.getId().toString(),

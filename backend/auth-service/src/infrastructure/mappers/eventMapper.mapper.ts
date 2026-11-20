@@ -1,11 +1,11 @@
 import { Account } from '@domain/entities/account/account.entity';
 import {
   createdAccountEvent,
-  ACCOUNT_EVENT_SCHEMA_VERSION,
+  ACCOUNT_SERVICE_EVENT_VERSION,
   CreatedAccountEvent,
   deletedAccountEvent,
   DeletedAccountEvent,
-  ACCOUNT_EVENT,
+  ACCOUNT_SERVICE_EVENT,
 } from '@packages/messaging';
 import { AppError } from '@packages/pattern';
 import { randomUUID } from 'crypto';
@@ -15,7 +15,7 @@ export class EventMapper {
   static toDeletedAccountEvent(
     accountId: string,
   ): Result<DeletedAccountEvent, AppError> {
-    const envelope = this.enveloper(ACCOUNT_EVENT.DELETED);
+    const envelope = this.enveloper(ACCOUNT_SERVICE_EVENT.ACCOUNT_DELETED);
 
     const eventData = deletedAccountEvent.safeParse({
       data: {
@@ -33,7 +33,7 @@ export class EventMapper {
   static toCreatedAccountEvent(
     account: Account,
   ): Result<CreatedAccountEvent, AppError> {
-    const envelope = this.enveloper(ACCOUNT_EVENT.CREATED);
+    const envelope = this.enveloper(ACCOUNT_SERVICE_EVENT.ACCOUNT_CREATED);
 
     const eventData = createdAccountEvent.safeParse({
       data: {
@@ -54,7 +54,7 @@ export class EventMapper {
 
     return {
       eventId,
-      version: ACCOUNT_EVENT_SCHEMA_VERSION,
+      version: ACCOUNT_SERVICE_EVENT_VERSION,
       event,
       source: 'Auth-service',
       occurredAt: new Date().toLocaleDateString(),

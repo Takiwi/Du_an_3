@@ -18,7 +18,11 @@ import {
   ApiSuccessResponse,
   ApplyApiErrorsResponse,
 } from '@packages/api-docs';
-import { RoleAndPermissionGuard } from '@packages/authorization';
+import {
+  Roles,
+  Permissions,
+  RoleAndPermissionGuard,
+} from '@packages/authorization';
 import { CreateEpisodeDto } from '@presentation/dto/requests/createEpisode.dto';
 import { UpdateEpisodeDto } from '@presentation/dto/requests/updateEpisode.dto';
 import { EpisodeResponseDto } from '@presentation/dto/responses/episodeResponse.dto';
@@ -51,6 +55,8 @@ export class EpisodeController {
     'INVALID_UUID',
     'EPISODE_NOT_FOUND',
   ])
+  @Roles('ADMIN', 'USER')
+  @Permissions('ANIME_DATA:READ')
   @Get('/:id')
   async getEpisode(@Param('id') id: string) {
     const episode = await this.getEpisodeUseCase.execute(id);
@@ -75,6 +81,8 @@ export class EpisodeController {
     'INVALID_EPISODE',
     'INVALID_NUMBER_IN_EPISODE',
   ])
+  @Roles('ADMIN')
+  @Permissions('ANIME_DATA:WRITE')
   @Post('create')
   async create(@Body() createEpisodeDto: CreateEpisodeDto) {
     const result = await this.createEpisodeUseCase.execute(createEpisodeDto);
@@ -100,6 +108,8 @@ export class EpisodeController {
     'UPDATE_MOVIE_CONFLICT',
     'INVALID_NUMBER_IN_EPISODE',
   ])
+  @Roles('ADMIN')
+  @Permissions('ANIME_DATA:WRITE')
   @Patch('update/:id')
   async update(
     @Param('id') id: string,
@@ -127,6 +137,8 @@ export class EpisodeController {
     'INVALID_UUID',
     'EPISODE_NOT_FOUND',
   ])
+  @Roles('ADMIN')
+  @Permissions('ANIME_DATA:WRITE')
   @Delete('delete/:id')
   async delete(@Param('id') id: string) {
     const result = await this.deleteEpisodeUseCase.execute(id);

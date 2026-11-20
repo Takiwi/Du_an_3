@@ -18,7 +18,11 @@ import {
   ApiSuccessResponse,
   ApplyApiErrorsResponse,
 } from '@packages/api-docs';
-import { RoleAndPermissionGuard } from '@packages/authorization';
+import {
+  Roles,
+  Permissions,
+  RoleAndPermissionGuard,
+} from '@packages/authorization';
 import { CreateFranchiseDto } from '@presentation/dto/requests/createFranchise.dto';
 import { UpdateFranchiseDto } from '@presentation/dto/requests/updateFranchise.dto';
 import { FranchiseResponseDto } from '@presentation/dto/responses/franchiseResponse.dto';
@@ -51,6 +55,8 @@ export class FranchiseController {
     'INVALID_UUID',
     'FRANCHISE_NOT_FOUND',
   ])
+  @Roles('ADMIN', 'USER')
+  @Permissions('ANIME_DATA:READ')
   @Get('/:id')
   async getFranchise(@Param('id') id: string) {
     const result = await this.getFranchiseUseCase.execute(id);
@@ -73,6 +79,8 @@ export class FranchiseController {
     'FRANCHISE_ALREADY_EXISTED',
     'INVALID_UUID',
   ])
+  @Roles('ADMIN')
+  @Permissions('ANIME_DATA:WRITE')
   @Post('create')
   async create(@Body() createFranchiseDto: CreateFranchiseDto) {
     const result =
@@ -97,6 +105,8 @@ export class FranchiseController {
     'FRANCHISE_NOT_FOUND',
     'INVALID_ANIME_ID_LIST',
   ])
+  @Roles('ADMIN')
+  @Permissions('ANIME_DATA:WRITE')
   @Patch('update/:id')
   async update(
     @Param('id') id: string,
@@ -124,6 +134,8 @@ export class FranchiseController {
     'INVALID_UUID',
     'FRANCHISE_NOT_FOUND',
   ])
+  @Roles('ADMIN')
+  @Permissions('ANIME_DATA:WRITE')
   @Delete('delete/:id')
   async delete(@Param('id') id: string) {
     const result = await this.deleteFranchiseUseCase.execute(id);

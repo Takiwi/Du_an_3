@@ -3,7 +3,6 @@ import {
   Controller,
   Get,
   Patch,
-  Post,
   Inject,
   UseGuards,
 } from '@nestjs/common';
@@ -19,10 +18,12 @@ import { UserProfileMapper } from '../mappers/userProfile.mapper';
 import { UpdateUserDto } from '../dto/requests/updateUser.dto';
 import { ERROR_DEFINITIONS } from '../configs/error.config';
 import { type ILogger, LOGGER_TOKEN } from '@packages/logging';
-import { Permissions, RoleAndPermissionGuard } from '@packages/authorization';
+import {
+  Roles,
+  Permissions,
+  RoleAndPermissionGuard,
+} from '@packages/authorization';
 import { ClsService } from '@packages/request-context';
-import { UploadImageDto } from '@presentation/dto/requests/uploadImage.dto';
-import { UploadImageUseCase } from '@application/useCases/uploadImage/uploadImage.usecasse';
 
 @ApiCommonErrors()
 @UseGuards(RoleAndPermissionGuard)
@@ -31,7 +32,6 @@ export class UserController {
   constructor(
     private readonly getProfileUseCase: GetProfileUseCase,
     private readonly updateProfileUseCase: UpdateProfileUseCase,
-    private readonly uploadImageUseCase: UploadImageUseCase,
     private readonly clsService: ClsService,
     @Inject(LOGGER_TOKEN) private readonly logger: ILogger,
   ) {}
@@ -46,6 +46,7 @@ export class UserController {
     'USER_NOT_FOUND',
     'VALIDATION_TOKEN_FALSE',
   ])
+  @Roles('ADMIN', 'USER')
   @Permissions('USER_DATA:READ')
   @Get('me')
   async userInfo() {
@@ -73,6 +74,8 @@ export class UserController {
     'USERNAME_CHANGE_COOLDOWN',
     'USERNAME_ALREADY_EXISTS',
   ])
+  @Roles('ADMIN', 'USER')
+  @Permissions('USER_DATA:WRITE')
   @Patch('update/')
   async update(@Body() updateUserDto: UpdateUserDto) {
     const userId = this.clsService.get('userId') as string;
@@ -85,19 +88,5 @@ export class UserController {
     if (result.isErr()) throw result.error;
 
     return UserProfileMapper.toResponseDto(result.value);
-  }
-
-  @Post('upload/image')
-  async upload(@Body() uploadImageDto: UploadImageDto) {
-    const userId = this.clsService.get('userId') as string;
-
-    const result = await this.uploadImageUseCase.execute(
-      userId,
-      uploadImageDto,
-    );
-
-    if (result.isErr()) throw result.error;
-
-    return result.value;
   }
 }

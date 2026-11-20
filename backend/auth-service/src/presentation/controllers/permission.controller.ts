@@ -10,13 +10,15 @@ import {
   Param,
   Patch,
   Post,
+  UseGuards,
 } from '@nestjs/common';
-import { Roles } from '@packages/authorization';
+import { Roles, RoleAndPermissionGuard } from '@packages/authorization';
 import { CreatePermissionDto } from '@presentation/dto/requests/createPermission.dto';
 import { UpdatePermissionDto } from '@presentation/dto/requests/updatePermission.dto';
 import { PermissionMapper } from '@presentation/mappers/permission.mapper';
 
 @Roles('ADMIN')
+@UseGuards(RoleAndPermissionGuard)
 @Controller('permissions')
 export class PermissionController {
   constructor(

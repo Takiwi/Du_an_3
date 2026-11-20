@@ -58,6 +58,9 @@ import { MediaEventController } from '@presentation/controllers/mediaEvent.contr
 import { AnimeEvent } from '@infrastructure/mappers/animeEvent.mapper';
 import { ANIME_EVENT_FACTORY } from '@application/ports/IAnimeEventFactory.port';
 import { EPISODE_EVENT_FACTORY } from '@application/ports/IEpisodeEventFactory.port';
+import { ANIME_PUBLISH_EVENT } from '@application/ports/IAnimePublisherEvent.port';
+import { RabbitMQMessaging } from '@infrastructure/messaging/rabbitmq.messaging';
+import { HandleUploadPoster } from '@application/usecase/anime/handleUploadedPoster.usecase';
 
 @Module({
   imports: [
@@ -92,6 +95,7 @@ import { EPISODE_EVENT_FACTORY } from '@application/ports/IEpisodeEventFactory.p
     MediaEventController,
   ],
   providers: [
+    { provide: ANIME_PUBLISH_EVENT, useClass: RabbitMQMessaging },
     { provide: ANIME_EVENT_FACTORY, useClass: AnimeEvent },
     { provide: EPISODE_EVENT_FACTORY, useClass: EpisodeEvent },
     { provide: APP_INTERCEPTOR, useClass: FormatResponse },
@@ -120,6 +124,7 @@ import { EPISODE_EVENT_FACTORY } from '@application/ports/IEpisodeEventFactory.p
     GetFranchiseUseCase,
     OutboxPublisher,
     AnimeDetailsUseCase,
+    HandleUploadPoster,
   ],
 })
 export class AppModule implements NestModule {

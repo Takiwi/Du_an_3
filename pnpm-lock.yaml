@@ -547,6 +547,9 @@ importers:
       '@packages/api-docs':
         specifier: workspace:*
         version: link:../../packages/api-docs
+      '@packages/authorization':
+        specifier: workspace:*
+        version: link:../../packages/authorization
       '@packages/grpc':
         specifier: workspace:*
         version: link:../../packages/grpc
@@ -701,6 +704,9 @@ importers:
       '@nestjs/platform-express':
         specifier: ^11.0.1
         version: 11.1.28(@nestjs/common@11.1.28(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.1.28)
+      '@packages/authorization':
+        specifier: workspace:*
+        version: link:../../packages/authorization
       '@packages/grpc':
         specifier: workspace:*
         version: link:../../packages/grpc
@@ -710,6 +716,9 @@ importers:
       '@packages/messaging':
         specifier: workspace:*
         version: link:../../packages/messaging
+      '@packages/request-context':
+        specifier: workspace:*
+        version: link:../../packages/request-context
       nestjs-pino:
         specifier: ^4.6.1
         version: 4.6.1(@nestjs/common@11.1.28(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(pino-http@11.0.0)(pino@10.3.1)(rxjs@7.8.2)
@@ -822,6 +831,9 @@ importers:
       '@packages/api-docs':
         specifier: workspace:*
         version: link:../../packages/api-docs
+      '@packages/authorization':
+        specifier: workspace:*
+        version: link:../../packages/authorization
       '@packages/grpc':
         specifier: workspace:*
         version: link:../../packages/grpc
