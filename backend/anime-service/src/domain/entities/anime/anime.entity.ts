@@ -13,6 +13,7 @@ import { CategoryId } from '@domain/value-objects/categoryId.vo';
 import { ReleaseSchedule } from '@domain/value-objects/releaseSchedule.vo';
 import { Description } from '@domain/value-objects/description.vo';
 import { AssetId } from '@domain/value-objects/assetId.vo';
+import { Rating } from '@domain/value-objects/rating.vo';
 
 export class Anime {
   private readonly id: AnimeId;
@@ -24,7 +25,7 @@ export class Anime {
   private status: Status;
   private type: Types;
   private views: number;
-  private rating: number;
+  private rating: Rating;
   private isPublished: boolean;
   private description: Description | null;
   private banner: AssetId | null;
@@ -40,7 +41,7 @@ export class Anime {
     status: Status,
     type: Types,
     views: number,
-    rating: number,
+    rating: Rating,
     isPublished: boolean,
     description: Description | null,
     banner: AssetId | null,
@@ -64,6 +65,7 @@ export class Anime {
 
   static create(props: FullAnime): Result<Anime, AppError> {
     const combined = Result.combine([
+      Rating.create(props.rating),
       ReleaseSchedule.create(props.season, props.releaseDate),
       Description.create(props.description),
       Result.combine(props.categories.map((cate) => CategoryId.create(cate))),
@@ -73,7 +75,7 @@ export class Anime {
       return err(combined.error);
     }
 
-    const [releaseSchedule, description, categoryIds] = combined.value;
+    const [rating, releaseSchedule, description, categoryIds] = combined.value;
 
     if (
       !['COMING_SOON', 'CURRENT_SHOWING', 'COMPLETED'].includes(props.status)
@@ -123,7 +125,7 @@ export class Anime {
           props.status as Status,
           props.type as Types,
           props.views,
-          props.rating,
+          rating,
           props.isPublished,
           description,
           banner,
@@ -145,7 +147,7 @@ export class Anime {
         props.status as Status,
         props.type as Types,
         props.views,
-        props.rating,
+        rating,
         props.isPublished,
         description,
         banner,
@@ -158,7 +160,6 @@ export class Anime {
     const defaultTypes = 'MOVIE';
     const defaultStatus = 'COMPLETED';
     const defaultView = 0;
-    const defaultRating = 0;
     const defaultCategories = [];
     const defaultIsPublic = false;
     const defaultDescription = null;
@@ -168,6 +169,7 @@ export class Anime {
     const id = AnimeId.createId();
 
     const releaseSchedule = ReleaseSchedule.reconstitute(props.season, null);
+    const defaultRating = Rating.reconstitute(0);
 
     return ok(
       new Anime(
@@ -201,6 +203,7 @@ export class Anime {
       props.releaseDate,
     );
 
+    const rating = Rating.reconstitute(props.rating);
     const description = Description.reconstitute(props.description);
     const banner = props.banner ? AssetId.reconstitute(props.banner) : null;
     const poster = props.poster ? AssetId.reconstitute(props.poster) : null;
@@ -215,7 +218,7 @@ export class Anime {
       props.status as Status,
       props.type as Types,
       props.views,
-      props.rating,
+      rating,
       props.isPublished,
       description,
       banner,
@@ -255,7 +258,7 @@ export class Anime {
       status: props.status ?? this.status,
       type: targetType,
       views: props.views ?? this.views,
-      rating: props.rating ?? this.rating,
+      rating: props.rating ?? this.rating.getValue(),
       isPublished: props.isPublished ?? this.isPublished,
       description:
         props.description !== undefined

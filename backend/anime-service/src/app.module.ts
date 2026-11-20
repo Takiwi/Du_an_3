@@ -9,9 +9,15 @@ import { AnimeController } from '@presentation/controllers/anime.controller';
 import { EpisodeController } from '@presentation/controllers/episode.controller';
 import { FranchiseController } from '@presentation/controllers/franchise.controller';
 import { StreamEventController } from '@presentation/controllers/streamEvent.controller';
+import { RatingController } from '@presentation/controllers/rating.controller';
 import { CreateAnimeUseCase } from '@application/usecase/anime/createAnime.usecase';
 import { ANIME_REPOSITORY } from '@domain/repositories/IAnime.repository';
 import { AnimeRepository } from '@infrastructure/repositories/anime.repository';
+import { ANIME_RATING_REPOSITORY } from '@domain/repositories/IAnimeRating.repository';
+import { AnimeRatingRepository } from '@infrastructure/repositories/AnimeRating.repository';
+import { RatingIncreaseUseCase } from '@application/usecase/rating/ratingIncrease.usecase';
+import { UpdateRatingUseCase } from '@application/usecase/rating/updateRating.usecase';
+import { DeleteRatingUseCase } from '@application/usecase/rating/deteleRating.usecase';
 import { TRANSACTION_ROLLBACK_ERROR } from '@application/ports/IUnitOfWork.port';
 import { PrismaUnitOfWork } from '@infrastructure/services/prismaUnitOfWork.service';
 import { PrismaTransaction } from '@infrastructure/services/prisma-transaction-context.service';
@@ -91,6 +97,7 @@ import { HandleUploadPoster } from '@application/usecase/anime/handleUploadedPos
     AnimeController,
     EpisodeController,
     FranchiseController,
+    RatingController,
     StreamEventController,
     MediaEventController,
   ],
@@ -104,6 +111,7 @@ import { HandleUploadPoster } from '@application/usecase/anime/handleUploadedPos
     { provide: FRANCHISE_REPOSITORY, useClass: FranchiseRepository },
     { provide: APP_FILTER, useClass: PrismaExceptionFilter },
     { provide: ANIME_REPOSITORY, useClass: AnimeRepository },
+    { provide: ANIME_RATING_REPOSITORY, useClass: AnimeRatingRepository },
     { provide: TRANSACTION_ROLLBACK_ERROR, useClass: PrismaUnitOfWork },
     { provide: CATEGORY_REPOSITORY_TOKEN, useClass: CategoryRepository },
     RedisCache,
@@ -125,6 +133,9 @@ import { HandleUploadPoster } from '@application/usecase/anime/handleUploadedPos
     OutboxPublisher,
     AnimeDetailsUseCase,
     HandleUploadPoster,
+    RatingIncreaseUseCase,
+    UpdateRatingUseCase,
+    DeleteRatingUseCase,
   ],
 })
 export class AppModule implements NestModule {

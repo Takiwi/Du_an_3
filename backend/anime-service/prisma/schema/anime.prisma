@@ -47,6 +47,8 @@ model Anime {
 
   episodes Episode[]
 
+  ratings AnimeRating[]
+
   @@unique([title, season, author, studio])
   @@map("Anime")
 }

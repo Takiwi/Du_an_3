@@ -11,7 +11,7 @@ export const animeMapper = (anime: Anime): AnimeResponseDto => {
     status: anime.getStatus(),
     type: anime.getType(),
     views: anime.getViews(),
-    rating: anime.getRating(),
+    rating: anime.getRating().getValue(),
     categories: anime.getCategories().map((cate) => cate.toString()),
     releaseDate: anime.getReleaseSchedule().getReleaseDate(),
     description: anime.getDescription()?.getValue() ?? null,

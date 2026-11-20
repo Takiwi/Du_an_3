@@ -83,8 +83,32 @@ export const ERROR_DEFINITIONS: Record<
     message: 'Invalid duration',
     description: 'The duration must be a positive integer greater than 0',
   },
+  INVALID_SCORE: {
+    code: ErrorCode.INVALID_SCORE,
+    status: HttpStatus.BAD_REQUEST,
+    message: 'Invalid rating score',
+    description: 'Score must be between 0 and 10',
+  },
+  INVALID_COUNT: {
+    code: ErrorCode.INVALID_COUNT,
+    status: HttpStatus.BAD_REQUEST,
+    message: 'Invalid rating count',
+    description: 'Rating count must be a non-negative integer',
+  },
 
   // Application errors
+  RATING_TWICE_TIME: {
+    code: ErrorCode.RATING_TWICE_TIME,
+    status: HttpStatus.CONFLICT,
+    message: 'User already rated this anime',
+    description: 'Each user can only rate an anime once (use PATCH to update)',
+  },
+  ANIME_RATING_NOT_FOUND: {
+    code: ErrorCode.ANIME_RATING_NOT_FOUND,
+    status: HttpStatus.NOT_FOUND,
+    message: 'Anime rating not found',
+    description: 'No existing rating found for this user and anime',
+  },
   ANIME_NOT_FOUND: {
     code: ErrorCode.ANIME_NOT_FOUND,
     status: HttpStatus.NOT_FOUND,

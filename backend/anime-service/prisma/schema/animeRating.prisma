@@ -1,0 +1,15 @@
+model AnimeRating {
+    animeId String
+    anime Anime @relation(fields: [animeId], references: [id], onDelete: Cascade)
+
+    userId String
+
+    score Int
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@id([animeId, userId])
+    @@index([userId])
+    @@map("AnimeRating")
+}
