@@ -15,10 +15,13 @@ export class S3Controller {
 
   @ApiOperation({ summary: 'Generate S3 presigned upload URL' })
   @ApplyApiErrorsResponse(ERROR_DEFINITIONS, [
+    'INVALID_UUID',
     'INVALID_MEDIA_TYPE',
     'INVALID_PURPOSE',
     'INVALID_STATUS',
     'INVALID_FILE_FORMAT',
+    'VALIDATION_ERROR',
+    'DATA_ALREADY_EXISTS',
     'DATABASE_ERROR',
   ])
   @Post('upload-url')

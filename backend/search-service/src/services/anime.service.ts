@@ -1,85 +1,81 @@
-import { Injectable, OnModuleInit } from '@nestjs/common';
-import { ElasticsearchService } from './elasticsearch.service';
+import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import {
   CreatedAnimeEvent,
   DeletedAnimeEvent,
   UpdatedAnimeEvent,
 } from '@packages/messaging';
+import { ConfigService } from '@nestjs/config';
+import { Client } from '@elastic/elasticsearch';
 
 @Injectable()
 export class AnimeService implements OnModuleInit {
-  private readonly index = 'anime';
+  private index!: string;
 
-  constructor(private readonly elasticsearch: ElasticsearchService) {}
+  constructor(
+    @Inject('ELASTICSEARCH_CLIENT')
+    private readonly client: Client,
+    private readonly configService: ConfigService,
+  ) {}
 
   async onModuleInit() {
+    this.index = this.configService.getOrThrow<string>(
+      'elasticsearch.animeIndex',
+    );
+
     await this.createIndex();
   }
 
   async createIndex() {
-    const client = this.elasticsearch.getClient();
-
-    const exists = await client.indices.exists({ index: this.index });
+    const exists = await this.client.indices.exists({ index: this.index });
 
     if (exists) {
       return;
     }
 
-    await client.indices.create({
+    await this.client.indices.create({
       index: this.index,
       mappings: {
         properties: {
-          eventId: { type: 'keyword' },
-          event: {
+          id: {
             type: 'keyword',
           },
-          version: {
-            type: 'integer',
-          },
-          data: {
-            properties: {
-              id: {
+          title: {
+            type: 'text',
+            fields: {
+              keyword: {
                 type: 'keyword',
-              },
-              title: {
-                type: 'text',
-                fields: {
-                  keyword: {
-                    type: 'keyword',
-                  },
-                },
-              },
-              authors: {
-                type: 'keyword',
-              },
-              studio: {
-                type: 'keyword',
-              },
-              categories: {
-                type: 'keyword',
-              },
-              releaseDate: {
-                type: 'date',
-              },
-              description: {
-                type: 'text',
-              },
-              status: {
-                type: 'keyword',
-              },
-              type: {
-                type: 'keyword',
-              },
-              season: {
-                type: 'keyword',
-              },
-              rating: {
-                type: 'float',
-              },
-              views: {
-                type: 'integer',
               },
             },
+          },
+          authors: {
+            type: 'keyword',
+          },
+          studios: {
+            type: 'keyword',
+          },
+          categories: {
+            type: 'keyword',
+          },
+          releaseDate: {
+            type: 'date',
+          },
+          status: {
+            type: 'keyword',
+          },
+          type: {
+            type: 'keyword',
+          },
+          season: {
+            type: 'keyword',
+          },
+          rating: {
+            type: 'float',
+          },
+          views: {
+            type: 'integer',
+          },
+          poster: {
+            type: 'keyword',
           },
         },
       },
@@ -87,50 +83,55 @@ export class AnimeService implements OnModuleInit {
   }
 
   async indexAnime(anime: CreatedAnimeEvent) {
-    const client = this.elasticsearch.getClient();
     const { id, ...animeWithoutId } = anime.data;
 
-    await client.index({
+    await this.client.index({
       index: this.index,
       id: id,
-      document: animeWithoutId,
+      document: {
+        id,
+        ...animeWithoutId,
+      },
     });
 
-    await client.indices.refresh({
+    await this.client.indices.refresh({
       index: this.index,
     });
   }
 
   async updateAnime(anime: UpdatedAnimeEvent) {
-    const client = this.elasticsearch.getClient();
     const { id, ...animeWithoutId } = anime.data;
 
-    await client.update({
+    await this.client.update({
       index: this.index,
       id: id,
       doc: animeWithoutId,
     });
+
+    await this.client.indices.refresh({
+      index: this.index,
+    });
   }
 
   async deleteAnime(anime: DeletedAnimeEvent) {
-    const client = this.elasticsearch.getClient();
-
-    await client.delete({
+    await this.client.delete({
       index: this.index,
       id: anime.data.id,
+    });
+
+    await this.client.indices.refresh({
+      index: this.index,
     });
   }
 
   async searchAnime(keyword: string) {
-    const client = this.elasticsearch.getClient();
-
-    const results = await client.search({
+    const results = await this.client.search({
       index: this.index,
 
       query: {
         multi_match: {
           query: keyword,
-          fields: ['data.title^3', 'data.description'],
+          fields: ['title^3', 'authors', 'studios', 'categories'],
         },
       },
     });

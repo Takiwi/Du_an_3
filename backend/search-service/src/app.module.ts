@@ -7,18 +7,18 @@ import { AppLoggerModule } from '@packages/logging';
 import { ConfigModule } from '@nestjs/config';
 import appConfig from './configs/app.config';
 import elasticsearchConfig from './configs/elasticsearch.config';
-import { RabbitMqModule } from '@packages/messaging';
+import { rabbitmqConfig, RabbitMqModule } from '@packages/messaging';
 import { AnimeService } from './services/anime.service';
 
 @Module({
   imports: [
-    ElasticsearchModule,
+    ElasticsearchModule.register(),
     RabbitMqModule.register({ name: 'SEARCH_SERVICE' }),
     ConfigModule.forRoot({
       isGlobal: true,
-      load: [appConfig, elasticsearchConfig],
+      load: [appConfig, elasticsearchConfig, rabbitmqConfig],
     }),
-    AppLoggerModule.forRoot('Search-service'),
+    AppLoggerModule.forRoot('SEARCH_SERVICE'),
   ],
   controllers: [
     AnimeSearchController,

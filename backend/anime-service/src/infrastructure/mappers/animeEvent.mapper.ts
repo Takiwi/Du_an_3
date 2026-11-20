@@ -11,13 +11,10 @@ import {
 } from '@packages/messaging';
 import { AppError } from '@packages/pattern';
 import { randomUUID } from 'crypto';
+import { err, ok, Result } from 'neverthrow';
 
 export class AnimeEvent implements IAnimeEventFactory {
-  createdAnimeEventMapper = (
-    anime: Anime,
-    categoriesName: string[],
-    description: string | null,
-  ) => {
+  createdAnimeEvent = (anime: Anime, categoriesName: string[]) => {
     const envelope = this.enveloper(ANIME_SERVICE_EVENT.ANIME_CREATED);
 
     const createdEvent = createdAnimeEvent.safeParse({
@@ -33,22 +30,21 @@ export class AnimeEvent implements IAnimeEventFactory {
         views: anime.getViews(),
         rating: anime.getRating(),
         releaseDate: anime.getReleaseSchedule().getReleaseDate(),
-        description: description,
+        poster: `images/poster/${anime.getPoster()?.toString()}/`,
       },
       ...envelope,
     });
 
     if (createdEvent.error)
-      throw new AppError('CONVERT_FAIL', `${createdEvent.error.message}`);
+      return err(new AppError('CONVERT_FAIL', `${createdEvent.error.message}`));
 
-    return createdEvent.data;
+    return ok(createdEvent.data);
   };
 
-  updatedAnimeEventMapper = (
+  updatedAnimeEvent = (
     anime: Anime,
     categoriesName: string[],
-    description: string | null | undefined,
-  ) => {
+  ): Result<object, AppError> => {
     const envelope = this.enveloper(ANIME_SERVICE_EVENT.ANIME_UPDATED);
 
     const updatedEvent = updatedAnimeEvent.safeParse({
@@ -64,23 +60,22 @@ export class AnimeEvent implements IAnimeEventFactory {
         views: anime.getViews(),
         rating: anime.getRating(),
         releaseDate: anime.getReleaseSchedule().getReleaseDate(),
-        description: description,
       },
       ...envelope,
     });
 
     if (updatedEvent.error) {
-      throw new AppError('CONVERT_FAIL', `${updatedEvent.error.message}`);
+      return err(new AppError('CONVERT_FAIL', `${updatedEvent.error.message}`));
     }
 
-    return updatedEvent.data;
+    return ok(updatedEvent.data);
   };
 
   deletedAnimeEvent = (
     animeId: AnimeId,
     poster: AssetId | null,
     banner: AssetId | null,
-  ): object => {
+  ): Result<object, AppError> => {
     const envelope = this.enveloper(ANIME_SERVICE_EVENT.ANIME_DELETED);
 
     const deletedEvent = deletedAnimeEvent.safeParse({
@@ -93,9 +88,9 @@ export class AnimeEvent implements IAnimeEventFactory {
     });
 
     if (deletedEvent.error)
-      throw new AppError('CONVERT_FAIL', `${deletedEvent.error.message}`);
+      return err(new AppError('CONVERT_FAIL', `${deletedEvent.error.message}`));
 
-    return deletedEvent.data;
+    return ok(deletedEvent.data);
   };
 
   private enveloper(event: string) {

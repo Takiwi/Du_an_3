@@ -18,7 +18,7 @@ import { ANIME_SERVICE_EVENT } from '@packages/messaging';
 import {
   EPISODE_EVENT_FACTORY,
   type IEpisodeEventFactory,
-} from '@application/ports/IEventFactory.port';
+} from '@application/ports/IEpisodeEventFactory.port';
 
 @Injectable()
 export class DeleteEpisodeUseCase {
@@ -56,7 +56,9 @@ export class DeleteEpisodeUseCase {
       if (mediaVideoId) {
         // event wrapper
         const payload =
-          this.episodeEventFactory.deletedEpisodeEventMapper(mediaVideoId);
+          this.episodeEventFactory.deletedEpisodeEvent(mediaVideoId);
+
+        if (payload.isErr()) throw payload.error;
 
         await this.outboxEvent.insertOutbox(
           {
@@ -64,7 +66,7 @@ export class DeleteEpisodeUseCase {
             aggregateType: 'Episode',
             aggregateId: episode.getId().toString(),
           },
-          payload,
+          payload.value,
         );
       }
     });

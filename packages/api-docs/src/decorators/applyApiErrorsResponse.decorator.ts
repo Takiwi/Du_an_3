@@ -13,7 +13,6 @@ export const ApplyApiErrorsResponse = <K extends string, TCode extends string>(
   record: Record<K, ErrorDefinition<TCode>>,
   errors: K[],
 ) => {
-  ``;
   const decorators = errors.map((error) => {
     const errorDefinition = record[error];
     return ApiErrorResponse(

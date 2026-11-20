@@ -1,8 +1,24 @@
-import { Module } from '@nestjs/common';
-import { ElasticsearchService } from '../services/elasticsearch.service';
+import { DynamicModule, Module } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { Client } from '@elastic/elasticsearch';
 
-@Module({
-  providers: [ElasticsearchService],
-  exports: [ElasticsearchService],
-})
-export class ElasticsearchModule {}
+@Module({})
+export class ElasticsearchModule {
+  static register(): DynamicModule {
+    return {
+      module: ElasticsearchModule,
+      providers: [
+        {
+          provide: 'ELASTICSEARCH_CLIENT',
+          inject: [ConfigService],
+          useFactory: (configService: ConfigService): Client => {
+            const url = configService.getOrThrow<string>('elasticsearch.url');
+
+            return new Client({ node: url });
+          },
+        },
+      ],
+      exports: ['ELASTICSEARCH_CLIENT'],
+    };
+  }
+}

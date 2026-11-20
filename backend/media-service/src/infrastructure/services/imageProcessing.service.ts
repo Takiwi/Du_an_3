@@ -6,6 +6,7 @@ import { Injectable } from '@nestjs/common';
 import { AppError } from '@packages/pattern';
 import { err, ok, Result } from 'neverthrow';
 import sharp from 'sharp';
+import { InfrastructureErrorCode } from '../errors/infrastructure.error';
 
 @Injectable()
 export class ImageProcessor implements IImageProcessor {
@@ -19,18 +20,29 @@ export class ImageProcessor implements IImageProcessor {
 
       if (!metadata.width || !metadata.height) {
         return err(
-          new AppError('INVALID_IMAGE', "Images don't have width or height"),
+          new AppError(
+            InfrastructureErrorCode.INVALID_IMAGE,
+            "Images don't have width or height",
+          ),
         );
       }
 
       if (metadata.width > 10000 || metadata.height > 10000) {
-        return err(new AppError('INVALID_IMAGE', 'Image dimensions too large'));
+        return err(
+          new AppError(
+            InfrastructureErrorCode.INVALID_IMAGE,
+            'Image dimensions too large',
+          ),
+        );
       }
 
       return ok(image);
     } catch {
       return err(
-        new AppError('INVALID_IMAGE', 'Failed to read image metadata'),
+        new AppError(
+          InfrastructureErrorCode.INVALID_IMAGE,
+          'Failed to read image metadata',
+        ),
       );
     }
   }
@@ -98,7 +110,7 @@ export class ImageProcessor implements IImageProcessor {
     } catch {
       return err(
         new AppError(
-          'IMAGE_PROCESSING_FAILED',
+          InfrastructureErrorCode.IMAGE_PROCESSING_FAILED,
           'Failed to generate image variants',
         ),
       );

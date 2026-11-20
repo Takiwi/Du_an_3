@@ -5,6 +5,7 @@ export const ANIME_SERVICE_EVENT_VERSION = 1;
 
 export const ANIME_SERVICE_EXCHANGE = {
   ANIME_TOPIC: "anime.topic",
+  ANIME_FANOUT: "anime.fanout",
 };
 
 export const ANIME_SERVICE_QUEUES = {
@@ -32,12 +33,14 @@ export const createdAnimeSchema = z.object({
   rating: z.number(),
   description: z.string(),
   releaseDate: z.coerce.date().nullable(),
-  poster: z.uuidv4().nullable(),
-  banner: z.uuidv4().nullable(),
+  poster: z.string().nullable(),
+  banner: z.string().nullable(),
 });
 
 // 1. created anime
-export const createdAnimeEvent = createEventSchema(createdAnimeSchema);
+export const createdAnimeEvent = createEventSchema(
+  createdAnimeSchema.omit({ banner: true, description: true }),
+);
 export type CreatedAnimeEvent = z.infer<typeof createdAnimeEvent>;
 
 // 2. updated anime

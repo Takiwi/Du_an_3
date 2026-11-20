@@ -20,6 +20,19 @@ import {
   EPISODE_REPOSITORY,
   type IEpisodeRepository,
 } from '@domain/repositories/IEpisode.repository';
+import {
+  ANIME_PUBLISH_EVENT,
+  type IAnimePublisherEvent,
+} from '@application/ports/IAnimePublisherEvent.port';
+import {
+  type IOutboxEventRepository,
+  OUTBOX_PATTERN_TOKEN,
+} from '@domain/repositories/IOutbox.repository';
+import {
+  ANIME_EVENT_FACTORY,
+  type IAnimeEventFactory,
+} from '@application/ports/IAnimeEventFactory.port';
+import { ANIME_SERVICE_EVENT } from '@packages/messaging';
 
 @Injectable()
 export class UpdateAnimeUseCase {
@@ -32,6 +45,12 @@ export class UpdateAnimeUseCase {
     private readonly episodeRepository: IEpisodeRepository,
     @Inject(TRANSACTION_ROLLBACK_ERROR)
     private readonly unitOfWork: IUnitOfWork,
+    @Inject(ANIME_PUBLISH_EVENT)
+    private readonly animePublisherEvent: IAnimePublisherEvent,
+    @Inject(OUTBOX_PATTERN_TOKEN)
+    private readonly outboxEventRepository: IOutboxEventRepository,
+    @Inject(ANIME_EVENT_FACTORY)
+    private readonly animeEventFactory: IAnimeEventFactory,
   ) {}
 
   async execute(
@@ -59,12 +78,7 @@ export class UpdateAnimeUseCase {
 
     if (updateAnime.isErr()) return err(updateAnime.error);
 
-    // 4. update record
-    await this.unitOfWork.runInTransaction(async () => {
-      await this.animeRepository.updateAnime(updateAnime.value);
-    });
-
-    // get category name for index in elasticsearch
+    // 4. get category name for index in elasticsearch
     const categories = await this.categoryRepository.findManyById(
       updateAnime.value.getCategories(),
     );
@@ -77,6 +91,31 @@ export class UpdateAnimeUseCase {
 
     const categoriesName = categories.map((cate) => cate.getName());
 
-    return ok(anime);
+    // 5. update record
+    await this.unitOfWork.runInTransaction(async () => {
+      await this.animeRepository.updateAnime(updateAnime.value);
+
+      if (updateAnime.value.getIsPublic()) {
+        // 5.1 create payload
+        const payload = this.animeEventFactory.updatedAnimeEvent(
+          updateAnime.value,
+          categoriesName,
+        );
+
+        if (payload.isErr()) throw payload.error;
+
+        // 5.2 save outbox
+        await this.outboxEventRepository.insertOutbox(
+          {
+            eventType: ANIME_SERVICE_EVENT.ANIME_UPDATED,
+            aggregateType: 'ANIME',
+            aggregateId: anime.getId().toString(),
+          },
+          payload.value,
+        );
+      }
+    });
+
+    return ok(updateAnime.value);
   }
 }

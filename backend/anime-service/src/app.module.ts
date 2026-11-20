@@ -14,8 +14,6 @@ import { ANIME_REPOSITORY } from '@domain/repositories/IAnime.repository';
 import { AnimeRepository } from '@infrastructure/repositories/anime.repository';
 import { TRANSACTION_ROLLBACK_ERROR } from '@application/ports/IUnitOfWork.port';
 import { PrismaUnitOfWork } from '@infrastructure/services/prismaUnitOfWork.service';
-import { AnimeSearch } from '@infrastructure/services/animeSearch.service';
-import { ANIME_SEARCH_EVENT } from '@application/ports/IAnimeSearch.port';
 import { PrismaTransaction } from '@infrastructure/services/prisma-transaction-context.service';
 import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
 import { PrismaExceptionFilter } from '@presentation/filters/prismaException.filter';
@@ -57,9 +55,9 @@ import { AnimeDetailsUseCase } from '@application/usecase/anime/animeDetails.use
 import { FormatResponse } from '@presentation/interceptors/formatResponse.interceptor';
 import { EpisodeEvent } from '@infrastructure/mappers/episodeEvent.mapper';
 import { MediaEventController } from '@presentation/controllers/mediaEvent.controller';
-import { EPISODE_EVENT_FACTORY } from '@application/ports/IEventFactory.port';
 import { AnimeEvent } from '@infrastructure/mappers/animeEvent.mapper';
 import { ANIME_EVENT_FACTORY } from '@application/ports/IAnimeEventFactory.port';
+import { EPISODE_EVENT_FACTORY } from '@application/ports/IEpisodeEventFactory.port';
 
 @Module({
   imports: [
@@ -71,8 +69,8 @@ import { ANIME_EVENT_FACTORY } from '@application/ports/IAnimeEventFactory.port'
     }),
     RedisModule.register(),
     ScheduleModule.forRoot(),
-    RabbitMqModule.register({ name: 'ANIME_SERVICE_RABBITMQ' }),
     CqrsModule.forRoot(),
+    RabbitMqModule.registerDirectPublisher(),
     GRpcModule.register(
       'MEDIA_SERVICE_GRPC',
       PROTO_PACKAGES.MEDIA,
@@ -103,7 +101,6 @@ import { ANIME_EVENT_FACTORY } from '@application/ports/IAnimeEventFactory.port'
     { provide: APP_FILTER, useClass: PrismaExceptionFilter },
     { provide: ANIME_REPOSITORY, useClass: AnimeRepository },
     { provide: TRANSACTION_ROLLBACK_ERROR, useClass: PrismaUnitOfWork },
-    { provide: ANIME_SEARCH_EVENT, useClass: AnimeSearch },
     { provide: CATEGORY_REPOSITORY_TOKEN, useClass: CategoryRepository },
     RedisCache,
     PrismaService,

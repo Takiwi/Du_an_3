@@ -126,6 +126,19 @@ export const ERROR_DEFINITIONS: Record<
     description:
       'The upload event is missing required information or processing failed',
   },
+  INVALID_IMAGE: {
+    code: ErrorCode.INVALID_IMAGE,
+    status: HttpStatus.BAD_REQUEST,
+    message: 'Invalid image',
+    description:
+      'The image has invalid dimensions, missing metadata, or exceeds size limits',
+  },
+  IMAGE_PROCESSING_FAILED: {
+    code: ErrorCode.IMAGE_PROCESSING_FAILED,
+    status: HttpStatus.INTERNAL_SERVER_ERROR,
+    message: 'Image processing failed',
+    description: 'Failed to generate image variants or process the image',
+  },
   CONVERT_FAIL: {
     code: ErrorCode.CONVERT_FAIL,
     status: HttpStatus.INTERNAL_SERVER_ERROR,

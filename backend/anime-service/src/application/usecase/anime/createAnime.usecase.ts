@@ -22,22 +22,28 @@ export class CreateAnimeUseCase {
   ) {}
 
   async execute(dto: CreateAnimeInput): Promise<Result<Anime, AppError>> {
+    // 1. check business rule
     const rawAnime = Anime.create({ ...dto });
 
     if (rawAnime.isErr()) {
       return err(rawAnime.error);
     }
 
-    // check if the anime already exists; if not, add the new anime
-    await this.unitOfWork.runInTransaction(async () => {
-      const anime = rawAnime.value;
-      await this.animeRepository.findByUnique(
-        anime.getTitle(),
-        anime.getReleaseSchedule().getSeason(),
-        anime.getAuthor(),
-        anime.getStudio(),
-      );
+    // 2. check anime in database
+    const anime = rawAnime.value;
+    const isExists = await this.animeRepository.findByUnique(
+      anime.getTitle(),
+      anime.getReleaseSchedule().getSeason(),
+      anime.getAuthor(),
+      anime.getStudio(),
+    );
 
+    if (isExists) {
+      return err(new AppError('ANIME_ALREADY_EXIST', 'Anime already exists'));
+    }
+
+    // 3. insert anime
+    await this.unitOfWork.runInTransaction(async () => {
       await this.animeRepository.insertAnime(anime);
     });
 

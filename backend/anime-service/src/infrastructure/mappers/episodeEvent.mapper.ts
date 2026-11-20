@@ -1,4 +1,4 @@
-import { IEpisodeEventFactory } from '@application/ports/IEventFactory.port';
+import { IEpisodeEventFactory } from '@application/ports/IEpisodeEventFactory.port';
 import {
   ANIME_SERVICE_EVENT,
   ANIME_SERVICE_EVENT_VERSION,
@@ -6,9 +6,10 @@ import {
 } from '@packages/messaging';
 import { AppError } from '@packages/pattern';
 import { randomUUID } from 'crypto';
+import { err, ok, Result } from 'neverthrow';
 
 export class EpisodeEvent implements IEpisodeEventFactory {
-  deletedEpisodeEventMapper = (mediaVideoId: string) => {
+  deletedEpisodeEvent = (mediaVideoId: string): Result<object, AppError> => {
     const envelope = this.enveloper(ANIME_SERVICE_EVENT.EPISODE_DELETE);
 
     const deletedEvent = deletedEpisodeEvent.safeParse({
@@ -19,9 +20,9 @@ export class EpisodeEvent implements IEpisodeEventFactory {
     });
 
     if (deletedEvent.error)
-      throw new AppError('CONVERT_FAIL', `${deletedEvent.error.message}`);
+      return err(new AppError('CONVERT_FAIL', `${deletedEvent.error.message}`));
 
-    return deletedEvent.data;
+    return ok(deletedEvent.data);
   };
 
   private enveloper(event: string) {

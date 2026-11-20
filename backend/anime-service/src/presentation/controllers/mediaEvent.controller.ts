@@ -1,3 +1,4 @@
+import { HandleUploadPoster } from '@application/usecase/anime/handleUploadedPoster.usecase';
 import { UpdateAnimeUseCase } from '@application/usecase/anime/updateAnime.usecase';
 import { UpdateEpisodeUseCase } from '@application/usecase/episode/updateEpisode.usecase';
 import { Controller } from '@nestjs/common';
@@ -15,6 +16,7 @@ export class MediaEventController {
     private readonly rabbitMqService: RabbitMqService,
     private readonly updateEpisodeUseCase: UpdateEpisodeUseCase,
     private readonly updateAnimeUseCase: UpdateAnimeUseCase,
+    private readonly handleUploadPoster: HandleUploadPoster,
   ) {}
 
   @EventPattern(MEDIA_SERVICE_EVENT.EPISODE_VIDEO_UPLOADED)
@@ -96,14 +98,20 @@ export class MediaEventController {
     const rawData = payload.data.data;
     const mediaAssetId = rawData.objectKey.split('/')[2];
 
+    if (!mediaAssetId) {
+      this.rabbitMqService.nack(context);
+      return;
+    }
+
     if (rawData.purpose !== 'POSTER') {
       this.rabbitMqService.ack(context);
       return;
     }
 
-    const result = await this.updateAnimeUseCase.execute(rawData.ownerId, {
-      poster: mediaAssetId,
-    });
+    const result = await this.handleUploadPoster.execute(
+      rawData.ownerId,
+      mediaAssetId,
+    );
 
     if (result.isErr()) {
       this.rabbitMqService.nack(context);

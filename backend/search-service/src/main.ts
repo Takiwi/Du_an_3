@@ -3,7 +3,11 @@ import { AppModule } from './app.module';
 import { MicroserviceOptions, Transport } from '@nestjs/microservices';
 import { PROTO_PACKAGES, PROTO_PATHS } from '@packages/grpc';
 import { Logger } from 'nestjs-pino';
-import { ANIME_QUEUES, RabbitMqService } from '@packages/messaging';
+import {
+  ANIME_SERVICE_EXCHANGE,
+  RabbitMqService,
+  SEARCH_SERVICE_QUEUES,
+} from '@packages/messaging';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
@@ -21,7 +25,10 @@ async function bootstrap() {
   });
 
   app.connectMicroservice<MicroserviceOptions>(
-    rabbitMqService.getOptions(ANIME_QUEUES.ANIME_EVENT, false),
+    rabbitMqService.getOptionsTopic(SEARCH_SERVICE_QUEUES.SEARCH_QUEUE, false, {
+      name: ANIME_SERVICE_EXCHANGE.ANIME_TOPIC,
+      type: 'topic',
+    }),
   );
 
   await app.startAllMicroservices();
