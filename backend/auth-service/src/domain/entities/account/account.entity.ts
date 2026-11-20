@@ -10,6 +10,7 @@ import { Role } from '../authorization/role.entity';
 export class Account {
   private readonly id: AccountId;
   private email: string;
+  private username: string;
   private password: Password;
   private status: AccountStatus;
   private roles: ROLE[];
@@ -17,12 +18,14 @@ export class Account {
   private constructor(
     id: AccountId,
     email: string,
+    username: string,
     password: Password,
     status: AccountStatus,
     role: ROLE[],
   ) {
     this.id = id;
     this.email = email;
+    this.username = username;
     this.password = password;
     this.status = status;
     this.roles = role;
@@ -53,6 +56,7 @@ export class Account {
       new Account(
         accountId,
         props.email,
+        props.username,
         password.value,
         props.status,
         rolesName as ROLE[],
@@ -75,6 +79,7 @@ export class Account {
     return new Account(
       accountId,
       props.email,
+      props.username,
       password,
       userStatus,
       props.roles as ROLE[],
@@ -87,6 +92,10 @@ export class Account {
 
   getEmail(): string {
     return this.email;
+  }
+
+  getUsername(): string {
+    return this.username;
   }
 
   getStatus(): AccountStatus {

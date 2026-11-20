@@ -17,7 +17,8 @@
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
-    "test:e2e": "jest --config ./test/jest-e2e.json"
+    "test:e2e": "jest --config ./test/jest-e2e.json",
+    "openapi": "node dist/generate-openapi.js"
   },
   "dependencies": {
     "@elastic/elasticsearch": "^9.5.1",
@@ -26,6 +27,8 @@
     "@nestjs/core": "^11.0.1",
     "@nestjs/microservices": "11.1.28",
     "@nestjs/platform-express": "^11.0.1",
+    "@nestjs/swagger": "^11.4.6",
+    "@packages/api-docs": "workspace:*",
     "@packages/authorization": "workspace:*",
     "@packages/grpc": "workspace:*",
     "@packages/logging": "workspace:*",

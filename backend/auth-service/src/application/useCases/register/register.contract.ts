@@ -2,6 +2,7 @@ import { Account } from '@domain/entities/account/account.entity';
 
 export interface RegisterInputUseCase {
   email: string;
+  username: string;
   password: string;
 }
 

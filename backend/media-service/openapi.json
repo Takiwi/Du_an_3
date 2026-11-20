@@ -1,0 +1,243 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/v1/files/upload-url": {
+      "post": {
+        "operationId": "S3Controller_uploadUrl",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUploadUrlDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "The media asset identifier has an invalid UUID format\n\nThe media type is not supported\n\nThe media purpose is not supported\n\nThe media status is not supported\n\nThe uploaded file format is not supported for this media type\n\nThe request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "VALIDATION_ERROR"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Validation failed"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ValidationDetailDto"
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta",
+                    "details"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The data conflicts with an existing record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "DATA_ALREADY_EXISTS"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Data already exists"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The database operation could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "DATABASE_ERROR"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "A database error occurred"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Generate S3 presigned upload URL",
+        "tags": [
+          "Files"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Media Service API",
+    "description": "Tài liệu API cho Media Service",
+    "version": "1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "MetaDto": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "example": "a1b2c3d4-..."
+          },
+          "timestamp": {
+            "type": "string",
+            "example": "2025-01-01T00:00:00.000Z"
+          }
+        },
+        "required": [
+          "requestId",
+          "timestamp"
+        ]
+      },
+      "ValidationDetailDto": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "example": "email"
+          },
+          "constraints": {
+            "example": [
+              "must be a valid email",
+              "should not be empty"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "field",
+          "constraints"
+        ]
+      },
+      "CreateUploadUrlDto": {
+        "type": "object",
+        "properties": {
+          "mediaType": {
+            "type": "string",
+            "example": "VIDEO",
+            "description": "Media type (e.g. VIDEO, IMAGE)"
+          },
+          "purpose": {
+            "type": "string",
+            "example": "EPISODE_VIDEO",
+            "description": "Purpose of the upload (e.g. EPISODE_VIDEO, AVATAR, BANNER)"
+          },
+          "mimeType": {
+            "type": "string",
+            "example": "video/mp4",
+            "description": "MIME type of the uploaded file"
+          },
+          "ownerId": {
+            "type": "string",
+            "example": "123e4567-e89b-12d3-a456-426614174000",
+            "description": "UUID of the owner entity (e.g. episodeId, animeId, userId)"
+          }
+        },
+        "required": [
+          "mediaType",
+          "purpose",
+          "mimeType",
+          "ownerId"
+        ]
+      }
+    }
+  }
+}

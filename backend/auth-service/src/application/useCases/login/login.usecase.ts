@@ -55,8 +55,10 @@ export class LoginUseCase {
   ) {}
 
   async execute(dto: LoginInput): Promise<Result<LoginOutput, AppError>> {
-    // check email
-    const account = await this.accountRepository.findByEmail(dto.email);
+    // check email or username
+    const account = await this.accountRepository.findByEmailOrUsername(
+      dto.email,
+    );
 
     if (!account) {
       return err(new AppError('EMAIL_NOT_FOUND', `Not found ${dto.email}`));

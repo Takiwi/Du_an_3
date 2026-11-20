@@ -60,11 +60,24 @@ export class RegisterUseCase {
       );
     }
 
-    console.log(`TEST`);
+    // 1.1 check username
+    const isUsernameExists = await this.accountRepository.findByUsername(
+      dto.username,
+    );
+
+    if (isUsernameExists) {
+      return err(
+        new AppError(
+          'USERNAME_ALREADY_EXISTS',
+          `Username ${dto.username} is already taken`,
+        ),
+      );
+    }
 
     // 2. Create Account entity
     const accountResult = Account.baseEntity({
       email: dto.email,
+      username: dto.username,
       password: dto.password,
     });
 

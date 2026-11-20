@@ -35,6 +35,38 @@ export class AccountRepository implements IAccountRepository {
     return Account.reconstitute({ ...user, roles });
   }
 
+  async findByUsername(username: string): Promise<Account | null> {
+    const user = await this.prismaService.account.findUnique({
+      where: { username },
+      include: {
+        account_role: { include: { role: { select: { name: true } } } },
+      },
+    });
+
+    if (!user) return null;
+
+    const roles = user.account_role.map((role) => role.role.name);
+
+    return Account.reconstitute({ ...user, roles });
+  }
+
+  async findByEmailOrUsername(identifier: string): Promise<Account | null> {
+    const user = await this.prismaService.account.findFirst({
+      where: {
+        OR: [{ email: identifier }, { username: identifier }],
+      },
+      include: {
+        account_role: { include: { role: { select: { name: true } } } },
+      },
+    });
+
+    if (!user) return null;
+
+    const roles = user.account_role.map((role) => role.role.name);
+
+    return Account.reconstitute({ ...user, roles });
+  }
+
   async findById(id: AccountId): Promise<Account | null> {
     const user = await this.prismaService.account.findUnique({
       where: { id: id.toString() },
@@ -53,6 +85,15 @@ export class AccountRepository implements IAccountRepository {
   async existsByEmail(email: string): Promise<boolean> {
     const user = await this.prismaService.account.findUnique({
       where: { email },
+      select: { id: true },
+    });
+
+    return !!user;
+  }
+
+  async existsByUsername(username: string): Promise<boolean> {
+    const user = await this.prismaService.account.findUnique({
+      where: { username },
       select: { id: true },
     });
 
@@ -78,6 +119,7 @@ export class AccountRepository implements IAccountRepository {
       data: {
         id: account.getId().toString(),
         email: account.getEmail(),
+        username: account.getUsername(),
         password: account.getPassword().toString(),
         status: account.getStatus().currentStatus(),
         account_role: {

@@ -23,8 +23,6 @@ import { PrismaTransaction } from '@infrastructure/services/prisma-transaction-c
 import { TRANSACTION_ROLLBACK_ERROR } from '@application/ports/IUnitOfWork.port';
 import { RabbitMqModule } from '@packages/messaging';
 import rabbitConfig from './config/rabbit.config';
-import { GENERATE_USERNAME } from '@application/ports/IGenerateUsername.port';
-import { GenerateUsername } from '@infrastructure/services/generateUsername.service';
 import { RedisModule } from '@packages/redis';
 import { MediaClient } from '@infrastructure/services/mediaClient.service';
 import { MEDIA_CLIENT_TOKEN } from '@application/ports/IMediaClient.port';
@@ -64,7 +62,6 @@ import { FormatResponse } from '@presentation/interceptors/formatResponse.interc
   providers: [
     { provide: APP_INTERCEPTOR, useClass: FormatResponse },
     { provide: MEDIA_CLIENT_TOKEN, useClass: MediaClient },
-    { provide: GENERATE_USERNAME, useClass: GenerateUsername },
     { provide: TRANSACTION_ROLLBACK_ERROR, useClass: PrismaUnitOfWork },
     {
       provide: USER_PROFILE_REPOSITORY_TOKEN,

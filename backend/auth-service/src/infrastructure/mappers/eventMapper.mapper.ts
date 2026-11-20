@@ -39,6 +39,7 @@ export class EventMapper {
       data: {
         id: account.getId().toString(),
         email: account.getEmail(),
+        username: account.getUsername(),
       },
       ...envelope,
     });

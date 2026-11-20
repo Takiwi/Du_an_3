@@ -21,6 +21,7 @@ export const ACCOUNT_SERVICE_EVENT = {
 const createdAccountSchema = z.object({
   id: z.uuidv4(),
   email: z.email(),
+  username: z.string(),
 });
 
 export const createdAccountEvent = createEventSchema(createdAccountSchema);

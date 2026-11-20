@@ -120,6 +120,11 @@
             }
           }
         },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Tạo URL phát video stream (HLS)",
         "tags": [
           "Stream"

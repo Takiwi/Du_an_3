@@ -11,6 +11,7 @@ import {
   ApiSuccessResponse,
   ApplyApiErrorsResponse,
 } from '@packages/api-docs';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { UserProfileResponseDto } from '../dto/responses/userProfileResponse.dto';
 import { GetProfileUseCase } from '@application/useCases/getProfile/getProfile.usecase';
 import { UpdateProfileUseCase } from '@application/useCases/updateProfile/updateProfile.usecase';
@@ -25,6 +26,8 @@ import {
 } from '@packages/authorization';
 import { ClsService } from '@packages/request-context';
 
+@ApiTags('User')
+@ApiBearerAuth()
 @ApiCommonErrors()
 @UseGuards(RoleAndPermissionGuard)
 @Controller('user/')
@@ -36,6 +39,10 @@ export class UserController {
     @Inject(LOGGER_TOKEN) private readonly logger: ILogger,
   ) {}
 
+  @ApiOperation({
+    summary: 'Lấy thông tin người dùng hiện tại',
+    description: 'Trả về thông tin profile của người dùng đang đăng nhập',
+  })
   @ApiSuccessResponse({
     status: 200,
     model: UserProfileResponseDto,
@@ -59,6 +66,10 @@ export class UserController {
     return UserProfileMapper.toResponseDto(result.value);
   }
 
+  @ApiOperation({
+    summary: 'Cập nhật thông tin người dùng',
+    description: 'Cập nhật thông tin profile của người dùng đang đăng nhập',
+  })
   @ApiSuccessResponse({
     status: 200,
     model: UserProfileResponseDto,
