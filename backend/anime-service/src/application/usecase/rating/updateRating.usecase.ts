@@ -12,11 +12,14 @@ import {
 } from '@domain/repositories/IAnimeRating.repository';
 import { AnimeId } from '@domain/value-objects/animeId.vo';
 import { Inject, Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { AppError } from '@packages/pattern';
 import { err, ok, Result } from 'neverthrow';
 
 @Injectable()
 export class UpdateRatingUseCase {
+  private readonly threshold: number;
+
   constructor(
     @Inject(ANIME_RATING_REPOSITORY)
     private readonly animeRatingRepository: IAnimeRatingRepository,
@@ -24,7 +27,11 @@ export class UpdateRatingUseCase {
     private readonly animeRepository: IAnimeRepository,
     @Inject(TRANSACTION_ROLLBACK_ERROR)
     private readonly unitOfWork: IUnitOfWork,
-  ) {}
+    private readonly configService: ConfigService,
+  ) {
+    this.threshold =
+      this.configService.get<number>('rating.rankingThreshold') ?? 7;
+  }
 
   async execute(
     animeId: string,
@@ -37,7 +44,7 @@ export class UpdateRatingUseCase {
       userId,
     );
 
-    if (!rating) {
+    if (rating === null) {
       return err(
         new AppError(
           'ANIME_RATING_NOT_FOUND',
@@ -58,22 +65,29 @@ export class UpdateRatingUseCase {
       );
     }
 
-    // 3. get count rating
-    const count = await this.animeRatingRepository.countRating(
-      anime.getId().toString(),
-    );
+    // 3. get count rating and total average
+    const [count, totalAverageScore] = await Promise.all([
+      this.animeRatingRepository.countRating(anime.getId().toString()),
+      this.animeRatingRepository.calculatorTotalAverage(),
+    ]);
 
-    // 4. calculator score
-    const newScore = anime.getRating().scoreUpdate(rating, score, count);
+    // 4. calculate score
+    const newScore = anime
+      .getRating()
+      .scoreUpdate(rating, score, count, this.threshold, totalAverageScore);
 
     if (newScore.isErr()) return err(newScore.error);
 
     // 5. update anime
-    const newAnime = anime.update({ rating: newScore.value.getValue() });
+    const newAnime = anime.update({
+      rating: newScore.value.getAverageScore(),
+    });
 
     if (newAnime.isErr()) return err(newAnime.error);
 
-    // 6. save new score
+    const weightedScore = newScore.value.getWeightedScore();
+
+    // 6. save new score in transaction
     await this.unitOfWork.runInTransaction(async () => {
       // 6.1 save new total score
       await this.animeRepository.updateAnime(newAnime.value);
@@ -83,6 +97,13 @@ export class UpdateRatingUseCase {
         animeId,
         userId,
         score,
+        weightedScore,
+      );
+
+      // 6.3 synchronize weightedScore across all ratings for this anime
+      await this.animeRatingRepository.updateWeightedScoreByAnimeId(
+        animeId,
+        weightedScore,
       );
     });
 

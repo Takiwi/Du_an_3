@@ -1,15 +1,23 @@
 import { DeleteRatingUseCase } from '@application/usecase/rating/deteleRating.usecase';
+import { GetRankUseCase } from '@application/usecase/rating/getRank.usecase';
 import { RatingIncreaseUseCase } from '@application/usecase/rating/ratingIncrease.usecase';
 import { UpdateRatingUseCase } from '@application/usecase/rating/updateRating.usecase';
 import {
   Body,
   Controller,
   Delete,
+  Get,
   Patch,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiQuery,
+  ApiTags,
+} from '@nestjs/swagger';
 import { ApiCommonErrors, ApplyApiErrorsResponse } from '@packages/api-docs';
 import { Roles, RoleAndPermissionGuard } from '@packages/authorization';
 import { AppError } from '@packages/pattern';
@@ -29,8 +37,36 @@ export class RatingController {
     private readonly ratingIncreaseUseCase: RatingIncreaseUseCase,
     private readonly updateRatingUseCase: UpdateRatingUseCase,
     private readonly deleteRatingUseCase: DeleteRatingUseCase,
+    private readonly getRankUseCase: GetRankUseCase,
     private readonly clsService: ClsService,
   ) {}
+
+  @ApiOperation({
+    summary: 'Lấy bảng xếp hạng anime',
+    description:
+      'Trả về danh sách anime được xếp hạng theo Bayesian weighted score',
+  })
+  @ApiQuery({
+    name: 'limit',
+    required: false,
+    type: Number,
+    description: 'Số lượng anime trả về (mặc định 50)',
+  })
+  @ApiQuery({
+    name: 'offset',
+    required: false,
+    type: Number,
+    description: 'Vị trí bắt đầu (mặc định 0)',
+  })
+  @Get('rank')
+  async getRank(
+    @Query('limit') limit?: number,
+    @Query('offset') offset?: number,
+  ) {
+    const parsedLimit = limit ? Number(limit) : 50;
+    const parsedOffset = offset ? Number(offset) : 0;
+    return await this.getRankUseCase.execute(parsedLimit, parsedOffset);
+  }
 
   @ApiOperation({
     summary: 'Đánh giá anime',

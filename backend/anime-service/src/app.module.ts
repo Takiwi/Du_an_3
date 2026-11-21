@@ -67,6 +67,9 @@ import { EPISODE_EVENT_FACTORY } from '@application/ports/IEpisodeEventFactory.p
 import { ANIME_PUBLISH_EVENT } from '@application/ports/IAnimePublisherEvent.port';
 import { RabbitMQMessaging } from '@infrastructure/messaging/rabbitmq.messaging';
 import { HandleUploadPoster } from '@application/usecase/anime/handleUploadedPoster.usecase';
+import { GetRankUseCase } from '@application/usecase/rating/getRank.usecase';
+import { CalculatorTotalAverage } from '@infrastructure/schedulers/ranking.scheduler';
+import rantingConfig from './config/ranting.config';
 
 @Module({
   imports: [
@@ -74,7 +77,13 @@ import { HandleUploadPoster } from '@application/usecase/anime/handleUploadedPos
     AppLoggerModule.forRoot('ANIME_SERVICE_LOGGER'),
     ConfigModule.forRoot({
       isGlobal: true,
-      load: [appConfig, prismaDatabaseConfig, rabbitmqConfig, redisConfig],
+      load: [
+        appConfig,
+        prismaDatabaseConfig,
+        rabbitmqConfig,
+        redisConfig,
+        rantingConfig,
+      ],
     }),
     RedisModule.register(),
     ScheduleModule.forRoot(),
@@ -136,6 +145,8 @@ import { HandleUploadPoster } from '@application/usecase/anime/handleUploadedPos
     RatingIncreaseUseCase,
     UpdateRatingUseCase,
     DeleteRatingUseCase,
+    GetRankUseCase,
+    CalculatorTotalAverage,
   ],
 })
 export class AppModule implements NestModule {

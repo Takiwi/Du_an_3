@@ -2,30 +2,72 @@ import { AppError } from '@packages/pattern';
 import { err, ok, Result } from 'neverthrow';
 
 export class Rating {
-  private totalScore: number = 0;
+  private averageScore: number = 0;
+  private weightedScore: number = 0;
 
-  private constructor(totalScore: number) {
-    this.totalScore = totalScore;
+  private constructor(averageScore: number, weightedScore: number) {
+    this.averageScore = averageScore;
+    this.weightedScore = weightedScore;
   }
 
-  static create(totalScore: number): Result<Rating, AppError> {
-    if (totalScore < 0 || totalScore > 10) {
+  static create(
+    averageScore: number = 0,
+    weightedScore: number = 0,
+  ): Result<Rating, AppError> {
+    if (
+      averageScore < 0 ||
+      averageScore > 10 ||
+      weightedScore < 0 ||
+      weightedScore > 10
+    ) {
       return err(
         new AppError(
           'INVALID_SCORE',
-          'Total score must be greater than 0 and less than 10',
+          'Score must be between 0 and 10',
         ),
       );
     }
 
-    return ok(new Rating(totalScore));
+    return ok(new Rating(averageScore, weightedScore));
   }
 
-  static reconstitute(totalScore: number) {
-    return new Rating(totalScore);
+  static reconstitute(averageScore: number = 0, weightedScore: number = 0): Rating {
+    return new Rating(averageScore, weightedScore);
   }
 
-  scoreCalculator(score: number, count: number): Result<Rating, AppError> {
+  static weightedScoreCalculator(
+    averageScore: number,
+    count: number,
+    threshold: number = 7,
+    totalAverageScore: number = 0,
+  ): number {
+    if (count + threshold === 0) return 0;
+    const score =
+      (count / (count + threshold)) * averageScore +
+      (threshold / (count + threshold)) * totalAverageScore;
+    return Math.round(score * 1000000) / 1000000;
+  }
+
+  weightedScoreCalculator(
+    averageScore: number,
+    count: number,
+    threshold: number = 7,
+    totalAverageScore: number = 0,
+  ): number {
+    return Rating.weightedScoreCalculator(
+      averageScore,
+      count,
+      threshold,
+      totalAverageScore,
+    );
+  }
+
+  scoreCalculator(
+    score: number,
+    count: number,
+    threshold: number = 7,
+    totalAverageScore: number = 0,
+  ): Result<Rating, AppError> {
     if (score < 0 || score > 10) {
       return err(
         new AppError('INVALID_SCORE', 'Score must be between 0 and 10'),
@@ -39,19 +81,34 @@ export class Rating {
     }
 
     if (count === 0) {
-      return ok(new Rating(score));
+      const weightedScore = Rating.weightedScoreCalculator(
+        score,
+        1,
+        threshold,
+        totalAverageScore,
+      );
+
+      return ok(new Rating(score, weightedScore));
     }
 
-    const newTotalScore = (this.totalScore * count + score) / (count + 1);
-    const roundedScore = Math.round(newTotalScore * 100) / 100;
+    const newAverageScore = (this.averageScore * count + score) / (count + 1);
+    const roundedAvg = Math.round(newAverageScore * 1000000) / 1000000;
+    const weightedScore = Rating.weightedScoreCalculator(
+      roundedAvg,
+      count + 1,
+      threshold,
+      totalAverageScore,
+    );
 
-    return ok(new Rating(roundedScore));
+    return ok(new Rating(roundedAvg, weightedScore));
   }
 
   scoreUpdate(
     oldScore: number,
     newScore: number,
     count: number,
+    threshold: number = 7,
+    totalAverageScore: number = 0,
   ): Result<Rating, AppError> {
     if (newScore < 0 || newScore > 10) {
       return err(
@@ -65,25 +122,51 @@ export class Rating {
       );
     }
 
-    const newTotalScore =
-      (this.totalScore * count - oldScore + newScore) / count;
-    const roundedScore = Math.round(newTotalScore * 100) / 100;
+    const newAverageScore =
+      (this.averageScore * count - oldScore + newScore) / count;
+    const roundedAvg = Math.round(newAverageScore * 1000000) / 1000000;
+    const weightedScore = Rating.weightedScoreCalculator(
+      roundedAvg,
+      count,
+      threshold,
+      totalAverageScore,
+    );
 
-    return ok(new Rating(roundedScore));
+    return ok(new Rating(roundedAvg, weightedScore));
   }
 
-  deleteScore(oldScore: number, count: number): Rating {
+  deleteScore(
+    oldScore: number,
+    count: number,
+    threshold: number = 7,
+    totalAverageScore: number = 0,
+  ): Rating {
     if (count <= 1) {
-      return new Rating(0);
+      return new Rating(0, 0);
     }
 
-    const newTotalScore = (this.totalScore * count - oldScore) / (count - 1);
-    const roundedScore = Math.round(newTotalScore * 100) / 100;
+    const newAverageScore =
+      (this.averageScore * count - oldScore) / (count - 1);
+    const roundedAvg = Math.round(newAverageScore * 1000000) / 1000000;
+    const weightedScore = Rating.weightedScoreCalculator(
+      roundedAvg,
+      count - 1,
+      threshold,
+      totalAverageScore,
+    );
 
-    return new Rating(roundedScore);
+    return new Rating(roundedAvg, weightedScore);
   }
 
-  getValue() {
-    return this.totalScore;
+  getValue(): number {
+    return this.averageScore;
+  }
+
+  getAverageScore(): number {
+    return this.averageScore;
+  }
+
+  getWeightedScore(): number {
+    return this.weightedScore;
   }
 }
