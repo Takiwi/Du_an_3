@@ -1155,7 +1155,8 @@
           "password": {
             "type": "string",
             "format": "password",
-            "example": "12345678",
+            "example": "AnimeWaifu@2026",
+            "description": "Password must be 8-64 characters, containing at least one uppercase letter, one lowercase letter, one digit, and one special character (@$!%*?&).",
             "writeOnly": true,
             "minLength": 8,
             "maxLength": 64
@@ -1178,9 +1179,10 @@
           "password": {
             "type": "string",
             "format": "password",
-            "example": "12345678",
+            "example": "AnimeWaifu@2026",
             "writeOnly": true,
-            "minLength": 8
+            "minLength": 8,
+            "maxLength": 64
           }
         },
         "required": [
@@ -1194,7 +1196,8 @@
           "newPassword": {
             "type": "string",
             "format": "password",
-            "example": "NewSecurePass123!",
+            "example": "AnimeWaifu@2026",
+            "description": "New password must be 8-64 characters, containing at least one uppercase letter, one lowercase letter, one digit, and one special character (@$!%*?&).",
             "writeOnly": true,
             "minLength": 8,
             "maxLength": 64

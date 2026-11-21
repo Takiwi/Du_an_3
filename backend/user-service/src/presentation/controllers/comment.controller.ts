@@ -28,7 +28,6 @@ import { CommentMapper } from '@presentation/mappers/comment.mapper';
 import { ERROR_DEFINITIONS } from '../configs/error.config';
 
 @ApiTags('Comment')
-@ApiBearerAuth()
 @ApiCommonErrors()
 @UseGuards(RoleAndPermissionGuard)
 @Controller('comment')
@@ -42,6 +41,7 @@ export class CommentController {
     private readonly clsService: ClsService,
   ) {}
 
+  @ApiBearerAuth()
   @ApiOperation({
     summary: 'Tạo bình luận mới',
     description: 'Tạo bình luận gốc cho tập phim hoặc trả lời bình luận khác',
@@ -72,6 +72,7 @@ export class CommentController {
     return result.value;
   }
 
+  @ApiBearerAuth()
   @ApiOperation({
     summary: 'Chỉnh sửa bình luận',
     description: 'Chỉnh sửa nội dung bình luận của chính người dùng',
@@ -103,6 +104,7 @@ export class CommentController {
     return result.value;
   }
 
+  @ApiBearerAuth()
   @ApiOperation({
     summary: 'Xóa bình luận',
     description:

@@ -22,11 +22,6 @@
             "description": "Kết quả tìm kiếm anime"
           }
         },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
         "summary": "Tìm kiếm anime",
         "tags": [
           "Search"

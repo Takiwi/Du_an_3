@@ -26,3 +26,13 @@ export interface AnimeWithFranchiseInput extends CreateAnimeInput {
 export interface UpdateAnimeOutput extends CreateAnimeInput {
   id: string;
 }
+
+export interface GetAnimeListInput {
+  page?: number;
+  limit?: number;
+  sort?: 'latest' | 'popular' | 'rating';
+  season: 'Winter' | 'Spring' | 'Summer' | 'Fall';
+  year: number;
+  category: string;
+  status: string;
+}

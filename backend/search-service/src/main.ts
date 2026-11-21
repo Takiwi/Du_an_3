@@ -14,6 +14,7 @@ async function bootstrap() {
   const rabbitMqService = app.get(RabbitMqService);
 
   app.useLogger(app.get(Logger));
+  app.setGlobalPrefix('/api/v1');
 
   // app.connectMicroservice<MicroserviceOptions>({
   //   transport: Transport.GRPC,

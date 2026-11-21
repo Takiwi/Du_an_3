@@ -11,6 +11,13 @@ import { AppError } from '@packages/pattern';
 import { Request } from 'express';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 
+function isRouteMatch(routePattern: string, targetPath: string): boolean {
+  if (routePattern === targetPath) return true;
+  const regexPattern =
+    '^' + routePattern.replace(/:[a-zA-Z0-9_]+/g, '[^/]+') + '$';
+  return new RegExp(regexPattern).test(targetPath);
+}
+
 @Injectable()
 export class jwtGuard implements CanActivate {
   private readonly jwks = createRemoteJWKSet(new URL(process.env.JWKS_URL!));
@@ -22,19 +29,40 @@ export class jwtGuard implements CanActivate {
 
     delete req.headers['x-user-id'];
     delete req.headers['x-user-roles'];
+    delete req.headers['x-user-permissions'];
 
-    // is public routes
-    const path = req.path.replace(/\/+$/, '') || '/';
-    const mainPath = '/' + path.split('/').slice(3).join('/');
+    // Normalize path (strip /api/v1 prefix and trailing slashes)
+    const rawPath = req.path.replace(/\/+$/, '') || '/';
+    const mainPath = rawPath.replace(/^\/api\/v\d+/, '') || '/';
 
     const isPublic = PUBLIC_ROUTES.some(
-      (r) => r.method === req.method && r.path === mainPath,
+      (r) => r.method === req.method && isRouteMatch(r.path, mainPath),
     );
-    if (isPublic) return true;
 
-    // check token
     const accessToken = req.cookies['accessToken'];
 
+    if (isPublic) {
+      if (accessToken) {
+        try {
+          const { payload } = await jwtVerify(accessToken, this.jwks, {
+            algorithms: ['RS256'],
+            issuer: process.env.JWT_ISSUER,
+            audience: process.env.JWT_AUDIENCE,
+          });
+
+          req.user = {
+            id: String(payload.sub),
+            roles: (payload['roles'] as string[]) ?? [],
+            permissions: (payload['permissions'] as string[]) ?? [],
+          };
+        } catch {
+          // Token is optional on public routes; ignore expired or invalid token
+        }
+      }
+      return true;
+    }
+
+    // Protected route: check token
     if (!accessToken)
       throw new AppError('TOKEN_MISSING', 'Missing access token from cookies');
 

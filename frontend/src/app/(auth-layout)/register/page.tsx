@@ -1,9 +1,12 @@
-import RegisterForm from "./widgets/registerForm";
+import { Metadata } from "next";
+import RegisterForm from "./widgets/RegisterForm";
 
-export default function Register() {
-  return (
-    <>
-      <RegisterForm></RegisterForm>
-    </>
-  );
+export const metadata: Metadata = {
+  title: "Đăng ký tài khoản | AnimeWaifu",
+  description:
+    "Tạo tài khoản AnimeWaifu để xem anime vietsub chất lượng cao và cập nhật những bộ phim mới nhất.",
+};
+
+export default function RegisterPage() {
+  return <RegisterForm />;
 }

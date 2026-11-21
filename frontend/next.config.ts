@@ -1,7 +1,14 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "d31hqr84vlcjuz.cloudfront.net",
+      },
+    ],
+  },
 };
 
 export default nextConfig;

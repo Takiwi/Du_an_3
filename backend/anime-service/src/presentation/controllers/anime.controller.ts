@@ -140,8 +140,6 @@ export class AnimeController {
     'INVALID_UUID',
     'ANIME_NOT_FOUND',
   ])
-  @Roles('ADMIN', 'USER')
-  @Permissions('ANIME_DATA:READ')
   @Get('/:id')
   async detail(@Param('id') id: string) {
     const result = await this.animeDetailsUseCase.execute(id);
@@ -150,4 +148,7 @@ export class AnimeController {
 
     return animeMapper(result.value);
   }
+
+  @Get()
+  async animeList() {}
 }

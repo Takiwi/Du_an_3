@@ -13,7 +13,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import {
-  ApiBearerAuth,
+  // ApiBearerAuth,
   ApiOperation,
   ApiQuery,
   ApiTags,
@@ -27,7 +27,7 @@ import { RatingIncreaseDto } from '@presentation/dto/requests/ratingIncrease.dto
 import { ERROR_DEFINITIONS } from '../configs/error.config';
 
 @ApiTags('Rating')
-@ApiBearerAuth()
+// @ApiBearerAuth()
 @ApiCommonErrors()
 @Roles('ADMIN', 'USER')
 @UseGuards(RoleAndPermissionGuard)

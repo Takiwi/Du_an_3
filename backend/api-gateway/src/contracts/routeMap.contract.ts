@@ -16,10 +16,17 @@ export const ROUTE_MAP: Record<string, string> = {
   // Media Service sở hữu 2 prefix:
   media: SERVICES.MEDIA,
   files: SERVICES.MEDIA,
-  // Các service khác:
+  // Anime Service:
   anime: SERVICES.ANIME,
+  episode: SERVICES.ANIME,
+  franchise: SERVICES.ANIME,
+  rating: SERVICES.ANIME,
+  // User Service:
   user: SERVICES.USER,
+  comment: SERVICES.USER,
+  // Search Service:
   search: SERVICES.SEARCH,
+  // Stream Service:
   stream: SERVICES.STREAM,
   play: SERVICES.STREAM,
 };

@@ -14,6 +14,16 @@ export interface IAnimeRepository {
   ): Promise<Anime | null>;
   findMyById(ids: AnimeId[]): Promise<Anime[]>;
 
+  getAnimeList(
+    season: 'Winter' | 'Spring' | 'Summer' | 'Fall',
+    year: number,
+    category: string,
+    status: string,
+    page?: number,
+    limit?: number,
+    sort?: 'latest' | 'popular' | 'rating',
+  ): Promise<Anime[]>;
+
   insertAnime(anime: Anime): Promise<void>;
 
   insertAnimeWithFranchise(franchiseId: string, anime: Anime): Promise<void>;

@@ -23,11 +23,12 @@ export class ProxyController {
           proxyTimeout: 10_000,
           on: {
             proxyReq: (proxyReq, req) => {
-              const requestId = req.headers['x-request-id'] || randomUUID();
-              const user = req.user;
+              const requestId =
+                (req.headers['x-request-id'] as string) || randomUUID();
+              proxyReq.setHeader('x-request-id', requestId);
 
-              if (requestId && user) {
-                proxyReq.setHeader('x-request-id', requestId);
+              const user = req.user;
+              if (user) {
                 proxyReq.setHeader('x-user-id', user.id);
                 proxyReq.setHeader('x-user-roles', user.roles);
                 proxyReq.setHeader('x-user-permissions', user.permissions);

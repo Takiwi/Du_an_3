@@ -55,8 +55,6 @@ export class EpisodeController {
     'INVALID_UUID',
     'EPISODE_NOT_FOUND',
   ])
-  @Roles('ADMIN', 'USER')
-  @Permissions('ANIME_DATA:READ')
   @Get('/:id')
   async getEpisode(@Param('id') id: string) {
     const episode = await this.getEpisodeUseCase.execute(id);

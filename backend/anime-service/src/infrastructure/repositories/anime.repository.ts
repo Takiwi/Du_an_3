@@ -13,6 +13,48 @@ export class AnimeRepository implements IAnimeRepository {
     private readonly prismaTransaction: PrismaTransaction,
   ) {}
 
+  async getAnimeList(
+    season: 'Winter' | 'Spring' | 'Summer' | 'Fall',
+    year: number,
+    category: string,
+    status: string,
+    page?: number,
+    limit?: number,
+    sort?: 'latest' | 'popular' | 'rating',
+  ): Promise<Anime[]> {
+    const orderBy =
+      sort === 'popular'
+        ? { views: 'desc' as const }
+        : sort === 'rating'
+          ? { rating: 'desc' as const }
+          : { releaseDate: 'desc' as const };
+
+    const results = await this.client.anime.findMany({
+      where: {
+        OR: [
+          {
+            season,
+            releaseDate: {
+              gte: new Date(year, 0, 1),
+              lt: new Date(year + 1, 0, 1),
+            },
+            status,
+            categories: { some: { category: { title: category } } },
+          },
+        ],
+      },
+      include: { categories: { select: { categoryId: true } } },
+      take: limit,
+      orderBy,
+    });
+
+    return results.map((result) => {
+      const categories = result.categories.map((cate) => cate.categoryId);
+
+      return Anime.reconstitute({ ...result, categories });
+    });
+  }
+
   async findMyById(ids: AnimeId[]): Promise<Anime[]> {
     const results = await this.client.anime.findMany({
       where: { id: { in: ids.map((id) => id.toString()) } },

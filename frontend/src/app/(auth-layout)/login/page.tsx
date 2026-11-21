@@ -1,11 +1,12 @@
-import LoginForm from "@/features/auth/widgets/LoginForm";
+import { Metadata } from "next";
+import LoginForm from "./widgets/loginForm";
 
-export default function Login() {
-  return (
-    <>
-      <h1>
-        <LoginForm />
-      </h1>
-    </>
-  );
+export const metadata: Metadata = {
+  title: "Đăng nhập tài khoản | AnimeWaifu",
+  description:
+    "Đăng nhập tài khoản AnimeWaifu để tiếp tục xem phim hoạt hình anime vietsub chất lượng cao.",
+};
+
+export default function LoginPage() {
+  return <LoginForm />;
 }

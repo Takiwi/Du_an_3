@@ -1,0 +1,307 @@
+'use client';
+
+import React from 'react';
+import Link from 'next/link';
+import {
+  Box,
+  Typography,
+  Stack,
+  TextField,
+  InputAdornment,
+  Chip,
+  IconButton,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Paper,
+  Tooltip,
+  Button as MuiButton,
+} from '@mui/material';
+import SearchIcon from '@mui/icons-material/Search';
+import CloudUploadIcon from '@mui/icons-material/CloudUpload';
+import PlayArrowIcon from '@mui/icons-material/PlayArrow';
+import DeleteIcon from '@mui/icons-material/Delete';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import AutorenewIcon from '@mui/icons-material/Autorenew';
+import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty';
+import { AdminEpisodeItem } from '../../types/admin.types';
+
+interface EpisodesTabProps {
+  episodes: AdminEpisodeItem[];
+  totalCount: number;
+  searchQuery: string;
+  onSearchChange: (q: string) => void;
+  onOpenAddModal: () => void;
+  onDeleteEpisode: (id: string, epNum: number) => void;
+}
+
+export function EpisodesTab({
+  episodes,
+  totalCount,
+  searchQuery,
+  onSearchChange,
+  onOpenAddModal,
+  onDeleteEpisode,
+}: EpisodesTabProps) {
+  const getStatusBadge = (status: AdminEpisodeItem['status']) => {
+    switch (status) {
+      case 'READY':
+        return (
+          <Chip
+            icon={<CheckCircleIcon sx={{ fontSize: '13px !important', color: '#2ECC71 !important' }} />}
+            label="Sẵn sàng phát"
+            size="small"
+            sx={{
+              backgroundColor: 'rgba(46, 204, 113, 0.12)',
+              color: '#2ECC71',
+              border: '1px solid rgba(46, 204, 113, 0.3)',
+              fontSize: '0.6875rem',
+              fontWeight: 700,
+            }}
+          />
+        );
+      case 'PROCESSING':
+        return (
+          <Chip
+            icon={<AutorenewIcon sx={{ fontSize: '13px !important', color: '#F1C40F !important' }} />}
+            label="Đang transcode"
+            size="small"
+            sx={{
+              backgroundColor: 'rgba(241, 196, 15, 0.12)',
+              color: '#F1C40F',
+              border: '1px solid rgba(241, 196, 15, 0.3)',
+              fontSize: '0.6875rem',
+              fontWeight: 700,
+            }}
+          />
+        );
+      case 'PENDING':
+        return (
+          <Chip
+            icon={<HourglassEmptyIcon sx={{ fontSize: '13px !important', color: '#8C8C8C !important' }} />}
+            label="Chờ xử lý"
+            size="small"
+            sx={{
+              backgroundColor: '#1F1F1F',
+              color: '#B3B3B3',
+              border: '1px solid #2A2A2A',
+              fontSize: '0.6875rem',
+            }}
+          />
+        );
+      default:
+        return null;
+    }
+  };
+
+  const formatDuration = (seconds: number) => {
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    return `${m}p ${s > 0 ? `${s}s` : ''}`;
+  };
+
+  return (
+    <Box>
+      {/* Title & Toolbar */}
+      <Stack
+        direction={{ xs: 'column', md: 'row' }}
+        spacing={2}
+        sx={{
+          alignItems: { xs: 'stretch', md: 'center' },
+          justifyContent: 'space-between',
+          mb: 3,
+        }}
+      >
+        <Box>
+          <Typography variant="h1" sx={{ fontSize: '1.5rem', fontWeight: 800, color: '#FFFFFF', mb: 0.5 }}>
+            Quản Lý Tập Phim & Video Media ({totalCount})
+          </Typography>
+          <Typography sx={{ fontSize: '0.8125rem', color: '#8C8C8C' }}>
+            Quản lý liên kết video HLS master.m3u8, Media Asset UUID và kiểm tra luồng phát trực tiếp.
+          </Typography>
+        </Box>
+
+        <MuiButton
+          variant="contained"
+          startIcon={<CloudUploadIcon />}
+          onClick={onOpenAddModal}
+          sx={{
+            height: 40,
+            backgroundColor: '#E5232F',
+            color: '#FFFFFF',
+            fontWeight: 700,
+            fontSize: '0.875rem',
+            '&:hover': { backgroundColor: '#C41D27' },
+          }}
+        >
+          Upload Tập Phim Mới
+        </MuiButton>
+      </Stack>
+
+      {/* Search Input */}
+      <Box
+        sx={{
+          p: 2,
+          mb: 3,
+          borderRadius: '10px',
+          backgroundColor: '#141414',
+          border: '1px solid #2A2A2A',
+        }}
+      >
+        <TextField
+          size="small"
+          placeholder="Tìm theo tên anime, tên tập hoặc Media UUID..."
+          value={searchQuery}
+          onChange={(e) => onSearchChange(e.target.value)}
+          slotProps={{
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon sx={{ color: '#8C8C8C', fontSize: 20 }} />
+                </InputAdornment>
+              ),
+            },
+          }}
+          sx={{
+            width: { xs: '100%', sm: 380 },
+            '& .MuiOutlinedInput-root': {
+              backgroundColor: '#1F1F1F',
+              border: '1px solid #2A2A2A',
+              height: 38,
+              fontSize: '0.8125rem',
+            },
+          }}
+        />
+      </Box>
+
+      {/* Episode Table */}
+      <TableContainer
+        component={Paper}
+        sx={{
+          backgroundColor: '#141414',
+          border: '1px solid #2A2A2A',
+          borderRadius: '12px',
+          overflow: 'hidden',
+        }}
+      >
+        <Table sx={{ minWidth: 750 }}>
+          <TableHead>
+            <TableRow sx={{ backgroundColor: '#1A1A1A' }}>
+              <TableCell sx={{ color: '#8C8C8C', fontWeight: 700, fontSize: '0.75rem', width: 60, textAlign: 'center' }}>TẬP</TableCell>
+              <TableCell sx={{ color: '#8C8C8C', fontWeight: 700, fontSize: '0.75rem' }}>BỘ ANIME & TIÊU ĐỀ TẬP</TableCell>
+              <TableCell sx={{ color: '#8C8C8C', fontWeight: 700, fontSize: '0.75rem' }}>MEDIA ASSET UUID (S3)</TableCell>
+              <TableCell sx={{ color: '#8C8C8C', fontWeight: 700, fontSize: '0.75rem', textAlign: 'center' }}>THỜI LƯỢNG</TableCell>
+              <TableCell sx={{ color: '#8C8C8C', fontWeight: 700, fontSize: '0.75rem', textAlign: 'center' }}>TRẠNG THÁI</TableCell>
+              <TableCell sx={{ color: '#8C8C8C', fontWeight: 700, fontSize: '0.75rem', textAlign: 'center' }}>NGÀY TẠO</TableCell>
+              <TableCell sx={{ color: '#8C8C8C', fontWeight: 700, fontSize: '0.75rem', textAlign: 'center', width: 120 }}>THAO TÁC</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {episodes.map((ep) => (
+              <TableRow
+                key={ep.id}
+                sx={{
+                  borderBottom: '1px solid #1F1F1F',
+                  '&:hover': { backgroundColor: 'rgba(255, 255, 255, 0.02)' },
+                }}
+              >
+                {/* Ep Number */}
+                <TableCell sx={{ textAlign: 'center' }}>
+                  <Box
+                    sx={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      width: 28,
+                      height: 28,
+                      borderRadius: '6px',
+                      backgroundColor: '#1F1F1F',
+                      color: '#E5232F',
+                      fontWeight: 800,
+                      fontSize: '0.8125rem',
+                      border: '1px solid rgba(229, 35, 47, 0.3)',
+                    }}
+                  >
+                    {ep.episodeNumber}
+                  </Box>
+                </TableCell>
+
+                {/* Anime & Title */}
+                <TableCell>
+                  <Typography sx={{ fontWeight: 700, fontSize: '0.875rem', color: '#FFFFFF', mb: 0.25 }}>
+                    {ep.animeTitle}
+                  </Typography>
+                  <Typography sx={{ fontSize: '0.75rem', color: '#8C8C8C' }}>
+                    {ep.title}
+                  </Typography>
+                </TableCell>
+
+                {/* Video Media ID */}
+                <TableCell>
+                  <Typography
+                    sx={{
+                      fontSize: '0.75rem',
+                      color: '#3498DB',
+                      fontFamily: 'monospace',
+                      backgroundColor: 'rgba(52, 152, 219, 0.08)',
+                      px: 1,
+                      py: 0.25,
+                      borderRadius: '4px',
+                      display: 'inline-block',
+                      border: '1px solid rgba(52, 152, 219, 0.2)',
+                    }}
+                  >
+                    {ep.videoMediaId}
+                  </Typography>
+                </TableCell>
+
+                {/* Duration */}
+                <TableCell sx={{ textAlign: 'center', color: '#CCCCCC', fontSize: '0.8125rem' }}>
+                  {formatDuration(ep.duration)}
+                </TableCell>
+
+                {/* Status */}
+                <TableCell sx={{ textAlign: 'center' }}>
+                  {getStatusBadge(ep.status)}
+                </TableCell>
+
+                {/* Created Date */}
+                <TableCell sx={{ textAlign: 'center', color: '#6B6B6B', fontSize: '0.75rem' }}>
+                  {ep.createdAt}
+                </TableCell>
+
+                {/* Actions */}
+                <TableCell sx={{ textAlign: 'center' }}>
+                  <Stack direction="row" spacing={0.5} sx={{ justifyContent: 'center' }}>
+                    <Tooltip title="Xem thử stream video">
+                      <IconButton
+                        component={Link}
+                        href={`/watch/${ep.animeId}/${ep.episodeNumber}`}
+                        size="small"
+                        sx={{ color: '#E5232F', '&:hover': { backgroundColor: 'rgba(229, 35, 47, 0.15)' } }}
+                      >
+                        <PlayArrowIcon fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                    <Tooltip title="Xóa tập phim">
+                      <IconButton
+                        size="small"
+                        onClick={() => onDeleteEpisode(ep.id, ep.episodeNumber)}
+                        sx={{ color: '#8C8C8C', '&:hover': { color: '#E5232F' } }}
+                      >
+                        <DeleteIcon fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                  </Stack>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
+    </Box>
+  );
+}

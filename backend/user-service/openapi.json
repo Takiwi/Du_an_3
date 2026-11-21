@@ -1078,11 +1078,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
         "summary": "Lấy danh sách bình luận gốc của tập phim",
         "tags": [
           "Comment"
@@ -1189,11 +1184,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
         "summary": "Lấy danh sách phản hồi của một bình luận",
         "tags": [
           "Comment"

@@ -678,6 +678,63 @@
         ]
       }
     },
+    "/api/v1/anime": {
+      "get": {
+        "operationId": "AnimeController_animeList",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "INTERNAL_SERVER_ERROR"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Anime"
+        ]
+      }
+    },
     "/api/v1/episode/{id}": {
       "get": {
         "description": "Lấy chi tiết tập phim theo ID",
@@ -2137,11 +2194,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
         "summary": "Lấy bảng xếp hạng anime",
         "tags": [
           "Rating"
@@ -2317,11 +2369,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
         "summary": "Đánh giá anime",
         "tags": [
           "Rating"
@@ -2457,11 +2504,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
         "summary": "Cập nhật điểm đánh giá anime",
         "tags": [
           "Rating"
@@ -2559,11 +2601,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
         "summary": "Xóa đánh giá anime",
         "tags": [
           "Rating"

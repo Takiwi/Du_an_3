@@ -9,9 +9,10 @@ export class LoginDto implements LoginInput {
 
   @ApiProperty({
     format: 'password',
-    example: '12345678',
+    example: 'AnimeWaifu@2026',
     writeOnly: true,
     minLength: 8,
+    maxLength: 64,
   })
   @IsString({ message: 'This field must be a string' })
   @MinLength(8, { message: 'The password must have at least 8 characters' })
