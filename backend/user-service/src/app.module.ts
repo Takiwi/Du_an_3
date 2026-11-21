@@ -7,11 +7,19 @@ import { GetProfileUseCase } from './application/useCases/getProfile/getProfile.
 import { UpdateProfileUseCase } from './application/useCases/updateProfile/updateProfile.usecase';
 import { CreateProfileUseCase } from './application/useCases/createProfile/createProfile.usecase';
 import { UserController } from './presentation/controllers/user.controller';
+import { CommentController } from './presentation/controllers/comment.controller';
 import { PrismaService } from './infrastructure/database/prisma.service';
 import appConfig from './config/app.config';
 import prismaDatabaseConfig from './config/prismaDatabase.config';
 import redisDatabaseConfig from './config/redisDatabase.config';
 import { DeleteProfileUseCase } from '@application/useCases/deleteProfile/deleteProfile.usecase';
+import { CreateCommentUseCase } from '@application/useCases/comment/createComment.usecase';
+import { UpdateCommentUseCase } from '@application/useCases/comment/updateComment.usecase';
+import { DeleteCommentUseCase } from '@application/useCases/comment/deleteComment.usecase';
+import { GetRootCommentUseCase } from '@application/useCases/comment/getRootComment.usecase';
+import { GetReplyCommentUseCase } from '@application/useCases/comment/getReplyComment.usecase';
+import { COMMENT_REPOSITORY } from './domain/repositories/IComment.repository';
+import { CommentRepository } from './infrastructure/repositories/comment.repository';
 import jwksConfig from './config/jwks.config';
 import jwtConfig from './config/jwt.config';
 import { PrismaExceptionFilter } from './presentation/filters/prismaException.filter';
@@ -58,7 +66,7 @@ import { FormatResponse } from '@presentation/interceptors/formatResponse.interc
       GRPC_URL.MEDIA,
     ),
   ],
-  controllers: [UserController, RabbitMqController],
+  controllers: [UserController, RabbitMqController, CommentController],
   providers: [
     { provide: APP_INTERCEPTOR, useClass: FormatResponse },
     { provide: MEDIA_CLIENT_TOKEN, useClass: MediaClient },
@@ -67,6 +75,7 @@ import { FormatResponse } from '@presentation/interceptors/formatResponse.interc
       provide: USER_PROFILE_REPOSITORY_TOKEN,
       useClass: UserProfileRepository,
     },
+    { provide: COMMENT_REPOSITORY, useClass: CommentRepository },
     {
       provide: APP_FILTER,
       useClass: PrismaExceptionFilter,
@@ -76,6 +85,11 @@ import { FormatResponse } from '@presentation/interceptors/formatResponse.interc
     GetProfileUseCase,
     UpdateProfileUseCase,
     CreateProfileUseCase,
+    CreateCommentUseCase,
+    UpdateCommentUseCase,
+    DeleteCommentUseCase,
+    GetRootCommentUseCase,
+    GetReplyCommentUseCase,
     PrismaTransaction,
     MediaClient,
   ],

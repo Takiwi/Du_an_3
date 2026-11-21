@@ -1,8 +1,11 @@
 import { HttpStatus } from '@nestjs/common';
 import { ErrorDefinition } from '@packages/api-docs';
 
-export const ErrorCode = {
-  // Domain errors
+// ==========================================
+// 1. DOMAIN LAYER ERRORS
+// ==========================================
+export const DomainErrorCode = {
+  // User Profile
   INVALID_UUID: 'INVALID_UUID',
   INVALID_PASSWORD: 'INVALID_PASSWORD',
   PASSWORD_FORMAT: 'PASSWORD_FORMAT',
@@ -13,7 +16,20 @@ export const ErrorCode = {
   INVALID_TOKEN: 'INVALID_TOKEN',
   TOKEN_USED_DETECTED: 'TOKEN_USED_DETECTED',
 
-  // Application errors
+  // Comment
+  INVALID_CONTENT: 'INVALID_CONTENT',
+  CONTENT_TOO_LONG: 'CONTENT_TOO_LONG',
+  INVALID_STATUS: 'INVALID_STATUS',
+  INVALID_EDIT_AT: 'INVALID_EDIT_AT',
+  MISSING_PARENT_ID: 'MISSING_PARENT_ID',
+  INVALID_COMMENT: 'INVALID_COMMENT',
+} as const;
+
+// ==========================================
+// 2. APPLICATION LAYER ERRORS
+// ==========================================
+export const ApplicationErrorCode = {
+  // User Profile
   USER_NOT_FOUND: 'USER_NOT_FOUND',
   EMAIL_ALREADY_EXISTS: 'EMAIL_ALREADY_EXISTS',
   EMAIL_NOT_FOUND: 'EMAIL_NOT_FOUND',
@@ -25,18 +41,39 @@ export const ErrorCode = {
   SAME_CURRENT_PASSWORD: 'SAME_CURRENT_PASSWORD',
   USERNAME_ALREADY_EXISTS: 'USERNAME_ALREADY_EXISTS',
 
-  // Media client errors
+  // Comment
+  COMMENT_NOT_FOUND: 'COMMENT_NOT_FOUND',
+  UNAUTHORIZED_USER: 'UNAUTHORIZED_USER',
+  INVALID_LIMIT_REPLY: 'INVALID_LIMIT_REPLY',
+} as const;
+
+// ==========================================
+// 3. INFRASTRUCTURE LAYER ERRORS
+// ==========================================
+export const InfrastructureErrorCode = {
   INVALID_FILE_FORMAT: 'INVALID_FILE_FORMAT',
   INVALID_MEDIA_TYPE: 'INVALID_MEDIA_TYPE',
   INVALID_PURPOSE: 'INVALID_PURPOSE',
   MEDIA_ASSET_NOT_FOUND: 'MEDIA_ASSET_NOT_FOUND',
   UPLOAD_FAILED: 'UPLOAD_FAILED',
   MEDIA_SERVICE_UNAVAILABLE: 'MEDIA_SERVICE_UNAVAILABLE',
+} as const;
 
-  // Presentation errors
+// ==========================================
+// 4. PRESENTATION LAYER ERRORS
+// ==========================================
+export const PresentationErrorCode = {
+  HEADER_MISSING: 'HEADER_MISSING',
   VALIDATION_ERROR: 'VALIDATION_ERROR',
   VALIDATION_TOKEN_FALSE: 'VALIDATION_TOKEN_FALSE',
   INTERNAL_SERVER_ERROR: 'INTERNAL_SERVER_ERROR',
+} as const;
+
+export const ErrorCode = {
+  ...DomainErrorCode,
+  ...ApplicationErrorCode,
+  ...InfrastructureErrorCode,
+  ...PresentationErrorCode,
 } as const;
 
 export type ErrorKeys = keyof typeof ErrorCode;
@@ -45,17 +82,14 @@ export const ERROR_DEFINITIONS: Record<
   ErrorKeys,
   ErrorDefinition<ErrorKeys>
 > = {
-  USERNAME_ALREADY_EXISTS: {
-    code: ErrorCode.USERNAME_ALREADY_EXISTS,
-    status: HttpStatus.BAD_REQUEST,
-    message: 'User already exists',
-    description: 'User already exists',
-  },
+  // ------------------------------------------
+  // Domain Errors - User Profile
+  // ------------------------------------------
   INVALID_UUID: {
     code: ErrorCode.INVALID_UUID,
     status: HttpStatus.BAD_REQUEST,
     message: 'Invalid identifier',
-    description: 'The user identifier has an invalid UUID format',
+    description: 'The identifier has an invalid UUID format',
   },
   INVALID_PASSWORD: {
     code: ErrorCode.INVALID_PASSWORD,
@@ -105,66 +139,97 @@ export const ERROR_DEFINITIONS: Record<
     message: 'Invalid token',
     description: 'The token is invalid or expired',
   },
-  VALIDATION_TOKEN_FALSE: {
-    code: ErrorCode.VALIDATION_TOKEN_FALSE,
-    status: HttpStatus.UNAUTHORIZED,
-    message: 'Validation false',
-    description: 'Invalid or expired token',
+
+  // ------------------------------------------
+  // Domain Errors - Comment
+  // ------------------------------------------
+  INVALID_CONTENT: {
+    code: ErrorCode.INVALID_CONTENT,
+    status: HttpStatus.BAD_REQUEST,
+    message: 'Comment content cannot be empty',
+    description: 'Comment content is empty or contains only whitespace',
   },
-  TOKEN_USED: {
-    code: ErrorCode.TOKEN_USED,
-    status: HttpStatus.UNAUTHORIZED,
-    message: 'Validation false',
-    description: 'Token has already been used',
+  CONTENT_TOO_LONG: {
+    code: ErrorCode.CONTENT_TOO_LONG,
+    status: HttpStatus.BAD_REQUEST,
+    message: 'Comment content is too long',
+    description: 'Comment content must not exceed 1000 characters',
   },
-  TOKEN_NOT_FOUND: {
-    code: ErrorCode.TOKEN_NOT_FOUND,
-    status: HttpStatus.UNAUTHORIZED,
-    message: 'Validation false',
-    description: 'Token not found',
+  INVALID_STATUS: {
+    code: ErrorCode.INVALID_STATUS,
+    status: HttpStatus.BAD_REQUEST,
+    message: 'Invalid comment status',
+    description: 'Comment status must be one of PUBLISHED, BANNED, DELETED',
+  },
+  INVALID_EDIT_AT: {
+    code: ErrorCode.INVALID_EDIT_AT,
+    status: HttpStatus.BAD_REQUEST,
+    message: 'Invalid edit timestamp',
+    description: 'Comment edit timestamp cannot be in the future',
+  },
+  MISSING_PARENT_ID: {
+    code: ErrorCode.MISSING_PARENT_ID,
+    status: HttpStatus.BAD_REQUEST,
+    message: 'Missing parent comment ID',
+    description: 'Parent comment ID is required when replying to a user',
+  },
+  INVALID_COMMENT: {
+    code: ErrorCode.INVALID_COMMENT,
+    status: HttpStatus.BAD_REQUEST,
+    message: 'Cannot reply to comment',
+    description: 'Cannot reply to a comment that is not in PUBLISHED status',
+  },
+
+  // ------------------------------------------
+  // Application Errors - User Profile
+  // ------------------------------------------
+  USER_NOT_FOUND: {
+    code: ErrorCode.USER_NOT_FOUND,
+    status: HttpStatus.NOT_FOUND,
+    message: 'User not found',
+    description: 'User profile does not exist',
   },
   EMAIL_ALREADY_EXISTS: {
     code: ErrorCode.EMAIL_ALREADY_EXISTS,
     status: HttpStatus.BAD_REQUEST,
     message: 'Email already exists',
-    description: 'Email already exists',
-  },
-  VALIDATION_ERROR: {
-    code: ErrorCode.VALIDATION_ERROR,
-    status: HttpStatus.BAD_REQUEST,
-    message: 'Information verification false',
-    description: 'Validation failed',
-    isArray: true,
-  },
-  USER_NOT_FOUND: {
-    code: ErrorCode.USER_NOT_FOUND,
-    status: HttpStatus.BAD_REQUEST,
-    message: 'User has not registered an account',
-    description: 'User not found',
+    description: 'Email is already registered',
   },
   EMAIL_NOT_FOUND: {
     code: ErrorCode.EMAIL_NOT_FOUND,
-    status: HttpStatus.BAD_REQUEST,
-    message: 'User has not registered an account',
-    description: 'Email not found',
+    status: HttpStatus.NOT_FOUND,
+    message: 'Email not found',
+    description: 'User with specified email not found',
   },
   PASSWORD_DO_NOT_MATCH: {
     code: ErrorCode.PASSWORD_DO_NOT_MATCH,
     status: HttpStatus.UNAUTHORIZED,
-    message: 'Email or password is incorrect',
-    description: 'Password do not match',
+    message: 'Incorrect password',
+    description: 'Password does not match',
   },
-  USER_BANNED: {
-    code: ErrorCode.USER_BANNED,
-    status: HttpStatus.FORBIDDEN,
-    message: 'The account has been banned',
-    description: 'The account has been banned',
+  TOKEN_NOT_FOUND: {
+    code: ErrorCode.TOKEN_NOT_FOUND,
+    status: HttpStatus.UNAUTHORIZED,
+    message: 'Token not found',
+    description: 'Authentication token not found',
+  },
+  TOKEN_USED: {
+    code: ErrorCode.TOKEN_USED,
+    status: HttpStatus.UNAUTHORIZED,
+    message: 'Token already used',
+    description: 'Authentication token has already been consumed',
   },
   TOO_MANY_ATTEMPTS: {
     code: ErrorCode.TOO_MANY_ATTEMPTS,
     status: HttpStatus.TOO_MANY_REQUESTS,
-    message: 'The account has been banned',
-    description: 'Too many request',
+    message: 'Too many requests',
+    description: 'Rate limit exceeded, please try again later',
+  },
+  USER_BANNED: {
+    code: ErrorCode.USER_BANNED,
+    status: HttpStatus.FORBIDDEN,
+    message: 'Account banned',
+    description: 'This user account has been suspended or banned',
   },
   SAME_CURRENT_PASSWORD: {
     code: ErrorCode.SAME_CURRENT_PASSWORD,
@@ -172,12 +237,38 @@ export const ERROR_DEFINITIONS: Record<
     message: 'Password was not changed',
     description: 'The new password must differ from the current password',
   },
-  INTERNAL_SERVER_ERROR: {
-    code: ErrorCode.INTERNAL_SERVER_ERROR,
-    status: HttpStatus.INTERNAL_SERVER_ERROR,
-    message: 'The service is experiencing an error; please try again later.',
-    description: 'Internal server error',
+  USERNAME_ALREADY_EXISTS: {
+    code: ErrorCode.USERNAME_ALREADY_EXISTS,
+    status: HttpStatus.BAD_REQUEST,
+    message: 'Username already exists',
+    description: 'The username is already taken by another user',
   },
+
+  // ------------------------------------------
+  // Application Errors - Comment
+  // ------------------------------------------
+  COMMENT_NOT_FOUND: {
+    code: ErrorCode.COMMENT_NOT_FOUND,
+    status: HttpStatus.NOT_FOUND,
+    message: 'Comment not found',
+    description: 'The requested comment does not exist',
+  },
+  UNAUTHORIZED_USER: {
+    code: ErrorCode.UNAUTHORIZED_USER,
+    status: HttpStatus.FORBIDDEN,
+    message: 'Permission denied',
+    description: 'You do not have permission to modify or delete this comment',
+  },
+  INVALID_LIMIT_REPLY: {
+    code: ErrorCode.INVALID_LIMIT_REPLY,
+    status: HttpStatus.BAD_REQUEST,
+    message: 'Invalid limit parameter',
+    description: 'Limit must be a positive integer greater than 0',
+  },
+
+  // ------------------------------------------
+  // Infrastructure Errors - Media Client
+  // ------------------------------------------
   INVALID_FILE_FORMAT: {
     code: ErrorCode.INVALID_FILE_FORMAT,
     status: HttpStatus.BAD_REQUEST,
@@ -213,5 +304,34 @@ export const ERROR_DEFINITIONS: Record<
     status: HttpStatus.SERVICE_UNAVAILABLE,
     message: 'Media service is currently unavailable',
     description: 'Cannot connect to media service',
+  },
+
+  // ------------------------------------------
+  // Presentation Errors
+  // ------------------------------------------
+  HEADER_MISSING: {
+    code: ErrorCode.HEADER_MISSING,
+    status: HttpStatus.UNAUTHORIZED,
+    message: 'Authentication header missing',
+    description: 'User ID or required headers are missing from request',
+  },
+  VALIDATION_ERROR: {
+    code: ErrorCode.VALIDATION_ERROR,
+    status: HttpStatus.BAD_REQUEST,
+    message: 'Information verification false',
+    description: 'Validation failed',
+    isArray: true,
+  },
+  VALIDATION_TOKEN_FALSE: {
+    code: ErrorCode.VALIDATION_TOKEN_FALSE,
+    status: HttpStatus.UNAUTHORIZED,
+    message: 'Validation false',
+    description: 'Invalid or expired token',
+  },
+  INTERNAL_SERVER_ERROR: {
+    code: ErrorCode.INTERNAL_SERVER_ERROR,
+    status: HttpStatus.INTERNAL_SERVER_ERROR,
+    message: 'The service is experiencing an error; please try again later.',
+    description: 'Internal server error',
   },
 };

@@ -1,0 +1,27 @@
+enum CommentStatus {
+    PUBLISHED
+    BANNED
+    DELETED
+}
+
+model Comment {
+    id String @id
+    userId String
+    episodeId String
+    parentId String?
+    replyToUserId String?
+    content String
+    status CommentStatus @default(PUBLISHED)
+    editedAt DateTime?
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    parent Comment?  @relation("CommentReplies", fields: [parentId], references: [id])
+    replies Comment[] @relation("CommentReplies")
+
+    @@index([episodeId, parentId, createdAt(sort: Desc)])
+    @@index([parentId, createdAt])
+    @@index([userId])
+
+    @@map("Comment")
+}

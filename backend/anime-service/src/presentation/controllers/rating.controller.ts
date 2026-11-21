@@ -10,10 +10,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import {
-  ApiCommonErrors,
-  ApplyApiErrorsResponse,
-} from '@packages/api-docs';
+import { ApiCommonErrors, ApplyApiErrorsResponse } from '@packages/api-docs';
 import { Roles, RoleAndPermissionGuard } from '@packages/authorization';
 import { AppError } from '@packages/pattern';
 import { ClsService } from '@packages/request-context';
@@ -91,7 +88,8 @@ export class RatingController {
 
   @ApiOperation({
     summary: 'Xóa đánh giá anime',
-    description: 'Xóa lượt đánh giá của người dùng cho anime và tính lại điểm trung bình',
+    description:
+      'Xóa lượt đánh giá của người dùng cho anime và tính lại điểm trung bình',
   })
   @ApplyApiErrorsResponse(ERROR_DEFINITIONS, [
     'ANIME_NOT_FOUND',

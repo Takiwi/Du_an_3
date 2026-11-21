@@ -1,0 +1,86 @@
+import { ICommentRepository } from '@domain/repositories/IComment.repository';
+import { CommentId } from '@domain/value-objects/commentId.vo';
+import { PrismaService } from '@infrastructure/database/prisma.service';
+import { PrismaTransaction } from '@infrastructure/services/prisma-transaction-context.service';
+import { Injectable } from '@nestjs/common';
+import { Comment } from '@domain/entities/comment/comment.entity';
+
+@Injectable()
+export class CommentRepository implements ICommentRepository {
+  constructor(
+    private readonly prismaService: PrismaService,
+    private readonly prismaTransaction: PrismaTransaction,
+  ) {}
+
+  async getRootComment(episodeId: string, limit: number): Promise<Comment[]> {
+    const results = await this.client.comment.findMany({
+      where: { episodeId, parentId: null },
+      orderBy: { createdAt: 'desc' },
+      take: limit,
+    });
+
+    return results ? results.map((result) => Comment.reconstitute(result)) : [];
+  }
+
+  async getReplyComment(
+    commentId: CommentId,
+    limit: number,
+  ): Promise<Comment[]> {
+    const results = await this.client.comment.findMany({
+      where: { parentId: commentId.toString() },
+      orderBy: { createdAt: 'asc' },
+      take: limit,
+    });
+
+    return results ? results.map((result) => Comment.reconstitute(result)) : [];
+  }
+
+  async countParentId(parentId: string): Promise<number | null> {
+    return await this.client.comment.count({
+      where: { parentId: parentId },
+    });
+  }
+
+  async findById(id: CommentId): Promise<Comment | null> {
+    const result = await this.client.comment.findUnique({
+      where: { id: id.toString() },
+    });
+
+    return result ? Comment.reconstitute(result) : null;
+  }
+
+  async insertComment(comment: Comment): Promise<void> {
+    await this.client.comment.create({
+      data: {
+        id: comment.getId().toString(),
+        userId: comment.getUserId(),
+        episodeId: comment.getEpisodeId(),
+        parentId: comment.getParentId(),
+        replyToUserId: comment.getReplyToUserId(),
+        content: comment.getContent().getValue(),
+        status: comment.getStatus(),
+        editedAt: comment.getEditAt(),
+      },
+    });
+  }
+
+  async updateComment(comment: Comment): Promise<void> {
+    await this.client.comment.update({
+      where: { id: comment.getId().toString() },
+      data: {
+        content: comment.getContent().getValue(),
+        status: comment.getStatus(),
+      },
+    });
+  }
+
+  async deleteComment(commentId: CommentId): Promise<void> {
+    await this.client.comment.delete({
+      where: { id: commentId.toString() },
+    });
+  }
+
+  private get client() {
+    return this.prismaTransaction.getPrismaClient(this.prismaService);
+  }
+}
