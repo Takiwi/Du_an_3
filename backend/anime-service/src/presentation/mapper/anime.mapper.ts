@@ -1,5 +1,5 @@
-import { GetAnimeListOutput } from '@application/usecase/anime/anime.contract';
 import { Anime } from '@domain/entities/anime/anime.entity';
+import { GetListOutput } from '@packages/api-docs';
 import {
   AnimeListResponseDto,
   AnimeResponseDto,
@@ -10,6 +10,9 @@ export class AnimeResponse {
     return {
       id: anime.getId().toString(),
       title: anime.getTitle(),
+      poster: anime.getPoster() ? anime.getPoster()!.toString() : null,
+      banner: anime.getBanner() ? anime.getBanner()!.toString() : null,
+      totalEpisodes: anime.getTotalEpisodes(),
       author: anime.getAuthor(),
       studio: anime.getStudio(),
       season: anime.getReleaseSchedule().getSeason(),
@@ -24,7 +27,7 @@ export class AnimeResponse {
   };
 
   static toPaginationDto = (
-    results: GetAnimeListOutput,
+    results: GetListOutput<Anime>,
   ): AnimeListResponseDto => {
     return new AnimeListResponseDto(
       results.items.map((result) => AnimeResponse.toDto(result)),

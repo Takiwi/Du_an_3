@@ -9,3 +9,4 @@ export * from "./dto/validationErrorDetail.dto";
 export * from "./dto/validationErrorResponse.dto";
 export * from "./dto/id.dto";
 export * from "./generator/generateOpenApi";
+export * from "./dto/pagination.dto";

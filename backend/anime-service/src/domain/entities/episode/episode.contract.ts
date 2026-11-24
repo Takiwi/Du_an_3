@@ -5,6 +5,7 @@ export interface BaseEpisode {
   videoMediaId: string | null;
   duration: bigint | null;
   status: string | null;
+  thumbnail: string | null;
 }
 
 export interface PureEpisode extends BaseEpisode {

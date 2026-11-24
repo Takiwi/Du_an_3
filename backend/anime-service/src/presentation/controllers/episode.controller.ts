@@ -10,6 +10,7 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
@@ -19,15 +20,21 @@ import {
   ApplyApiErrorsResponse,
 } from '@packages/api-docs';
 import {
+  PublicRoute,
   Roles,
   Permissions,
   RoleAndPermissionGuard,
 } from '@packages/authorization';
 import { CreateEpisodeDto } from '@presentation/dto/requests/createEpisode.dto';
+import { GetEpisodeListDto } from '@presentation/dto/requests/getEpisodeList.dto';
 import { UpdateEpisodeDto } from '@presentation/dto/requests/updateEpisode.dto';
-import { EpisodeResponseDto } from '@presentation/dto/responses/episodeResponse.dto';
-import { episodeMapper } from '@presentation/mapper/episode.mapper';
+import {
+  EpisodeListResponseDto,
+  EpisodeResponseDto,
+} from '@presentation/dto/responses/episodeResponse.dto';
+import { EpisodeResponse } from '@presentation/mapper/episode.mapper';
 import { ERROR_DEFINITIONS } from '../configs/error.config';
+import { GetEpisodeListUseCase } from '@application/usecase/episode/getEpisodeList.usecase';
 
 @ApiTags('Episode')
 @ApiBearerAuth()
@@ -37,31 +44,56 @@ import { ERROR_DEFINITIONS } from '../configs/error.config';
 export class EpisodeController {
   constructor(
     private readonly getEpisodeUseCase: GetEpisodeUseCase,
+    private readonly getEpisodeListUseCase: GetEpisodeListUseCase,
     private readonly createEpisodeUseCase: CreateEpisodeUseCase,
     private readonly updateEpisodeUseCase: UpdateEpisodeUseCase,
     private readonly deleteEpisodeUseCase: DeleteEpisodeUseCase,
   ) {}
 
   @ApiOperation({
-    summary: 'Lấy thông tin tập phim',
-    description: 'Lấy chi tiết tập phim theo ID',
+    summary: 'Lấy danh sách tập phim',
+    description: 'Lấy danh sách các tập phim của một bộ Anime (có phân trang)',
+  })
+  @ApiSuccessResponse({
+    status: 200,
+    model: EpisodeListResponseDto,
+    message: 'Get episode list successfully',
+  })
+  @ApplyApiErrorsResponse(ERROR_DEFINITIONS, [
+    'INVALID_UUID',
+    'ANIME_NOT_FOUND',
+  ])
+  @PublicRoute()
+  @Get()
+  async getEpisodeList(@Query() query: GetEpisodeListDto) {
+    const episodes = await this.getEpisodeListUseCase.execute(query);
+
+    if (episodes.isErr()) throw episodes.error;
+
+    return EpisodeResponse.toPaginationDto(episodes.value);
+  }
+
+  @ApiOperation({
+    summary: 'Lấy chi tiết tập phim',
+    description: 'Lấy chi tiết tập phim theo Episode ID',
   })
   @ApiSuccessResponse({
     status: 200,
     model: EpisodeResponseDto,
-    message: 'Get episode successfully',
+    message: 'Get episode detail successfully',
   })
   @ApplyApiErrorsResponse(ERROR_DEFINITIONS, [
     'INVALID_UUID',
     'EPISODE_NOT_FOUND',
   ])
-  @Get('/:id')
-  async getEpisode(@Param('id') id: string) {
-    const episode = await this.getEpisodeUseCase.execute(id);
+  @PublicRoute()
+  @Get(':id')
+  async getEpisodeDetail(@Param('id') episodeId: string) {
+    const result = await this.getEpisodeUseCase.execute(episodeId);
 
-    if (episode.isErr()) throw episode.error;
+    if (result.isErr()) throw result.error;
 
-    return episodeMapper(episode.value);
+    return EpisodeResponse.toDto(result.value);
   }
 
   @ApiOperation({
@@ -87,7 +119,7 @@ export class EpisodeController {
 
     if (result.isErr()) throw result.error;
 
-    return episodeMapper(result.value);
+    return EpisodeResponse.toDto(result.value);
   }
 
   @ApiOperation({
@@ -120,7 +152,7 @@ export class EpisodeController {
 
     if (result.isErr()) throw result.error;
 
-    return episodeMapper(result.value);
+    return EpisodeResponse.toDto(result.value);
   }
 
   @ApiOperation({

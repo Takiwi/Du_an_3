@@ -14,6 +14,7 @@ export class Episode {
   private videoMediaId: string | null;
   private duration: bigint | null;
   private status: string;
+  private thumbnail: string | null;
 
   private constructor(
     id: EpisodeId,
@@ -22,6 +23,7 @@ export class Episode {
     videoMediaId: string | null,
     duration: bigint | null,
     status: string,
+    thumbnail: string | null,
   ) {
     this.id = id;
     this.title = title;
@@ -29,6 +31,7 @@ export class Episode {
     this.videoMediaId = videoMediaId;
     this.duration = duration;
     this.status = status;
+    this.thumbnail = thumbnail;
   }
 
   static create(props: BaseEpisode): Result<Episode, AppError> {
@@ -75,6 +78,7 @@ export class Episode {
           props.videoMediaId,
           props.duration,
           props.status,
+          props.thumbnail,
         ),
       );
     }
@@ -89,6 +93,7 @@ export class Episode {
         props.videoMediaId,
         props.duration,
         props.status,
+        props.thumbnail,
       ),
     );
   }
@@ -103,6 +108,7 @@ export class Episode {
       props.videoMediaId,
       props.duration,
       props.status,
+      props.thumbnail,
     );
   }
 
@@ -119,6 +125,7 @@ export class Episode {
       duration: updateData.duration,
       videoMediaId: updateData.videoMediaId,
       status: updateData.status,
+      thumbnail: updateData.thumbnail,
       id: this.id.toString(),
     });
 
@@ -149,5 +156,9 @@ export class Episode {
 
   getStatus() {
     return this.status;
+  }
+
+  getThumbnail() {
+    return this.thumbnail;
   }
 }

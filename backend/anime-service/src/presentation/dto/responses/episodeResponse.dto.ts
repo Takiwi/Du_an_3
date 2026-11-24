@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { Pagination, PaginationDto } from '@packages/api-docs';
 
 export class EpisodeResponseDto {
   @ApiProperty({
@@ -38,6 +39,13 @@ export class EpisodeResponseDto {
   })
   status: string;
 
+  @ApiProperty({
+    example: 'https://d31hqr84vlcjuz.cloudfront.net/thumbnails/ep1.jpg',
+    nullable: true,
+    description: 'Ảnh thumbnail xem trước của tập phim',
+  })
+  thumbnail: string | null;
+
   constructor(
     id: string,
     title: string | null,
@@ -45,6 +53,7 @@ export class EpisodeResponseDto {
     videoMediaId: string | null,
     duration: number | null,
     status: string,
+    thumbnail: string | null,
   ) {
     this.id = id;
     this.title = title;
@@ -52,5 +61,19 @@ export class EpisodeResponseDto {
     this.videoMediaId = videoMediaId;
     this.duration = duration;
     this.status = status;
+    this.thumbnail = thumbnail;
+  }
+}
+
+export class EpisodeListResponseDto {
+  @ApiProperty({ type: [EpisodeResponseDto], description: 'Danh sách episode' })
+  items!: EpisodeResponseDto[];
+
+  @ApiProperty({ type: PaginationDto, description: 'Thông tin phân trang' })
+  pagination!: PaginationDto;
+
+  constructor(items: EpisodeResponseDto[], pagination: Pagination) {
+    this.items = items;
+    this.pagination = pagination;
   }
 }

@@ -24,6 +24,18 @@ export class CategoryRepository implements ICategoryRepository {
       : [];
   }
 
+  async getAll(): Promise<Category[]> {
+    const results = await this.client.category.findMany({
+      orderBy: {
+        title: 'asc',
+      },
+    });
+
+    return results.map((result) =>
+      Category.reconstitute(result.id, result.title),
+    );
+  }
+
   private get client() {
     return this.prismaTransaction.getPrismaClient(this.prisma);
   }

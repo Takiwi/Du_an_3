@@ -8,6 +8,7 @@ import rabbitmqConfig from './config/rabbitmq.config';
 import { AnimeController } from '@presentation/controllers/anime.controller';
 import { EpisodeController } from '@presentation/controllers/episode.controller';
 import { FranchiseController } from '@presentation/controllers/franchise.controller';
+import { CategoryController } from '@presentation/controllers/category.controller';
 import { StreamEventController } from '@presentation/controllers/streamEvent.controller';
 import { RatingController } from '@presentation/controllers/rating.controller';
 import { CreateAnimeUseCase } from '@application/usecase/anime/createAnime.usecase';
@@ -56,6 +57,11 @@ import { OutboxEventRepository } from '@infrastructure/repositories/outboxEvent.
 import { OUTBOX_PATTERN_TOKEN } from '@domain/repositories/IOutbox.repository';
 import { OutboxPublisher } from '@infrastructure/schedulers/outbox-relay.scheduler';
 import { GetEpisodeUseCase } from '@application/usecase/episode/getEpisode.usecase';
+import { GetEpisodeListUseCase } from '@application/usecase/episode/getEpisodeList.usecase';
+import { GetCategoriesUseCase } from '@application/usecase/category/getCategories.usecase';
+import { CreateCategoryUsecase } from '@application/usecase/category/createCategory.usecase';
+import { UpdateCategoryUsecase } from '@application/usecase/category/updateCategory.dto';
+import { DeleteCategoryUsecase } from '@application/usecase/category/deleteCategory.usecase';
 import { GetFranchiseUseCase } from '@application/usecase/franchise/getFranchise.usecase';
 import { AnimeDetailsUseCase } from '@application/usecase/anime/animeDetails.usecase';
 import { GetAnimeListUseCase } from '@application/usecase/anime/getAnimeList.usecase';
@@ -106,6 +112,7 @@ import rantingConfig from './config/ranting.config';
     AnimeController,
     EpisodeController,
     FranchiseController,
+    CategoryController,
     RatingController,
     StreamEventController,
     MediaEventController,
@@ -138,6 +145,11 @@ import rantingConfig from './config/ranting.config';
     DeleteEpisodeUseCase,
     UpdateEpisodeStatusUseCase,
     GetEpisodeUseCase,
+    GetEpisodeListUseCase,
+    GetCategoriesUseCase,
+    CreateCategoryUsecase,
+    UpdateCategoryUsecase,
+    DeleteCategoryUsecase,
     GetFranchiseUseCase,
     OutboxPublisher,
     AnimeDetailsUseCase,

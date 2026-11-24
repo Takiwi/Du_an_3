@@ -186,6 +186,6 @@ export class AnimeController {
 
     if (result.isErr()) throw result.error;
 
-    return result.value;
+    return AnimeResponse.toPaginationDto(result.value);
   }
 }

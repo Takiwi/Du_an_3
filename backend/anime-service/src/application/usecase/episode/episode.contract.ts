@@ -13,3 +13,9 @@ export interface UpdateEpisodeStatusInput {
   status: string;
   duration: bigint;
 }
+
+export interface GetEpisodeListInput {
+  animeId: string;
+  limit?: number;
+  page?: number;
+}

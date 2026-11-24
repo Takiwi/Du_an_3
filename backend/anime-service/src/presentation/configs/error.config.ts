@@ -121,6 +121,12 @@ export const ERROR_DEFINITIONS: Record<
     message: 'Category not found',
     description: 'The specified genre/category does not exist',
   },
+  CATEGORY_ALREADY_EXISTS: {
+    code: ErrorCode.CATEGORY_ALREADY_EXISTS,
+    status: HttpStatus.CONFLICT,
+    message: 'Category already exists',
+    description: 'A category with this title already exists',
+  },
   EPISODE_NOT_FOUND: {
     code: ErrorCode.EPISODE_NOT_FOUND,
     status: HttpStatus.NOT_FOUND,

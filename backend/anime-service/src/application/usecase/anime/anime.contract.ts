@@ -1,5 +1,3 @@
-import { Anime } from '@domain/entities/anime/anime.entity';
-
 export interface CreateAnimeInput {
   title: string;
   author: string[];
@@ -37,16 +35,4 @@ export interface GetAnimeListInput {
   page?: number;
   limit?: number;
   sort?: 'latest' | 'popular' | 'rating';
-}
-
-export interface Pagination {
-  total: number;
-  page: number;
-  limit: number;
-  totalPages: number;
-}
-
-export interface GetAnimeListOutput {
-  items: Anime[];
-  pagination: Pagination;
 }

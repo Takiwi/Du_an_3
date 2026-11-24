@@ -1,7 +1,6 @@
 import { ApiProperty, IntersectionType, OmitType } from '@nestjs/swagger';
 import { CreateAnimeDto } from '../requests/createAnime.dto';
-import { IdDto } from '@packages/api-docs';
-import { Pagination } from '@application/usecase/anime/anime.contract';
+import { IdDto, Pagination, PaginationDto } from '@packages/api-docs';
 
 export class AnimeResponseDto extends IntersectionType(
   OmitType(CreateAnimeDto, [
@@ -10,20 +9,38 @@ export class AnimeResponseDto extends IntersectionType(
     'franchiseDescription',
   ] as const),
   IdDto,
-) {}
+) {
+  @ApiProperty({
+    example: 'https://d31hqr84vlcjuz.cloudfront.net/posters/anime-1.jpg',
+    nullable: true,
+    description: 'Đường dẫn ảnh poster tỷ lệ 2:3',
+  })
+  poster: string | null;
 
-export class PaginationDto implements Pagination {
-  @ApiProperty({ example: 100, description: 'Tổng số phần tử' })
-  total!: number;
+  @ApiProperty({
+    example: 'https://d31hqr84vlcjuz.cloudfront.net/banners/anime-1.jpg',
+    nullable: true,
+    description: 'Đường dẫn ảnh banner nền ngang 16:9',
+  })
+  banner: string | null;
 
-  @ApiProperty({ example: 1, description: 'Trang hiện tại' })
-  page!: number;
+  @ApiProperty({
+    example: 24,
+    nullable: true,
+    description: 'Tổng số tập dự kiến của bộ phim',
+  })
+  totalEpisodes: number | null;
 
-  @ApiProperty({ example: 10, description: 'Số phần tử mỗi trang' })
-  limit!: number;
-
-  @ApiProperty({ example: 10, description: 'Tổng số trang' })
-  totalPages!: number;
+  constructor(
+    poster: string | null,
+    banner: string | null,
+    totalEpisodes: number | null,
+  ) {
+    super();
+    this.poster = poster;
+    this.banner = banner;
+    this.totalEpisodes = totalEpisodes;
+  }
 }
 
 export class AnimeListResponseDto {

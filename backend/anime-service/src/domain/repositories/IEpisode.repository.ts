@@ -4,6 +4,11 @@ import { EpisodeId } from '@domain/value-objects/episodeId.vo';
 
 export const EPISODE_REPOSITORY = 'IEpisodeRepository';
 
+export type EpisodeListOutput = {
+  items: Episode[];
+  total: number;
+};
+
 export interface IEpisodeRepository {
   findByAnimeIdAndEpisodeNumber(
     animeId: AnimeId,
@@ -25,4 +30,10 @@ export interface IEpisodeRepository {
   deleteEpisode(episodeId: EpisodeId): Promise<void>;
 
   last(animeId: AnimeId): Promise<number | null>;
+
+  getEpisodeList(
+    animeId: string,
+    limit: number,
+    page: number,
+  ): Promise<EpisodeListOutput>;
 }

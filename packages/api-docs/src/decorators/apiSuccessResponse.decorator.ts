@@ -8,13 +8,17 @@ export const ApiSuccessResponse = <TModel extends Type<any>>({
   status = 200,
   model,
   message,
+  isArray = false,
 }: {
   status?: number;
   model?: TModel;
   message: string;
+  isArray?: boolean;
 }) => {
   const dataSchema = model
-    ? { $ref: getSchemaPath(model) }
+    ? isArray
+      ? { type: "array", items: { $ref: getSchemaPath(model) } }
+      : { $ref: getSchemaPath(model) }
     : { type: "object", nullable: true, example: null };
 
   return applyDecorators(

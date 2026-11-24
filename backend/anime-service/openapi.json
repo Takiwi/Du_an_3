@@ -735,10 +735,200 @@
         ]
       }
     },
+    "/api/v1/episode": {
+      "get": {
+        "description": "Lấy danh sách các tập phim của một bộ Anime (có phân trang)",
+        "operationId": "EpisodeController_getEpisodeList",
+        "parameters": [
+          {
+            "name": "animeId",
+            "required": true,
+            "in": "query",
+            "description": "ID của bộ anime",
+            "schema": {
+              "example": "123e4567-e89b-12d3-a456-426614174000",
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Trang hiện tại",
+            "schema": {
+              "default": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Số lượng tập mỗi trang",
+            "schema": {
+              "default": 10,
+              "example": 10,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/EpisodeListResponseDto"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "Get episode list successfully"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The identifier has an invalid UUID format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "INVALID_UUID"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Invalid identifier"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested anime was not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "ANIME_NOT_FOUND"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Anime not found"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "INTERNAL_SERVER_ERROR"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Lấy danh sách tập phim",
+        "tags": [
+          "Episode"
+        ]
+      }
+    },
     "/api/v1/episode/{id}": {
       "get": {
-        "description": "Lấy chi tiết tập phim theo ID",
-        "operationId": "EpisodeController_getEpisode",
+        "description": "Lấy chi tiết tập phim theo Episode ID",
+        "operationId": "EpisodeController_getEpisodeDetail",
         "parameters": [
           {
             "name": "id",
@@ -766,7 +956,7 @@
                         },
                         "message": {
                           "type": "string",
-                          "example": "Get episode successfully"
+                          "example": "Get episode detail successfully"
                         }
                       }
                     }
@@ -895,7 +1085,7 @@
             "bearer": []
           }
         ],
-        "summary": "Lấy thông tin tập phim",
+        "summary": "Lấy chi tiết tập phim",
         "tags": [
           "Episode"
         ]
@@ -2127,6 +2317,90 @@
         ]
       }
     },
+    "/api/v1/category": {
+      "get": {
+        "description": "Lấy toàn bộ danh sách thể loại phim (không phân trang)",
+        "operationId": "CategoryController_getCategories",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/CategoryResponseDto"
+                          }
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "Get categories successfully"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "INTERNAL_SERVER_ERROR"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Lấy danh sách tất cả thể loại",
+        "tags": [
+          "Category"
+        ]
+      }
+    },
     "/api/v1/rating/rank": {
       "get": {
         "description": "Trả về danh sách anime được xếp hạng theo Bayesian weighted score",
@@ -3052,6 +3326,30 @@
           "status"
         ]
       },
+      "EpisodeListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "Danh sách episode",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EpisodeResponseDto"
+            }
+          },
+          "pagination": {
+            "description": "Thông tin phân trang",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaginationDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "pagination"
+        ]
+      },
       "CreateEpisodeDto": {
         "type": "object",
         "properties": {
@@ -3167,6 +3465,25 @@
             }
           }
         }
+      },
+      "CategoryResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "123e4567-e89b-12d3-a456-426614174000",
+            "description": "UUID of the category"
+          },
+          "name": {
+            "type": "string",
+            "example": "Action",
+            "description": "Name/Title of the category"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
       },
       "RatingIncreaseDto": {
         "type": "object",

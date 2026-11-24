@@ -11,8 +11,16 @@ export class UserProfileResponseDto extends IntersectionType(
   @IsString({ message: 'This is must be an string' })
   status: string;
 
-  constructor(status: string) {
+  @ApiProperty({
+    example: 'https://d31hqr84vlcjuz.cloudfront.net/avatars/user-1.jpg',
+    nullable: true,
+    description: 'Đường dẫn ảnh đại diện của user',
+  })
+  avatar: string;
+
+  constructor(status: string, avatar: string) {
     super();
     this.status = status;
+    this.avatar = avatar;
   }
 }

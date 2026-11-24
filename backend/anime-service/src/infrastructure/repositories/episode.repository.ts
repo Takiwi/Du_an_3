@@ -1,7 +1,11 @@
 import { Episode } from '@domain/entities/episode/episode.entity';
-import { IEpisodeRepository } from '@domain/repositories/IEpisode.repository';
+import {
+  EpisodeListOutput,
+  IEpisodeRepository,
+} from '@domain/repositories/IEpisode.repository';
 import { AnimeId } from '@domain/value-objects/animeId.vo';
 import { EpisodeId } from '@domain/value-objects/episodeId.vo';
+import { Prisma } from '@generated/prisma/client';
 import { STATUS } from '@generated/prisma/enums';
 import { PrismaService } from '@infrastructure/database/prisma.service';
 import { PrismaTransaction } from '@infrastructure/services/prisma-transaction-context.service';
@@ -13,6 +17,36 @@ export class EpisodeRepository implements IEpisodeRepository {
     private readonly prisma: PrismaService,
     private readonly prismaTransaction: PrismaTransaction,
   ) {}
+
+  async getEpisodeList(
+    animeId: string,
+    limit: number,
+    page: number,
+  ): Promise<EpisodeListOutput> {
+    const where: Prisma.EpisodeWhereInput = {
+      animeId,
+      status: STATUS.READY,
+    };
+    const orderBy: Prisma.EpisodeOrderByWithRelationInput = {
+      episodeNumber: 'asc',
+    };
+    const skip = (page - 1) * limit;
+
+    const [items, total] = await Promise.all([
+      this.client.episode.findMany({ where, orderBy, skip, take: limit }),
+      this.client.episode.count({ where }),
+    ]);
+
+    return {
+      items: items.map((item) =>
+        Episode.reconstitute({
+          ...item,
+          episodeNumber: item.episodeNumber.toNumber(),
+        }),
+      ),
+      total,
+    };
+  }
 
   async countEpisodeByAnimeId(animeId: AnimeId): Promise<number> {
     return await this.client.episode.count({
