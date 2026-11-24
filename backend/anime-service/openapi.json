@@ -680,7 +680,7 @@
     },
     "/api/v1/anime": {
       "get": {
-        "operationId": "AnimeController_animeList",
+        "operationId": "AnimeController_animeFeatured",
         "parameters": [],
         "responses": {
           "200": {
@@ -2142,10 +2142,10 @@
             }
           },
           {
-            "name": "offset",
+            "name": "page",
             "required": false,
             "in": "query",
-            "description": "Vị trí bắt đầu (mặc định 0)",
+            "description": "Số trang (mặc định 1)",
             "schema": {
               "type": "number"
             }
@@ -2950,6 +2950,61 @@
             "example": "This anime is too PEAK ..."
           }
         }
+      },
+      "PaginationDto": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number",
+            "example": 100,
+            "description": "Tổng số phần tử"
+          },
+          "page": {
+            "type": "number",
+            "example": 1,
+            "description": "Trang hiện tại"
+          },
+          "limit": {
+            "type": "number",
+            "example": 10,
+            "description": "Số phần tử mỗi trang"
+          },
+          "totalPages": {
+            "type": "number",
+            "example": 10,
+            "description": "Tổng số trang"
+          }
+        },
+        "required": [
+          "total",
+          "page",
+          "limit",
+          "totalPages"
+        ]
+      },
+      "AnimeListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "Danh sách anime",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnimeResponseDto"
+            }
+          },
+          "pagination": {
+            "description": "Thông tin phân trang",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaginationDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "pagination"
+        ]
       },
       "EpisodeResponseDto": {
         "type": "object",

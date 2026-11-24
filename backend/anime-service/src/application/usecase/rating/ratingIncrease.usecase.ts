@@ -12,14 +12,11 @@ import {
 } from '@domain/repositories/IAnimeRating.repository';
 import { AnimeId } from '@domain/value-objects/animeId.vo';
 import { Inject, Injectable } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { AppError } from '@packages/pattern';
 import { err, ok, Result } from 'neverthrow';
 
 @Injectable()
 export class RatingIncreaseUseCase {
-  private readonly threshold: number;
-
   constructor(
     @Inject(ANIME_RATING_REPOSITORY)
     private readonly animeRatingRepository: IAnimeRatingRepository,
@@ -27,11 +24,7 @@ export class RatingIncreaseUseCase {
     private readonly animeRepository: IAnimeRepository,
     @Inject(TRANSACTION_ROLLBACK_ERROR)
     private readonly unitOfWork: IUnitOfWork,
-    private readonly configService: ConfigService,
-  ) {
-    this.threshold =
-      this.configService.get<number>('rating.rankingThreshold') ?? 7;
-  }
+  ) {}
 
   async execute(
     animeId: string,
@@ -65,45 +58,27 @@ export class RatingIncreaseUseCase {
       );
     }
 
-    // 3. get count rating and total average
-    const [count, totalAverageScore] = await Promise.all([
-      this.animeRatingRepository.countRating(anime.getId().toString()),
-      this.animeRatingRepository.calculatorTotalAverage(),
-    ]);
+    // 3. get count rating
+    const count = anime.getRating().getRatingCount();
 
-    // 4. calculate score
-    const newScore = anime
-      .getRating()
-      .scoreCalculator(score, count, this.threshold, totalAverageScore);
+    // 4. calculate AverageScore and weightedScore
+    const newScore = anime.getRating().scoreCalculator(score, count);
 
     if (newScore.isErr()) return err(newScore.error);
 
-    // 5. update anime
-    const newAnime = anime.update({
-      rating: newScore.value.getAverageScore(),
-    });
-
-    if (newAnime.isErr()) return err(newAnime.error);
-
-    const weightedScore = newScore.value.getWeightedScore();
+    // 5. update anime rating
+    anime.changeRating(newScore.value);
 
     // 6. save new score in transaction
     await this.unitOfWork.runInTransaction(async () => {
-      // 6.1 save new total score on anime
-      await this.animeRepository.updateAnime(newAnime.value);
+      // 6.1 save new average score and weighted Score on anime
+      await this.animeRepository.updateAnime(anime);
 
       // 6.2 save rating history
       await this.animeRatingRepository.insertAnimeRating(
         animeId,
         userId,
         score,
-        weightedScore,
-      );
-
-      // 6.3 synchronize weightedScore across all ratings for this anime
-      await this.animeRatingRepository.updateWeightedScoreByAnimeId(
-        animeId,
-        weightedScore,
       );
     });
 

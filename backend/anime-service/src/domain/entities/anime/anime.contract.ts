@@ -13,7 +13,6 @@ export interface FullAnime extends BaseAnime {
   categories: string[];
   type: string;
   views: number;
-  rating: number;
   isPublished: boolean;
   releaseDate: Date | null;
   description: string | null;
@@ -23,6 +22,8 @@ export interface FullAnime extends BaseAnime {
 
 export interface PureAnime extends FullAnime {
   id: string;
+  averageRating: number;
+  ratingCount: number;
 }
 
 export type AnimeUpdateProps = Partial<FullAnime> & {

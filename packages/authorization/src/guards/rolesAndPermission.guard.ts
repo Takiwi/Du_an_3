@@ -11,6 +11,7 @@ import { PERMISSION_KEYS } from "../decorators/permissions.decorator";
 import { AppError } from "@packages/pattern";
 import { ClsService } from "@packages/request-context";
 import { type ILogger, LOGGER_TOKEN } from "@packages/logging";
+import { PUBLIC_ROUTE } from "../decorators/publishRoute.decorator";
 
 @Injectable()
 export class RoleAndPermissionGuard implements CanActivate {
@@ -21,7 +22,17 @@ export class RoleAndPermissionGuard implements CanActivate {
   ) {}
 
   canActivate(context: ExecutionContext): boolean {
+    // 1. check routes
+    const isPublicRoute = this.reflector.getAllAndOverride<boolean>(
+      PUBLIC_ROUTE,
+      [context.getHandler(), context.getClass()],
+    );
+
+    if (isPublicRoute) return true;
+
+    // 2. check roles and permission
     this.logger.debug("CHECK ROLE AND PERMISSION GUARD");
+
     const requiredRoles = this.reflector.getAllAndOverride<string[]>(
       ROLES_KEY,
       [context.getHandler(), context.getClass()],

@@ -3,6 +3,27 @@ import { AnimeId } from '@domain/value-objects/animeId.vo';
 
 export const ANIME_REPOSITORY = 'IAnimeRepository';
 
+export type AnimeListQuery = {
+  season?: 'Winter' | 'Spring' | 'Summer' | 'Fall';
+  categories?: string[];
+  status?: 'COMING_SOON' | 'CURRENT_SHOWING' | 'COMPLETED';
+  year?: number;
+  page: number;
+  limit: number;
+  sort?: 'latest' | 'popular' | 'rating';
+};
+
+export type AnimeListOutput = {
+  items: Anime[];
+  total: number;
+};
+
+export interface AnimeRatingStat {
+  id: string;
+  averageRating: number;
+  ratingCount: number;
+}
+
 export interface IAnimeRepository {
   findManyById(ids: AnimeId[]): Promise<Anime[]>;
   findById(id: AnimeId): Promise<Anime | null>;
@@ -14,15 +35,7 @@ export interface IAnimeRepository {
   ): Promise<Anime | null>;
   findMyById(ids: AnimeId[]): Promise<Anime[]>;
 
-  getAnimeList(
-    season: 'Winter' | 'Spring' | 'Summer' | 'Fall',
-    year: number,
-    category: string,
-    status: string,
-    page?: number,
-    limit?: number,
-    sort?: 'latest' | 'popular' | 'rating',
-  ): Promise<Anime[]>;
+  getAnimeList(query: AnimeListQuery): Promise<AnimeListOutput>;
 
   insertAnime(anime: Anime): Promise<void>;
 
@@ -31,4 +44,13 @@ export interface IAnimeRepository {
   updateAnime(anime: Anime): Promise<void>;
 
   deleteAnimeById(animeId: AnimeId): Promise<void>;
+
+  getAnimeRatingStats(): Promise<AnimeRatingStat[]>;
+
+  calculatorTotalAverage(): Promise<number>;
+
+  updateWeightedRatingById(
+    animeId: string,
+    weightedRating: number,
+  ): Promise<void>;
 }

@@ -6,6 +6,7 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
@@ -15,7 +16,7 @@ import {
   ApplyApiErrorsResponse,
 } from '@packages/api-docs';
 import { CreateAnimeDto } from '../dto/requests/createAnime.dto';
-import { animeMapper } from '@presentation/mapper/anime.mapper';
+import { AnimeResponse } from '@presentation/mapper/anime.mapper';
 import { UpdateAnimeUseCase } from '@application/usecase/anime/updateAnime.usecase';
 import { UpdateAnimeDto } from '@presentation/dto/requests/updateAnime.dto';
 import { DeleteAnimeUseCase } from '@application/usecase/anime/deleteAnime.usecase';
@@ -25,9 +26,15 @@ import {
   Roles,
   Permissions,
   RoleAndPermissionGuard,
+  PublicRoute,
 } from '@packages/authorization';
-import { AnimeResponseDto } from '@presentation/dto/responses/animeResponse.dto';
+import {
+  AnimeListResponseDto,
+  AnimeResponseDto,
+} from '@presentation/dto/responses/animeResponse.dto';
 import { ERROR_DEFINITIONS } from '../configs/error.config';
+import { GetAnimeListUseCase } from '@application/usecase/anime/getAnimeList.usecase';
+import { AnimeListDto } from '@presentation/dto/requests/animeList.dto';
 
 @ApiTags('Anime')
 @ApiBearerAuth()
@@ -40,6 +47,7 @@ export class AnimeController {
     private readonly updateAnimeUseCase: UpdateAnimeUseCase,
     private readonly deleteAnimeUseCase: DeleteAnimeUseCase,
     private readonly animeDetailsUseCase: AnimeDetailsUseCase,
+    private readonly getAnimeListUseCase: GetAnimeListUseCase,
   ) {}
 
   @ApiOperation({
@@ -68,7 +76,7 @@ export class AnimeController {
 
     if (result.isErr()) throw result.error;
 
-    return animeMapper(result.value);
+    return AnimeResponse.toDto(result.value);
   }
 
   @ApiOperation({
@@ -101,7 +109,7 @@ export class AnimeController {
 
     if (result.isErr()) throw result.error;
 
-    return animeMapper(result.value);
+    return AnimeResponse.toDto(result.value);
   }
 
   @ApiOperation({
@@ -146,9 +154,38 @@ export class AnimeController {
 
     if (result.isErr()) throw result.error;
 
-    return animeMapper(result.value);
+    return AnimeResponse.toDto(result.value);
+  }
+
+  @ApiOperation({
+    summary: 'Lấy danh sách anime',
+    description:
+      'Lấy danh sách anime có phân trang, hỗ trợ lọc theo mùa, thể loại, trạng thái, năm và sắp xếp',
+  })
+  @ApiSuccessResponse({
+    status: 200,
+    model: AnimeListResponseDto,
+    message: 'Get anime list successfully',
+  })
+  @PublicRoute()
+  @Get()
+  async animeList(@Query() animeListDto: AnimeListDto) {
+    const result = await this.getAnimeListUseCase.execute(animeListDto);
+
+    if (result.isErr()) throw result.error;
+
+    return AnimeResponse.toPaginationDto(result.value);
   }
 
   @Get()
-  async animeList() {}
+  async animeFeatured() {
+    const result = await this.getAnimeListUseCase.execute({
+      limit: 1,
+      sort: 'latest',
+    });
+
+    if (result.isErr()) throw result.error;
+
+    return result.value;
+  }
 }

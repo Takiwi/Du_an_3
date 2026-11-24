@@ -14,10 +14,10 @@ import { CreateAnimeUseCase } from '@application/usecase/anime/createAnime.useca
 import { ANIME_REPOSITORY } from '@domain/repositories/IAnime.repository';
 import { AnimeRepository } from '@infrastructure/repositories/anime.repository';
 import { ANIME_RATING_REPOSITORY } from '@domain/repositories/IAnimeRating.repository';
-import { AnimeRatingRepository } from '@infrastructure/repositories/AnimeRating.repository';
+import { AnimeRatingRepository } from '@infrastructure/repositories/animeRating.repository';
 import { RatingIncreaseUseCase } from '@application/usecase/rating/ratingIncrease.usecase';
 import { UpdateRatingUseCase } from '@application/usecase/rating/updateRating.usecase';
-import { DeleteRatingUseCase } from '@application/usecase/rating/deteleRating.usecase';
+import { DeleteRatingUseCase } from '@application/usecase/rating/deleteRating.usecase';
 import { TRANSACTION_ROLLBACK_ERROR } from '@application/ports/IUnitOfWork.port';
 import { PrismaUnitOfWork } from '@infrastructure/services/prismaUnitOfWork.service';
 import { PrismaTransaction } from '@infrastructure/services/prisma-transaction-context.service';
@@ -58,6 +58,7 @@ import { OutboxPublisher } from '@infrastructure/schedulers/outbox-relay.schedul
 import { GetEpisodeUseCase } from '@application/usecase/episode/getEpisode.usecase';
 import { GetFranchiseUseCase } from '@application/usecase/franchise/getFranchise.usecase';
 import { AnimeDetailsUseCase } from '@application/usecase/anime/animeDetails.usecase';
+import { GetAnimeListUseCase } from '@application/usecase/anime/getAnimeList.usecase';
 import { FormatResponse } from '@presentation/interceptors/formatResponse.interceptor';
 import { EpisodeEvent } from '@infrastructure/mappers/episodeEvent.mapper';
 import { MediaEventController } from '@presentation/controllers/mediaEvent.controller';
@@ -67,7 +68,6 @@ import { EPISODE_EVENT_FACTORY } from '@application/ports/IEpisodeEventFactory.p
 import { ANIME_PUBLISH_EVENT } from '@application/ports/IAnimePublisherEvent.port';
 import { RabbitMQMessaging } from '@infrastructure/messaging/rabbitmq.messaging';
 import { HandleUploadPoster } from '@application/usecase/anime/handleUploadedPoster.usecase';
-import { GetRankUseCase } from '@application/usecase/rating/getRank.usecase';
 import { CalculatorTotalAverage } from '@infrastructure/schedulers/ranking.scheduler';
 import rantingConfig from './config/ranting.config';
 
@@ -141,11 +141,11 @@ import rantingConfig from './config/ranting.config';
     GetFranchiseUseCase,
     OutboxPublisher,
     AnimeDetailsUseCase,
+    GetAnimeListUseCase,
     HandleUploadPoster,
     RatingIncreaseUseCase,
     UpdateRatingUseCase,
     DeleteRatingUseCase,
-    GetRankUseCase,
     CalculatorTotalAverage,
   ],
 })

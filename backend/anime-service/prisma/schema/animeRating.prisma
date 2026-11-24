@@ -4,8 +4,7 @@ model AnimeRating {
 
     userId String
 
-    score Decimal @db.Decimal(12, 6)
-    weightedScore Decimal @db.Decimal(12, 6)
+    score Int
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt

@@ -3,7 +3,9 @@ import {
   type IAnimeRepository,
 } from '@domain/repositories/IAnime.repository';
 import { Inject, Injectable } from '@nestjs/common';
-import { GetAnimeListInput } from './anime.contract';
+import { GetAnimeListInput, GetAnimeListOutput } from './anime.contract';
+import { err, ok, Result } from 'neverthrow';
+import { AppError } from '@packages/pattern';
 
 @Injectable()
 export class GetAnimeListUseCase {
@@ -12,18 +14,40 @@ export class GetAnimeListUseCase {
     private readonly animeRepository: IAnimeRepository,
   ) {}
 
-  async execute(input: GetAnimeListInput) {
-    // 1. get anime list
-    const animeList = await this.animeRepository.getAnimeList(
-      input.season,
-      input.year,
-      input.category,
-      input.status,
-      input.page,
-      input.limit,
-      input.sort,
-    );
+  async execute(
+    input: GetAnimeListInput,
+  ): Promise<Result<GetAnimeListOutput, AppError>> {
+    // 1. create default value
+    if (input.limit && input.limit <= 0) {
+      return err(
+        new AppError('INVALID_LIMIT', `Limit ${input.limit} is invalid`),
+      );
+    }
 
-    return animeList;
+    if (input.page && input.page < 0) {
+      return err(new AppError('INVALID_PAGE', `Page ${input.page} is invalid`));
+    }
+
+    const limit = input.limit ? Number(input.limit) : 10;
+    const page = input.page ? Number(input.page) : 1;
+
+    const animeListQuery = {
+      ...input,
+      page,
+      limit,
+    };
+
+    // 2. get anime list
+    const animeList = await this.animeRepository.getAnimeList(animeListQuery);
+
+    return ok({
+      items: animeList.items,
+      pagination: {
+        limit,
+        page,
+        total: animeList.total,
+        totalPages: Math.ceil(animeList.total / limit),
+      },
+    });
   }
 }

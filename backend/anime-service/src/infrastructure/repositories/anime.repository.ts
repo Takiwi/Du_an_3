@@ -1,5 +1,10 @@
 import { Anime } from '@domain/entities/anime/anime.entity';
-import { IAnimeRepository } from '@domain/repositories/IAnime.repository';
+import {
+  AnimeListOutput,
+  AnimeListQuery,
+  AnimeRatingStat,
+  IAnimeRepository,
+} from '@domain/repositories/IAnime.repository';
 import { AnimeId } from '@domain/value-objects/animeId.vo';
 import { Season } from '@generated/prisma/enums';
 import { PrismaService } from '@infrastructure/database/prisma.service';
@@ -8,51 +13,123 @@ import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class AnimeRepository implements IAnimeRepository {
+  private SORT_MAP: Record<
+    'latest' | 'popular' | 'rating',
+    Record<string, 'asc' | 'desc'>[]
+  > = {
+    latest: [{ createdAt: 'desc' }, { id: 'desc' }],
+    popular: [{ views: 'desc' }, { id: 'desc' }],
+    rating: [{ weightedRating: 'desc' }, { id: 'desc' }],
+  };
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly prismaTransaction: PrismaTransaction,
   ) {}
 
-  async getAnimeList(
-    season: 'Winter' | 'Spring' | 'Summer' | 'Fall',
-    year: number,
-    category: string,
-    status: string,
-    page?: number,
-    limit?: number,
-    sort?: 'latest' | 'popular' | 'rating',
-  ): Promise<Anime[]> {
-    const orderBy =
-      sort === 'popular'
-        ? { views: 'desc' as const }
-        : sort === 'rating'
-          ? { rating: 'desc' as const }
-          : { releaseDate: 'desc' as const };
+  async updateWeightedRatingById(
+    animeId: string,
+    weightedRating: number,
+  ): Promise<void> {
+    await this.client.anime.updateMany({
+      where: { id: animeId },
+      data: { weightedRating },
+    });
+  }
 
-    const results = await this.client.anime.findMany({
-      where: {
-        OR: [
-          {
-            season,
-            releaseDate: {
-              gte: new Date(year, 0, 1),
-              lt: new Date(year + 1, 0, 1),
-            },
-            status,
-            categories: { some: { category: { title: category } } },
-          },
-        ],
+  async calculatorTotalAverage(): Promise<number> {
+    const result = await this.client.anime.aggregate({
+      _avg: { averageRating: true },
+    });
+
+    return result._avg.averageRating ?? 0;
+  }
+
+  async getAnimeRatingStats(): Promise<AnimeRatingStat[]> {
+    const animes = await this.client.anime.findMany({
+      select: {
+        id: true,
+        averageRating: true,
+        ratingCount: true,
       },
-      include: { categories: { select: { categoryId: true } } },
-      take: limit,
-      orderBy,
     });
 
-    return results.map((result) => {
-      const categories = result.categories.map((cate) => cate.categoryId);
+    return animes.map((anime) => ({
+      id: anime.id,
+      averageRating: anime.averageRating,
+      ratingCount: anime.ratingCount,
+    }));
+  }
 
-      return Anime.reconstitute({ ...result, categories });
-    });
+  async getAnimeList(query: AnimeListQuery): Promise<AnimeListOutput> {
+    const releaseYear = query.year
+      ? {
+          startDate: new Date(`${query.year}-01-01T00:00:00.000Z`),
+          endDate: new Date(`${Number(query.year) + 1}-01-01T00:00:00.000Z`),
+        }
+      : undefined;
+
+    const categoriesList = query.categories
+      ? Array.isArray(query.categories)
+        ? query.categories
+        : [query.categories]
+      : undefined;
+
+    const where = {
+      season: query.season,
+      releaseDate: releaseYear
+        ? { gte: releaseYear.startDate, lt: releaseYear.endDate }
+        : releaseYear,
+      status: query.status,
+      categories:
+        categoriesList && categoriesList.length > 0
+          ? {
+              some: {
+                category: {
+                  title: { in: categoriesList },
+                },
+              },
+            }
+          : undefined,
+      isPublished: true,
+    };
+
+    const include = {
+      categories: {
+        select: {
+          category: {
+            select: { id: true, title: true },
+          },
+        },
+      },
+    };
+
+    const orderBy = query.sort ? this.SORT_MAP[query.sort] : undefined;
+
+    const skip = (query.page - 1) * query.limit;
+
+    const [items, total] = await Promise.all([
+      this.client.anime.findMany({
+        where,
+        include,
+        orderBy,
+        skip,
+        take: query.limit,
+      }),
+      this.client.anime.count({ where }),
+    ]);
+
+    return {
+      items: items.map((result) => {
+        const categories = result.categories.map((cate) => cate.category.id);
+
+        return Anime.reconstitute({
+          ...result,
+          categories,
+        });
+      }),
+      total,
+    };
   }
 
   async findMyById(ids: AnimeId[]): Promise<Anime[]> {
@@ -60,13 +137,13 @@ export class AnimeRepository implements IAnimeRepository {
       where: { id: { in: ids.map((id) => id.toString()) } },
       include: { categories: { select: { categoryId: true } } },
     });
-
-    // const categories = results.map((result) => result.categories);
-
     return results.map((result) => {
       const categories = result.categories.map((cate) => cate.categoryId);
 
-      return Anime.reconstitute({ ...result, categories });
+      return Anime.reconstitute({
+        ...result,
+        categories,
+      });
     });
   }
 
@@ -86,7 +163,7 @@ export class AnimeRepository implements IAnimeRepository {
         author: anime.getAuthor(),
         studio: anime.getStudio(),
         isPublished: anime.getIsPublic(),
-        rating: anime.getRating().getValue(),
+        averageRating: anime.getRating().getAverageScore(),
         status: anime.getStatus(),
         views: anime.getViews(),
         description: anime.getDescription()?.getValue(),
@@ -130,7 +207,10 @@ export class AnimeRepository implements IAnimeRepository {
 
     const categoryId = result.categories.map((id) => id.categoryId);
 
-    return Anime.reconstitute({ ...result, categories: categoryId });
+    return Anime.reconstitute({
+      ...result,
+      categories: categoryId,
+    });
   }
 
   async deleteAnimeById(animeId: AnimeId): Promise<void> {
@@ -152,7 +232,8 @@ export class AnimeRepository implements IAnimeRepository {
         season: season,
         releaseDate: releaseDate,
         isPublished: anime.getIsPublic(),
-        rating: anime.getRating().getValue(),
+        averageRating: anime.getRating().getAverageScore(),
+        ratingCount: anime.getRating().getRatingCount(),
         status: anime.getStatus(),
         author: anime.getAuthor(),
         studio: anime.getStudio(),
@@ -185,7 +266,10 @@ export class AnimeRepository implements IAnimeRepository {
 
     const categoryId = result?.categories.map((id) => id.categoryId);
 
-    return Anime.reconstitute({ ...result, categories: categoryId });
+    return Anime.reconstitute({
+      ...result,
+      categories: categoryId,
+    });
   }
 
   async findManyById(ids: AnimeId[]): Promise<Anime[]> {
@@ -199,7 +283,10 @@ export class AnimeRepository implements IAnimeRepository {
     return results.map((result) => {
       const categoryId = result.categories.map((id) => id.categoryId);
 
-      return Anime.reconstitute({ ...result, categories: categoryId });
+      return Anime.reconstitute({
+        ...result,
+        categories: categoryId,
+      });
     });
   }
 
@@ -211,7 +298,8 @@ export class AnimeRepository implements IAnimeRepository {
         author: anime.getAuthor(),
         studio: anime.getStudio(),
         season: anime.getReleaseSchedule().getSeason(),
-        rating: anime.getRating().getValue(),
+        averageRating: anime.getRating().getAverageScore(),
+        type: anime.getType(),
         status: anime.getStatus(),
         views: anime.getViews(),
         releaseDate: anime.getReleaseSchedule().getReleaseDate(),

@@ -64,8 +64,8 @@ export class Anime {
   }
 
   static create(props: FullAnime): Result<Anime, AppError> {
+    // 1. check time, description, categories
     const combined = Result.combine([
-      Rating.create(props.rating),
       ReleaseSchedule.create(props.season, props.releaseDate),
       Description.create(props.description),
       Result.combine(props.categories.map((cate) => CategoryId.create(cate))),
@@ -75,8 +75,9 @@ export class Anime {
       return err(combined.error);
     }
 
-    const [rating, releaseSchedule, description, categoryIds] = combined.value;
+    const [releaseSchedule, description, categoryIds] = combined.value;
 
+    // 2. check status, type
     if (
       !['COMING_SOON', 'CURRENT_SHOWING', 'COMPLETED'].includes(props.status)
     ) {
@@ -89,6 +90,7 @@ export class Anime {
       return err(new AppError('INVALID_TYPE', `Invalid type ${props.type}`));
     }
 
+    // 3. create banner and post default
     let banner: AssetId | null = null;
     if (props.banner) {
       const result = AssetId.create(props.banner);
@@ -111,6 +113,10 @@ export class Anime {
       poster = result.value;
     }
 
+    // 4. create rating default
+    const rating = Rating.ratingDefault();
+
+    // 5. check id
     const id = props.id ? AnimeId.create(props.id) : AnimeId.createId();
 
     if (id instanceof AnimeId) {
@@ -169,7 +175,7 @@ export class Anime {
     const id = AnimeId.createId();
 
     const releaseSchedule = ReleaseSchedule.reconstitute(props.season, null);
-    const defaultRating = Rating.reconstitute(0);
+    const defaultRating = Rating.ratingDefault();
 
     return ok(
       new Anime(
@@ -203,7 +209,7 @@ export class Anime {
       props.releaseDate,
     );
 
-    const rating = Rating.reconstitute(props.rating);
+    const rating = Rating.reconstitute(props.averageRating, props.ratingCount);
     const description = Description.reconstitute(props.description);
     const banner = props.banner ? AssetId.reconstitute(props.banner) : null;
     const poster = props.poster ? AssetId.reconstitute(props.poster) : null;
@@ -258,7 +264,6 @@ export class Anime {
       status: props.status ?? this.status,
       type: targetType,
       views: props.views ?? this.views,
-      rating: props.rating ?? this.rating.getValue(),
       isPublished: props.isPublished ?? this.isPublished,
       description:
         props.description !== undefined
@@ -275,6 +280,8 @@ export class Anime {
     });
 
     if (newAnime.isErr()) return err(newAnime.error);
+
+    newAnime.value.changeRating(this.rating);
 
     return ok(newAnime.value);
   }
@@ -317,6 +324,10 @@ export class Anime {
 
   getRating() {
     return this.rating;
+  }
+
+  changeRating(rating: Rating) {
+    this.rating = rating;
   }
 
   getCategories() {

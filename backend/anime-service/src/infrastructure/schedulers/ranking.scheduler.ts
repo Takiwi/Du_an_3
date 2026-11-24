@@ -3,9 +3,9 @@ import {
   TRANSACTION_ROLLBACK_ERROR,
 } from '@application/ports/IUnitOfWork.port';
 import {
-  ANIME_RATING_REPOSITORY,
-  type IAnimeRatingRepository,
-} from '@domain/repositories/IAnimeRating.repository';
+  ANIME_REPOSITORY,
+  type IAnimeRepository,
+} from '@domain/repositories/IAnime.repository';
 import { Rating } from '@domain/value-objects/rating.vo';
 import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -18,8 +18,8 @@ export class CalculatorTotalAverage implements OnModuleInit {
   private readonly logger = new Logger(CalculatorTotalAverage.name);
 
   constructor(
-    @Inject(ANIME_RATING_REPOSITORY)
-    private readonly animeRatingRepository: IAnimeRatingRepository,
+    @Inject(ANIME_REPOSITORY)
+    private readonly animeRepository: IAnimeRepository,
     @Inject(TRANSACTION_ROLLBACK_ERROR)
     private readonly unitOfWork: IUnitOfWork,
     private readonly configService: ConfigService,
@@ -34,21 +34,21 @@ export class CalculatorTotalAverage implements OnModuleInit {
 
     try {
       const [animeStats, totalAverageScore] = await Promise.all([
-        this.animeRatingRepository.getAnimeRatingStats(),
-        this.animeRatingRepository.calculatorTotalAverage(),
+        this.animeRepository.getAnimeRatingStats(),
+        this.animeRepository.calculatorTotalAverage(),
       ]);
 
       for (const stat of animeStats) {
-        const weightedScore = Rating.weightedScoreCalculator(
-          stat.averageScore,
-          stat.count,
+        const weightedRating = Rating.weightedScoreCalculator(
+          stat.averageRating,
+          stat.ratingCount,
           this.threshold,
           totalAverageScore,
         );
 
-        await this.animeRatingRepository.updateWeightedScoreByAnimeId(
-          stat.animeId,
-          weightedScore,
+        await this.animeRepository.updateWeightedRatingById(
+          stat.id,
+          weightedRating,
         );
       }
 

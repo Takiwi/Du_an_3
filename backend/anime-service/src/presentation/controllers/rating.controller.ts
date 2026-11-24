@@ -1,5 +1,4 @@
-import { DeleteRatingUseCase } from '@application/usecase/rating/deteleRating.usecase';
-import { GetRankUseCase } from '@application/usecase/rating/getRank.usecase';
+import { DeleteRatingUseCase } from '@application/usecase/rating/deleteRating.usecase';
 import { RatingIncreaseUseCase } from '@application/usecase/rating/ratingIncrease.usecase';
 import { UpdateRatingUseCase } from '@application/usecase/rating/updateRating.usecase';
 import {
@@ -25,6 +24,8 @@ import { ClsService } from '@packages/request-context';
 import { DeleteRating } from '@presentation/dto/requests/deleteRating';
 import { RatingIncreaseDto } from '@presentation/dto/requests/ratingIncrease.dto';
 import { ERROR_DEFINITIONS } from '../configs/error.config';
+import { GetAnimeListUseCase } from '@application/usecase/anime/getAnimeList.usecase';
+import { AnimeResponse } from '@presentation/mapper/anime.mapper';
 
 @ApiTags('Rating')
 // @ApiBearerAuth()
@@ -37,7 +38,7 @@ export class RatingController {
     private readonly ratingIncreaseUseCase: RatingIncreaseUseCase,
     private readonly updateRatingUseCase: UpdateRatingUseCase,
     private readonly deleteRatingUseCase: DeleteRatingUseCase,
-    private readonly getRankUseCase: GetRankUseCase,
+    private readonly getAnimeListUseCase: GetAnimeListUseCase,
     private readonly clsService: ClsService,
   ) {}
 
@@ -53,19 +54,25 @@ export class RatingController {
     description: 'Số lượng anime trả về (mặc định 50)',
   })
   @ApiQuery({
-    name: 'offset',
+    name: 'page',
     required: false,
     type: Number,
-    description: 'Vị trí bắt đầu (mặc định 0)',
+    description: 'Số trang (mặc định 1)',
   })
   @Get('rank')
-  async getRank(
-    @Query('limit') limit?: number,
-    @Query('offset') offset?: number,
-  ) {
+  async getRank(@Query('limit') limit?: number, @Query('page') page?: number) {
     const parsedLimit = limit ? Number(limit) : 50;
-    const parsedOffset = offset ? Number(offset) : 0;
-    return await this.getRankUseCase.execute(parsedLimit, parsedOffset);
+    const parsedPage = page ? Number(page) : 1;
+
+    const result = await this.getAnimeListUseCase.execute({
+      limit: parsedLimit,
+      page: parsedPage,
+      sort: 'rating',
+    });
+
+    if (result.isErr()) throw result.error;
+
+    return AnimeResponse.toPaginationDto(result.value);
   }
 
   @ApiOperation({

@@ -31,7 +31,9 @@ model Anime {
   season     Season 
 
   views        Int      @default(0)
-  rating      Float  @default(0)
+  averageRating Float  @default(0)
+  ratingCount Int @default(0)
+  weightedRating Float @default(0)
 
   poster String?
   banner String?
