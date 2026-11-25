@@ -5,3 +5,165 @@
 // source: anime/v1/anime.proto
 
 /* eslint-disable */
+import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
+import { GrpcMethod, GrpcStreamMethod } from "@nestjs/microservices";
+import { Observable } from "rxjs";
+import { Timestamp } from "../../google/protobuf/timestamp";
+
+export interface FindByAnimeIdRequest {
+  animeId: string;
+}
+
+export interface FindByAnimeIdResponse {
+  title: string;
+  poster?: string | undefined;
+  updateAt: Timestamp | undefined;
+}
+
+function createBaseFindByAnimeIdRequest(): FindByAnimeIdRequest {
+  return { animeId: "" };
+}
+
+export const FindByAnimeIdRequest: MessageFns<FindByAnimeIdRequest> = {
+  encode(message: FindByAnimeIdRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.animeId !== "") {
+      writer.uint32(10).string(message.animeId);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): FindByAnimeIdRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseFindByAnimeIdRequest();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.animeId = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+};
+
+function createBaseFindByAnimeIdResponse(): FindByAnimeIdResponse {
+  return { title: "", updateAt: undefined };
+}
+
+export const FindByAnimeIdResponse: MessageFns<FindByAnimeIdResponse> = {
+  encode(message: FindByAnimeIdResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.title !== "") {
+      writer.uint32(10).string(message.title);
+    }
+    if (message.poster !== undefined) {
+      writer.uint32(18).string(message.poster);
+    }
+    if (message.updateAt !== undefined) {
+      Timestamp.encode(message.updateAt, writer.uint32(26).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): FindByAnimeIdResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseFindByAnimeIdResponse();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.title = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.poster = reader.string();
+            continue;
+          }
+          case 3: {
+            if (tag !== 26) {
+              break;
+            }
+
+            message.updateAt = Timestamp.decode(reader, reader.uint32());
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+};
+
+export interface AnimeServiceClient {
+  findByAnimeId(request: FindByAnimeIdRequest): Observable<FindByAnimeIdResponse>;
+}
+
+export interface AnimeServiceController {
+  findByAnimeId(
+    request: FindByAnimeIdRequest,
+  ): Promise<FindByAnimeIdResponse> | Observable<FindByAnimeIdResponse> | FindByAnimeIdResponse;
+}
+
+export function AnimeServiceControllerMethods() {
+  return function (constructor: Function) {
+    const grpcMethods: string[] = ["findByAnimeId"];
+    for (const method of grpcMethods) {
+      const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
+      GrpcMethod("AnimeService", method)(constructor.prototype[method], method, descriptor);
+      Object.defineProperty(constructor.prototype, method, descriptor);
+    }
+    const grpcStreamMethods: string[] = [];
+    for (const method of grpcStreamMethods) {
+      const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
+      GrpcStreamMethod("AnimeService", method)(constructor.prototype[method], method, descriptor);
+      Object.defineProperty(constructor.prototype, method, descriptor);
+    }
+  };
+}
+
+export const ANIME_SERVICE_NAME = "AnimeService";
+
+interface MessageFns<T> {
+  encode(message: T, writer?: BinaryWriter): BinaryWriter;
+  decode(input: BinaryReader | Uint8Array, length?: number): T;
+}

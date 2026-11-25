@@ -4,9 +4,9 @@ import {
   USER_PROFILE_REPOSITORY_TOKEN,
 } from '@domain/repositories/IUserProfile.repository';
 import { AppError } from '@packages/pattern';
-import { UserProfile } from '@domain/entities/userProfile.entity';
 import { UserId } from '@domain/value-objects/userId.vo';
 import { ok, err, Result } from 'neverthrow';
+import { UserProfile } from '@domain/entities/userProfile/userProfile.entity';
 
 @Injectable()
 export class GetProfileUseCase {

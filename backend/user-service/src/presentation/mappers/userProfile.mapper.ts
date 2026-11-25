@@ -1,4 +1,4 @@
-import { UserProfile } from '@domain/entities/userProfile.entity';
+import { UserProfile } from '@domain/entities/userProfile/userProfile.entity';
 import { UserProfileResponseDto } from '../dto/responses/userProfileResponse.dto';
 
 export class UserProfileMapper {
@@ -8,6 +8,7 @@ export class UserProfileMapper {
       email: profile.getEmail(),
       username: profile.getUsername().toString(),
       status: profile.getStatus().getUserStatus(),
+      avatar: profile.getAvatar(),
     };
   }
 }

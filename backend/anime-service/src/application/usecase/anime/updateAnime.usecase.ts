@@ -89,7 +89,7 @@ export class UpdateAnimeUseCase {
       );
     }
 
-    const categoriesName = categories.map((cate) => cate.getName());
+    const categoriesName = categories.map((cate) => cate.getTitle());
 
     // 5. update record
     await this.unitOfWork.runInTransaction(async () => {

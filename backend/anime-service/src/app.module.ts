@@ -76,6 +76,8 @@ import { RabbitMQMessaging } from '@infrastructure/messaging/rabbitmq.messaging'
 import { HandleUploadPoster } from '@application/usecase/anime/handleUploadedPoster.usecase';
 import { CalculatorTotalAverage } from '@infrastructure/schedulers/ranking.scheduler';
 import rantingConfig from './config/ranting.config';
+import { UserGRpcController } from '@presentation/controllers/userGRpc.controller';
+import { AnimeConfirmUseCase } from '@application/usecase/anime/animeConfirm.usecase';
 
 @Module({
   imports: [
@@ -116,6 +118,7 @@ import rantingConfig from './config/ranting.config';
     RatingController,
     StreamEventController,
     MediaEventController,
+    UserGRpcController,
   ],
   providers: [
     { provide: ANIME_PUBLISH_EVENT, useClass: RabbitMQMessaging },
@@ -159,6 +162,7 @@ import rantingConfig from './config/ranting.config';
     UpdateRatingUseCase,
     DeleteRatingUseCase,
     CalculatorTotalAverage,
+    AnimeConfirmUseCase,
   ],
 })
 export class AppModule implements NestModule {

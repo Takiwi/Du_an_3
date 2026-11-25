@@ -1,6 +1,6 @@
 import { Username } from '@domain/value-objects/username.vo';
-import { UserProfile } from '../entities/userProfile.entity';
 import { UserId } from '../value-objects/userId.vo';
+import { UserProfile } from '@domain/entities/userProfile/userProfile.entity';
 
 export const USER_PROFILE_REPOSITORY_TOKEN = 'IUserProfileRepository';
 

@@ -1,7 +1,5 @@
 import { AppError } from '@packages/pattern';
 import { ok, err, Result } from 'neverthrow';
-import { UserId } from '../value-objects/userId.vo';
-import { Username } from '../value-objects/username.vo';
 import {
   BaseUserProfile,
   DefaultUserProfile,
@@ -9,6 +7,8 @@ import {
   UpdateUserProfile,
 } from './userProfile.contract';
 import { UserStatus } from '@domain/value-objects/userStatus.vo';
+import { UserId } from '@domain/value-objects/userId.vo';
+import { Username } from '@domain/value-objects/username.vo';
 
 export class UserProfile {
   private readonly id: UserId;

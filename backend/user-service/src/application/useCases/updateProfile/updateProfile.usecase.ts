@@ -3,7 +3,6 @@ import {
   type IUserProfileRepository,
   USER_PROFILE_REPOSITORY_TOKEN,
 } from '@domain/repositories/IUserProfile.repository';
-import { UserProfile } from '@domain/entities/userProfile.entity';
 import { AppError } from '@packages/pattern';
 import { err, ok, Result } from 'neverthrow';
 import { UpdateProfileInput } from './updateProfile.contract';
@@ -12,6 +11,7 @@ import {
   TRANSACTION_ROLLBACK_ERROR,
 } from '@application/ports/IUnitOfWork.port';
 import { UserId } from '@domain/value-objects/userId.vo';
+import { UserProfile } from '@domain/entities/userProfile/userProfile.entity';
 
 @Injectable()
 export class UpdateProfileUseCase {

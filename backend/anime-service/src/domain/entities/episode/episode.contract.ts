@@ -13,6 +13,11 @@ export interface PureEpisode extends BaseEpisode {
   status: string;
 }
 
+export interface DefaultEpisodeInput {
+  title: string | null;
+  episodeNumber: number;
+}
+
 export type UpdateEpisodeProps = Partial<BaseEpisode>;
 
 export type Status = 'DRAFT' | 'PROCESSING' | 'READY' | 'PUBLISHED' | 'FAILED';

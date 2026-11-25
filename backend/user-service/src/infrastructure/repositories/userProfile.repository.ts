@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { IUserProfileRepository } from '@domain/repositories/IUserProfile.repository';
-import { UserProfile } from '@domain/entities/userProfile.entity';
 import { UserId } from '@domain/value-objects/userId.vo';
 import { PrismaService } from '../database/prisma.service';
 import { Username } from '@domain/value-objects/username.vo';
 import { PrismaTransaction } from '@infrastructure/services/prisma-transaction-context.service';
+import { UserProfile } from '@domain/entities/userProfile/userProfile.entity';
 
 @Injectable()
 export class UserProfileRepository implements IUserProfileRepository {

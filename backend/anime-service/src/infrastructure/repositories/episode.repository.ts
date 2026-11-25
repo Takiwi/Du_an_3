@@ -106,6 +106,7 @@ export class EpisodeRepository implements IEpisodeRepository {
         duration: episode.getDuration(),
         videoMediaId: episode.getVideoMediaId(),
         status: episode.getStatus() as STATUS,
+        thumbnail: episode.getThumbnail(),
       },
     });
   }
@@ -151,6 +152,7 @@ export class EpisodeRepository implements IEpisodeRepository {
         duration: episode.getDuration(),
         animeId: animeId.toString(),
         status: episode.getStatus() as STATUS,
+        thumbnail: episode.getThumbnail(),
       },
     });
   }

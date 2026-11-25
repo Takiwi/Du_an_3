@@ -37,16 +37,10 @@ export class CreateEpisodeUseCase {
     const lastEpisode = await this.episodeRepository.last(animeId.value);
 
     // 2. check business rule
-    const episode = Episode.create({
+    const episode = Episode.defaultEpisode({
       title: input.title,
-      videoMediaId: null,
-      duration: null,
       episodeNumber: lastEpisode ? lastEpisode + 1 : 1,
-      status: null,
-      id: null,
     });
-
-    if (episode.isErr()) return err(episode.error);
 
     // 3. get anime type
     const anime = await this.animeRepository.findById(animeId.value);
@@ -80,9 +74,9 @@ export class CreateEpisodeUseCase {
 
     // 5. insert episode
     await this.unitOfWork.runInTransaction(async () => {
-      await this.episodeRepository.insertEpisode(episode.value, animeId.value);
+      await this.episodeRepository.insertEpisode(episode, animeId.value);
     });
 
-    return ok(episode.value);
+    return ok(episode);
   }
 }

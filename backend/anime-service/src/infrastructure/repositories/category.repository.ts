@@ -12,6 +12,50 @@ export class CategoryRepository implements ICategoryRepository {
     private readonly prismaTransaction: PrismaTransaction,
   ) {}
 
+  async findByTitle(title: string): Promise<Category | null> {
+    const result = await this.client.category.findUnique({
+      where: { title },
+    });
+
+    return result
+      ? Category.reconstitute(result.id, result.title, result.description)
+      : null;
+  }
+
+  async findById(categoryId: CategoryId): Promise<Category | null> {
+    const result = await this.client.category.findUnique({
+      where: { id: categoryId.toString() },
+    });
+
+    return result
+      ? Category.reconstitute(result.id, result.title, result.description)
+      : null;
+  }
+
+  async insertCategory(category: Category): Promise<void> {
+    await this.client.category.create({
+      data: {
+        id: category.getId().toString(),
+        title: category.getTitle(),
+        description: category.getDescription()?.getValue(),
+      },
+    });
+  }
+
+  async updateCategory(category: Category): Promise<void> {
+    await this.client.category.update({
+      where: { id: category.getId().toString() },
+      data: {
+        title: category.getTitle(),
+        description: category.getDescription()?.getValue(),
+      },
+    });
+  }
+
+  async deleteCategory(categoryId: CategoryId): Promise<void> {
+    await this.client.category.delete({ where: { id: categoryId.toString() } });
+  }
+
   async findManyById(categories: CategoryId[]): Promise<Category[]> {
     const results = await this.client.category.findMany({
       where: {
@@ -20,7 +64,9 @@ export class CategoryRepository implements ICategoryRepository {
     });
 
     return results
-      ? results.map((result) => Category.reconstitute(result.id, result.title))
+      ? results.map((result) =>
+          Category.reconstitute(result.id, result.title, result.description),
+        )
       : [];
   }
 
@@ -32,7 +78,7 @@ export class CategoryRepository implements ICategoryRepository {
     });
 
     return results.map((result) =>
-      Category.reconstitute(result.id, result.title),
+      Category.reconstitute(result.id, result.title, result.description),
     );
   }
 

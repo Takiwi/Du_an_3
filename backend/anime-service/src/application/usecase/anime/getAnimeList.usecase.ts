@@ -3,9 +3,11 @@ import {
   type IAnimeRepository,
 } from '@domain/repositories/IAnime.repository';
 import { Inject, Injectable } from '@nestjs/common';
-import { GetAnimeListInput, GetAnimeListOutput } from './anime.contract';
+import { GetAnimeListInput } from './anime.contract';
 import { err, ok, Result } from 'neverthrow';
 import { AppError } from '@packages/pattern';
+import { Anime } from '@domain/entities/anime/anime.entity';
+import { GetListOutput } from '@packages/api-docs';
 
 @Injectable()
 export class GetAnimeListUseCase {
@@ -16,7 +18,7 @@ export class GetAnimeListUseCase {
 
   async execute(
     input: GetAnimeListInput,
-  ): Promise<Result<GetAnimeListOutput, AppError>> {
+  ): Promise<Result<GetListOutput<Anime>, AppError>> {
     // 1. create default value
     if (input.limit && input.limit <= 0) {
       return err(

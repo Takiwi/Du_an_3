@@ -1,0 +1,37 @@
+import { AnimeSnapshot } from '@domain/entities/animeSnapshot/animeSnapshot.entity';
+import { IAnimeSnapshotRepository } from '@domain/repositories/IAnimeSnapshot.repository';
+import { AnimeId } from '@domain/value-objects/animeId.vo';
+import { PrismaService } from '@infrastructure/database/prisma.service';
+import { PrismaTransaction } from '@infrastructure/services/prisma-transaction-context.service';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class AnimeSnapshotRepository implements IAnimeSnapshotRepository {
+  constructor(
+    private readonly prismaService: PrismaService,
+    private readonly prismaTransaction: PrismaTransaction,
+  ) {}
+
+  async findById(animeId: AnimeId): Promise<AnimeSnapshot | null> {
+    const result = await this.client.animeSnapshot.findUnique({
+      where: { id: animeId.toString() },
+    });
+
+    return result ? AnimeSnapshot.reconstitute(result) : null;
+  }
+
+  async insertAnime(animeSnapshot: AnimeSnapshot): Promise<void> {
+    await this.client.animeSnapshot.create({
+      data: {
+        id: animeSnapshot.getId().toString(),
+        title: animeSnapshot.getTitle(),
+        poster: animeSnapshot.getPoster()?.toString(),
+        updateAt: animeSnapshot.getUpdateAt(),
+      },
+    });
+  }
+
+  private get client() {
+    return this.prismaTransaction.getPrismaClient(this.prismaService);
+  }
+}

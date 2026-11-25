@@ -24,6 +24,12 @@ export interface AnimeRatingStat {
   ratingCount: number;
 }
 
+export interface AnimeConfirmOutput {
+  title: string;
+  poster: string | undefined;
+  updateAt: Date | undefined;
+}
+
 export interface IAnimeRepository {
   findManyById(ids: AnimeId[]): Promise<Anime[]>;
   findById(id: AnimeId): Promise<Anime | null>;
@@ -34,6 +40,8 @@ export interface IAnimeRepository {
     studio: string[],
   ): Promise<Anime | null>;
   findMyById(ids: AnimeId[]): Promise<Anime[]>;
+
+  getAnimeSnapshot(animeId: AnimeId): Promise<AnimeConfirmOutput | null>;
 
   getAnimeList(query: AnimeListQuery): Promise<AnimeListOutput>;
 

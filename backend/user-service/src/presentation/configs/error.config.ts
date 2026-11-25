@@ -45,6 +45,10 @@ export const ApplicationErrorCode = {
   COMMENT_NOT_FOUND: 'COMMENT_NOT_FOUND',
   UNAUTHORIZED_USER: 'UNAUTHORIZED_USER',
   INVALID_LIMIT_REPLY: 'INVALID_LIMIT_REPLY',
+
+  // Bookmark & Anime
+  ANIME_NOT_FOUND: 'ANIME_NOT_FOUND',
+  BOOKMARK_ALREADY_EXISTS: 'BOOKMARK_ALREADY_EXISTS',
 } as const;
 
 // ==========================================
@@ -57,6 +61,7 @@ export const InfrastructureErrorCode = {
   MEDIA_ASSET_NOT_FOUND: 'MEDIA_ASSET_NOT_FOUND',
   UPLOAD_FAILED: 'UPLOAD_FAILED',
   MEDIA_SERVICE_UNAVAILABLE: 'MEDIA_SERVICE_UNAVAILABLE',
+  ANIME_SERVICE_UNAVAILABLE: 'ANIME_SERVICE_UNAVAILABLE',
 } as const;
 
 // ==========================================
@@ -265,6 +270,18 @@ export const ERROR_DEFINITIONS: Record<
     message: 'Invalid limit parameter',
     description: 'Limit must be a positive integer greater than 0',
   },
+  ANIME_NOT_FOUND: {
+    code: ErrorCode.ANIME_NOT_FOUND,
+    status: HttpStatus.NOT_FOUND,
+    message: 'Anime not found',
+    description: 'The requested anime does not exist',
+  },
+  BOOKMARK_ALREADY_EXISTS: {
+    code: ErrorCode.BOOKMARK_ALREADY_EXISTS,
+    status: HttpStatus.CONFLICT,
+    message: 'Bookmark already exists',
+    description: 'This anime has already been bookmarked by the user',
+  },
 
   // ------------------------------------------
   // Infrastructure Errors - Media Client
@@ -304,6 +321,12 @@ export const ERROR_DEFINITIONS: Record<
     status: HttpStatus.SERVICE_UNAVAILABLE,
     message: 'Media service is currently unavailable',
     description: 'Cannot connect to media service',
+  },
+  ANIME_SERVICE_UNAVAILABLE: {
+    code: ErrorCode.ANIME_SERVICE_UNAVAILABLE,
+    status: HttpStatus.SERVICE_UNAVAILABLE,
+    message: 'Anime service is currently unavailable',
+    description: 'Cannot connect to anime service',
   },
 
   // ------------------------------------------

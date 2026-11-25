@@ -11,9 +11,9 @@ import { type ILogger, LOGGER_TOKEN } from '@packages/logging';
 import { AppError } from '@packages/pattern';
 import { firstValueFrom, timeout } from 'rxjs';
 import {
-  mapGrpcErrorToAppError,
+  mapMediaGrpcErrorToAppError,
   mapMediaReasonToUserErrorCode,
-} from '../mappers/grpcError.mapper';
+} from '../mappers/mediaError.mapper';
 
 @Injectable()
 export class MediaClient implements OnModuleInit, IMediaClient {
@@ -35,7 +35,7 @@ export class MediaClient implements OnModuleInit, IMediaClient {
       const gRpcError = decodeAppError(error);
 
       if (!gRpcError) {
-        throw mapGrpcErrorToAppError(error);
+        throw mapMediaGrpcErrorToAppError(error);
       }
 
       this.logger.error(gRpcError.message);

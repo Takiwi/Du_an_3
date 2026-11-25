@@ -1,5 +1,6 @@
 import { Anime } from '@domain/entities/anime/anime.entity';
 import {
+  AnimeConfirmOutput,
   AnimeListOutput,
   AnimeListQuery,
   AnimeRatingStat,
@@ -26,6 +27,22 @@ export class AnimeRepository implements IAnimeRepository {
     private readonly prisma: PrismaService,
     private readonly prismaTransaction: PrismaTransaction,
   ) {}
+
+  async getAnimeSnapshot(animeId: AnimeId): Promise<AnimeConfirmOutput | null> {
+    const result = await this.client.anime.findUnique({
+      where: {
+        id: animeId.toString(),
+      },
+    });
+
+    return result
+      ? {
+          title: result.title,
+          poster: result.poster ?? undefined,
+          updateAt: result.updatedAt ?? undefined,
+        }
+      : null;
+  }
 
   async updateWeightedRatingById(
     animeId: string,

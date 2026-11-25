@@ -16,9 +16,9 @@ export class UserProfileResponseDto extends IntersectionType(
     nullable: true,
     description: 'Đường dẫn ảnh đại diện của user',
   })
-  avatar: string;
+  avatar: string | null;
 
-  constructor(status: string, avatar: string) {
+  constructor(status: string, avatar: string | null) {
     super();
     this.status = status;
     this.avatar = avatar;

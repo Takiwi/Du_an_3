@@ -74,7 +74,7 @@ export class HandleUploadPoster {
       );
     }
 
-    const categoriesName = categories.map((cate) => cate.getName());
+    const categoriesName = categories.map((cate) => cate.getTitle());
 
     // 4. update poster anime and insert outbox
     await this.unitOfWork.runInTransaction(async () => {

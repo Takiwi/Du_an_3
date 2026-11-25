@@ -3,7 +3,6 @@ import {
   type IUserProfileRepository,
   USER_PROFILE_REPOSITORY_TOKEN,
 } from '@domain/repositories/IUserProfile.repository';
-import { UserProfile } from '@domain/entities/userProfile.entity';
 import { AppError } from '@packages/pattern';
 import { ok, Result } from 'neverthrow';
 import { CreateProfileInput } from './createProfile.contract';
@@ -11,6 +10,7 @@ import {
   type IUnitOfWork,
   TRANSACTION_ROLLBACK_ERROR,
 } from '@application/ports/IUnitOfWork.port';
+import { UserProfile } from '@domain/entities/userProfile/userProfile.entity';
 
 @Injectable()
 export class CreateProfileUseCase {

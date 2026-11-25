@@ -16,3 +16,4 @@ plugins:
       - nestJs=true
       - outputEncodeMethods=true
       - exportCommonSymbols=false
+      - useDate=false

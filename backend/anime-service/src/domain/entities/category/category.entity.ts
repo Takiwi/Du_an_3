@@ -36,7 +36,7 @@ export class Category {
     return ok(new Category(categoryId.value, props.title, des.value));
   }
 
-  static reconstitute(id: string, title: string, description: string) {
+  static reconstitute(id: string, title: string, description: string | null) {
     const categoryId = CategoryId.reconstitute(id);
     const des = Description.reconstitute(description);
 

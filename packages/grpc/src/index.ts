@@ -27,10 +27,13 @@ export const GRPC_URL = {
 
 export * from "./gRPC/gRPC.module";
 export * from "./patterns/app-error";
+export * from "./patterns/status-mapper";
 
 export { Status } from "./contracts/google/rpc/status";
+export { Timestamp } from "./contracts/google/protobuf/timestamp";
 
 export * from "./contracts/media/v1/media";
 export { MediaErrorReason } from "./contracts/media/v1/error";
 
 export * from "./contracts/stream/v1/stream";
+export * from "./contracts/anime/v1/anime";

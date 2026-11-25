@@ -3,6 +3,7 @@ import { AppError } from '@packages/pattern';
 import { err, ok, Result } from 'neverthrow';
 import {
   BaseEpisode,
+  DefaultEpisodeInput,
   PureEpisode,
   UpdateEpisodeProps,
 } from './episode.contract';
@@ -95,6 +96,24 @@ export class Episode {
         props.status,
         props.thumbnail,
       ),
+    );
+  }
+
+  static defaultEpisode(props: DefaultEpisodeInput) {
+    const defaultVideoMediaId = null;
+    const defaultDuration = null;
+    const defaultStatus = 'DRAFT';
+    const defaultId = EpisodeId.createId();
+    const defaultThumbnail = null;
+
+    return new Episode(
+      defaultId,
+      props.title,
+      props.episodeNumber,
+      defaultVideoMediaId,
+      defaultDuration,
+      defaultStatus,
+      defaultThumbnail,
     );
   }
 

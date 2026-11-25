@@ -14,6 +14,7 @@ model Episode {
     episodeNumber Decimal
     videoMediaId String? @unique
     status STATUS @default(DRAFT)
+    thumbnail String? @unique
 
     animeId String
     anime Anime @relation(fields: [animeId], references: [id], onDelete: Cascade)

@@ -41,6 +41,14 @@ import {
   GRPC_URL,
 } from '@packages/grpc';
 import { FormatResponse } from '@presentation/interceptors/formatResponse.interceptor';
+import { BookmarkController } from './presentation/controllers/bookmark.controller';
+import { CreateBookmarkUsecase } from './application/useCases/bookmark/createBookmark.usecase';
+import { BOOKMARK_REPOSITORY } from './domain/repositories/IBookmark.repository';
+import { BookmarkRepository } from './infrastructure/repositories/bookmark.repository';
+import { ANIME_SNAPSHOT_REPOSITORY } from './domain/repositories/IAnimeSnapshot.repository';
+import { AnimeSnapshotRepository } from './infrastructure/repositories/animeSnapshot.repository';
+import { ANIME_CLIENT } from './application/ports/IAnimeClient.port';
+import { AnimeClient } from './infrastructure/services/animeClient.service';
 
 @Module({
   imports: [
@@ -65,17 +73,31 @@ import { FormatResponse } from '@presentation/interceptors/formatResponse.interc
       PROTO_PATHS.MEDIA,
       GRPC_URL.MEDIA,
     ),
+    GRpcModule.register(
+      'ANIME_GRPC_CLIENT',
+      PROTO_PACKAGES.ANIME,
+      PROTO_PATHS.ANIME,
+      GRPC_URL.ANIME,
+    ),
   ],
-  controllers: [UserController, RabbitMqController, CommentController],
+  controllers: [
+    UserController,
+    RabbitMqController,
+    CommentController,
+    BookmarkController,
+  ],
   providers: [
     { provide: APP_INTERCEPTOR, useClass: FormatResponse },
     { provide: MEDIA_CLIENT_TOKEN, useClass: MediaClient },
+    { provide: ANIME_CLIENT, useClass: AnimeClient },
     { provide: TRANSACTION_ROLLBACK_ERROR, useClass: PrismaUnitOfWork },
     {
       provide: USER_PROFILE_REPOSITORY_TOKEN,
       useClass: UserProfileRepository,
     },
     { provide: COMMENT_REPOSITORY, useClass: CommentRepository },
+    { provide: BOOKMARK_REPOSITORY, useClass: BookmarkRepository },
+    { provide: ANIME_SNAPSHOT_REPOSITORY, useClass: AnimeSnapshotRepository },
     {
       provide: APP_FILTER,
       useClass: PrismaExceptionFilter,
@@ -90,8 +112,12 @@ import { FormatResponse } from '@presentation/interceptors/formatResponse.interc
     DeleteCommentUseCase,
     GetRootCommentUseCase,
     GetReplyCommentUseCase,
+    CreateBookmarkUsecase,
     PrismaTransaction,
     MediaClient,
+    AnimeClient,
+    BookmarkRepository,
+    AnimeSnapshotRepository,
   ],
 })
 export class AppModule implements NestModule {

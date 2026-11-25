@@ -37,12 +37,12 @@ export class CreateAnimeWithFranchiseUseCase {
     input: AnimeWithFranchiseInput,
   ): Promise<Result<Anime, AppError>> {
     const result = await this.unitOfWork.runInTransaction(async () => {
-      // create anime
+      // 1. create anime
       const anime = await this.createAnimeUseCase.execute(input);
 
       if (anime.isErr()) return err(anime.error);
 
-      // have franchise
+      // 2. have franchise
       if (input.franchiseName) {
         // is franchise is exited
         const franchise = await this.franchiseRepository.findByName(
@@ -76,7 +76,7 @@ export class CreateAnimeWithFranchiseUseCase {
 
     if (result.isErr()) return err(result.error);
 
-    // get category name for index in elasticsearch
+    // 3. get category name for index in elasticsearch
     const categories = await this.categoryRepository.findManyById(
       result.value.getCategories(),
     );
@@ -87,9 +87,7 @@ export class CreateAnimeWithFranchiseUseCase {
       );
     }
 
-    const categoriesName = categories.map((cate) => cate.getName());
-
-    // event
+    const categoriesName = categories.map((cate) => cate.getTitle());
 
     return ok(result.value);
   }

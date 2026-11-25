@@ -1,3 +1,20 @@
+
 syntax = "proto3";
 
 package anime.v1;
+
+import "google/protobuf/timestamp.proto";
+
+service AnimeService {
+    rpc FindByAnimeId(FindByAnimeIdRequest) returns (FindByAnimeIdResponse);
+}
+
+message FindByAnimeIdRequest {
+    string anime_id = 1;
+}
+
+message FindByAnimeIdResponse {
+    string title = 1;
+    optional string poster = 2;
+    google.protobuf.Timestamp update_at = 3;
+}

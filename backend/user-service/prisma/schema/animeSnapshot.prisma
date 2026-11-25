@@ -1,0 +1,9 @@
+model AnimeSnapshot {
+    id String @id
+    title String
+    poster String?
+    updateAt DateTime?
+
+    bookmark Bookmark[]
+    @@map("AnimeSnapshot")
+}
