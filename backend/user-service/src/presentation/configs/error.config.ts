@@ -49,6 +49,7 @@ export const ApplicationErrorCode = {
   // Bookmark & Anime
   ANIME_NOT_FOUND: 'ANIME_NOT_FOUND',
   BOOKMARK_ALREADY_EXISTS: 'BOOKMARK_ALREADY_EXISTS',
+  BOOKMARK_NOT_FOUND: 'BOOKMARK_NOT_FOUND',
 } as const;
 
 // ==========================================
@@ -281,6 +282,12 @@ export const ERROR_DEFINITIONS: Record<
     status: HttpStatus.CONFLICT,
     message: 'Bookmark already exists',
     description: 'This anime has already been bookmarked by the user',
+  },
+  BOOKMARK_NOT_FOUND: {
+    code: ErrorCode.BOOKMARK_NOT_FOUND,
+    status: HttpStatus.NOT_FOUND,
+    message: 'Bookmark not found',
+    description: 'The requested bookmark does not exist',
   },
 
   // ------------------------------------------

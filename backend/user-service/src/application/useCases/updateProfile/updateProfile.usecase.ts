@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import {
   type IUserProfileRepository,
-  USER_PROFILE_REPOSITORY_TOKEN,
+  USER_PROFILE_REPOSITORY,
 } from '@domain/repositories/IUserProfile.repository';
 import { AppError } from '@packages/pattern';
 import { err, ok, Result } from 'neverthrow';
@@ -16,7 +16,7 @@ import { UserProfile } from '@domain/entities/userProfile/userProfile.entity';
 @Injectable()
 export class UpdateProfileUseCase {
   constructor(
-    @Inject(USER_PROFILE_REPOSITORY_TOKEN)
+    @Inject(USER_PROFILE_REPOSITORY)
     private readonly userProfileRepository: IUserProfileRepository,
     @Inject(TRANSACTION_ROLLBACK_ERROR)
     private readonly unitOfWork: IUnitOfWork,

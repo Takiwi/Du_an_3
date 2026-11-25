@@ -1,6 +1,5 @@
 import { AppError, ValueObject } from '@packages/pattern';
 import { err, ok, Result } from 'neverthrow';
-import { RESERVED_USERNAMES } from '../constants/username.blacklist';
 
 export class Username extends ValueObject<{
   username: string;
@@ -37,10 +36,6 @@ export class Username extends ValueObject<{
       return err(
         new AppError('USERNAME_INVALID_CHARS', 'Invalid username format'),
       );
-    }
-
-    if (RESERVED_USERNAMES.has(trimmedUsername.toLowerCase())) {
-      return err(new AppError('USERNAME_RESERVED', 'Invalid username'));
     }
 
     return ok(new Username(trimmedUsername, changeAt));

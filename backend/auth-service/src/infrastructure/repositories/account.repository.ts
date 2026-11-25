@@ -119,7 +119,7 @@ export class AccountRepository implements IAccountRepository {
       data: {
         id: account.getId().toString(),
         email: account.getEmail(),
-        username: account.getUsername(),
+        username: account.getUsername().toString(),
         password: account.getPassword().toString(),
         status: account.getStatus().currentStatus(),
         account_role: {

@@ -1,7 +1,7 @@
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AppLoggerModule } from '@packages/logging';
-import { USER_PROFILE_REPOSITORY_TOKEN } from './domain/repositories/IUserProfile.repository';
+import { USER_PROFILE_REPOSITORY } from './domain/repositories/IUserProfile.repository';
 import { UserProfileRepository } from './infrastructure/repositories/userProfile.repository';
 import { GetProfileUseCase } from './application/useCases/getProfile/getProfile.usecase';
 import { UpdateProfileUseCase } from './application/useCases/updateProfile/updateProfile.usecase';
@@ -43,6 +43,8 @@ import {
 import { FormatResponse } from '@presentation/interceptors/formatResponse.interceptor';
 import { BookmarkController } from './presentation/controllers/bookmark.controller';
 import { CreateBookmarkUsecase } from './application/useCases/bookmark/createBookmark.usecase';
+import { DeleteBookmarkUseCase } from './application/useCases/bookmark/deleteBookmark.usecase';
+import { GetBookmarksUseCase } from './application/useCases/bookmark/getBookmarks.usecase';
 import { BOOKMARK_REPOSITORY } from './domain/repositories/IBookmark.repository';
 import { BookmarkRepository } from './infrastructure/repositories/bookmark.repository';
 import { ANIME_SNAPSHOT_REPOSITORY } from './domain/repositories/IAnimeSnapshot.repository';
@@ -92,7 +94,7 @@ import { AnimeClient } from './infrastructure/services/animeClient.service';
     { provide: ANIME_CLIENT, useClass: AnimeClient },
     { provide: TRANSACTION_ROLLBACK_ERROR, useClass: PrismaUnitOfWork },
     {
-      provide: USER_PROFILE_REPOSITORY_TOKEN,
+      provide: USER_PROFILE_REPOSITORY,
       useClass: UserProfileRepository,
     },
     { provide: COMMENT_REPOSITORY, useClass: CommentRepository },
@@ -113,6 +115,8 @@ import { AnimeClient } from './infrastructure/services/animeClient.service';
     GetRootCommentUseCase,
     GetReplyCommentUseCase,
     CreateBookmarkUsecase,
+    DeleteBookmarkUseCase,
+    GetBookmarksUseCase,
     PrismaTransaction,
     MediaClient,
     AnimeClient,

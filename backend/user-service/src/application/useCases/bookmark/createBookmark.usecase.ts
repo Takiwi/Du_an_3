@@ -10,11 +10,11 @@ import { UserId } from '@domain/value-objects/userId.vo';
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '@packages/pattern';
 import { err, ok, Result } from 'neverthrow';
-import { CreateBookmarkInput } from './anime.contract';
+import { BookmarkInput } from './bookmark.contract';
 import { AnimeId } from '@domain/value-objects/animeId.vo';
 import {
   type IUserProfileRepository,
-  USER_PROFILE_REPOSITORY_TOKEN,
+  USER_PROFILE_REPOSITORY,
 } from '@domain/repositories/IUserProfile.repository';
 import {
   ANIME_CLIENT,
@@ -29,12 +29,12 @@ export class CreateBookmarkUsecase {
     private readonly bookmarkRepository: IBookmarkRepository,
     @Inject(ANIME_SNAPSHOT_REPOSITORY)
     private readonly animeSnapshotRepository: IAnimeSnapshotRepository,
-    @Inject(USER_PROFILE_REPOSITORY_TOKEN)
+    @Inject(USER_PROFILE_REPOSITORY)
     private readonly userProfileRepository: IUserProfileRepository,
     @Inject(ANIME_CLIENT) private readonly animeClient: IAnimeClient,
   ) {}
 
-  async execute(input: CreateBookmarkInput): Promise<Result<void, AppError>> {
+  async execute(input: BookmarkInput): Promise<Result<void, AppError>> {
     // 1. check user id
     const userId = UserId.create(input.userId);
     if (userId.isErr()) return err(userId.error);

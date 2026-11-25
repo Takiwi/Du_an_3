@@ -4,7 +4,7 @@ import {
 } from '@application/ports/IUnitOfWork.port';
 import {
   type IUserProfileRepository,
-  USER_PROFILE_REPOSITORY_TOKEN,
+  USER_PROFILE_REPOSITORY,
 } from '@domain/repositories/IUserProfile.repository';
 import { UserId } from '@domain/value-objects/userId.vo';
 import { Inject, Injectable } from '@nestjs/common';
@@ -17,7 +17,7 @@ export class DeleteProfileUseCase {
   constructor(
     @Inject(LOGGER_TOKEN)
     private readonly logger: ILogger,
-    @Inject(USER_PROFILE_REPOSITORY_TOKEN)
+    @Inject(USER_PROFILE_REPOSITORY)
     private readonly userProfileRepository: IUserProfileRepository,
     @Inject(TRANSACTION_ROLLBACK_ERROR)
     private readonly unitOfWork: IUnitOfWork,

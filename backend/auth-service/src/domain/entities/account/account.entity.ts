@@ -1,6 +1,7 @@
 import { AccountStatus } from '../../value-objects/accountStatus.vo';
 import { AccountId } from '../../value-objects/accountId.vo';
 import { Password } from '../../value-objects/password.vo';
+import { Username } from '../../value-objects/username.vo';
 import { AppError } from '@packages/pattern';
 import { ok, err, Result } from 'neverthrow';
 import { BaseAccount, PureAccount, FullAccount } from './account.contract';
@@ -10,7 +11,7 @@ import { Role } from '../authorization/role.entity';
 export class Account {
   private readonly id: AccountId;
   private email: string;
-  private username: string;
+  private username: Username;
   private password: Password;
   private status: AccountStatus;
   private roles: ROLE[];
@@ -18,7 +19,7 @@ export class Account {
   private constructor(
     id: AccountId,
     email: string,
-    username: string,
+    username: Username,
     password: Password,
     status: AccountStatus,
     role: ROLE[],
@@ -35,6 +36,11 @@ export class Account {
     const accountId = props.id
       ? AccountId.reconstitute(props.id)
       : AccountId.createId();
+
+    const usernameResult = Username.create(props.username);
+    if (usernameResult.isErr()) {
+      return err(usernameResult.error);
+    }
 
     const password = Password.create(props.password);
 
@@ -56,7 +62,7 @@ export class Account {
       new Account(
         accountId,
         props.email,
-        props.username,
+        usernameResult.value,
         password.value,
         props.status,
         rolesName as ROLE[],
@@ -75,11 +81,12 @@ export class Account {
     const userStatus = AccountStatus.reconstitute(props.status);
     const accountId = AccountId.reconstitute(props.id);
     const password = Password.reconstitute(props.password);
+    const username = Username.reconstitute(props.username);
 
     return new Account(
       accountId,
       props.email,
-      props.username,
+      username,
       password,
       userStatus,
       props.roles as ROLE[],
@@ -94,7 +101,7 @@ export class Account {
     return this.email;
   }
 
-  getUsername(): string {
+  getUsername(): Username {
     return this.username;
   }
 

@@ -2,7 +2,7 @@ import { Username } from '@domain/value-objects/username.vo';
 import { UserId } from '../value-objects/userId.vo';
 import { UserProfile } from '@domain/entities/userProfile/userProfile.entity';
 
-export const USER_PROFILE_REPOSITORY_TOKEN = 'IUserProfileRepository';
+export const USER_PROFILE_REPOSITORY = 'IUserProfileRepository';
 
 export interface IUserProfileRepository {
   findById(id: UserId): Promise<UserProfile | null>;

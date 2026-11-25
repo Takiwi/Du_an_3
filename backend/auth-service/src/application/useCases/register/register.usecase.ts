@@ -8,6 +8,7 @@ import {
   PASSWORD_HASHER_TOKEN,
 } from '../../ports/IPasswordHasher.port';
 import { Account } from '@domain/entities/account/account.entity';
+import { Username } from '@domain/value-objects/username.vo';
 import { AppError } from '@packages/pattern';
 import { ok, err, Result } from 'neverthrow';
 import {
@@ -60,9 +61,16 @@ export class RegisterUseCase {
       );
     }
 
-    // 1.1 check username
+    // 1.1 check username format and blacklist
+    const usernameResult = Username.create(dto.username);
+
+    if (usernameResult.isErr()) {
+      return err(usernameResult.error);
+    }
+
+    // 1.2 check username in database
     const isUsernameExists = await this.accountRepository.findByUsername(
-      dto.username,
+      usernameResult.value.toString(),
     );
 
     if (isUsernameExists) {

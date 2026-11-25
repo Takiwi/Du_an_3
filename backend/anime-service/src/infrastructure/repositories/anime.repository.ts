@@ -32,6 +32,7 @@ export class AnimeRepository implements IAnimeRepository {
     const result = await this.client.anime.findUnique({
       where: {
         id: animeId.toString(),
+        isPublished: true,
       },
     });
 
