@@ -512,6 +512,87 @@
         ]
       }
     },
+    "/api/v1/anime/featured": {
+      "get": {
+        "description": "Lấy danh sách anime tiêu biểu kèm banner phục vụ hiển thị Hero Banner trang chủ",
+        "operationId": "AnimeController_animeFeatured",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/AnimeListResponseDto"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "Get featured anime list successfully"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "INTERNAL_SERVER_ERROR"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Lấy danh sách anime nổi bật (Hero Banner)",
+        "tags": [
+          "Anime"
+        ]
+      }
+    },
     "/api/v1/anime/{id}": {
       "get": {
         "description": "Lấy thông tin chi tiết của anime theo ID",
@@ -680,11 +761,123 @@
     },
     "/api/v1/anime": {
       "get": {
-        "operationId": "AnimeController_animeFeatured",
-        "parameters": [],
+        "description": "Lấy danh sách anime có phân trang, hỗ trợ lọc theo mùa, thể loại, trạng thái, năm và sắp xếp",
+        "operationId": "AnimeController_animeList",
+        "parameters": [
+          {
+            "name": "season",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "Winter",
+              "type": "string",
+              "enum": [
+                "Winter",
+                "Spring",
+                "Summer",
+                "Fall"
+              ]
+            }
+          },
+          {
+            "name": "categories",
+            "required": false,
+            "in": "query",
+            "description": "Danh sách thể loại hoặc chuỗi phân tách bởi dấu phẩy",
+            "schema": {
+              "example": [
+                "Action",
+                "Adventure"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "CURRENT_SHOWING",
+              "type": "string",
+              "enum": [
+                "COMING_SOON",
+                "CURRENT_SHOWING",
+                "COMPLETED"
+              ]
+            }
+          },
+          {
+            "name": "year",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 2024,
+              "type": "number"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 10,
+              "example": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "latest",
+              "type": "string",
+              "enum": [
+                "latest",
+                "popular",
+                "rating"
+              ]
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/AnimeListResponseDto"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "Get anime list successfully"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
           },
           "500": {
             "description": "Internal server error",
@@ -730,6 +923,7 @@
             "bearer": []
           }
         ],
+        "summary": "Lấy danh sách anime",
         "tags": [
           "Anime"
         ]
@@ -2399,6 +2593,515 @@
         "tags": [
           "Category"
         ]
+      },
+      "post": {
+        "description": "Tạo một thể loại phim mới trong hệ thống (Yêu cầu quyền Admin)",
+        "operationId": "CategoryController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCategoryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/CategoryResponseDto"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "Create category successfully"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The description exceeds the allowed character limit (1000 characters)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "INVALID_DESCRIPTION"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Invalid description"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A category with this title already exists",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "CATEGORY_ALREADY_EXISTS"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Category already exists"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "INTERNAL_SERVER_ERROR"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Tạo mới thể loại",
+        "tags": [
+          "Category"
+        ]
+      }
+    },
+    "/api/v1/category/{id}": {
+      "patch": {
+        "description": "Cập nhật tiêu đề hoặc mô tả của thể loại theo ID (Yêu cầu quyền Admin)",
+        "operationId": "CategoryController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCategoryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "type": "object",
+                          "nullable": true,
+                          "example": null
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "Update category successfully"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The identifier has an invalid UUID format\n\nThe description exceeds the allowed character limit (1000 characters)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "INVALID_DESCRIPTION"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Invalid description"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The specified genre/category does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "CATEGORY_NOT_FOUND"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Category not found"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "INTERNAL_SERVER_ERROR"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cập nhật thể loại",
+        "tags": [
+          "Category"
+        ]
+      },
+      "delete": {
+        "description": "Xóa thể loại theo ID (Yêu cầu quyền Admin)",
+        "operationId": "CategoryController_delete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "type": "object",
+                          "nullable": true,
+                          "example": null
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "Delete category successfully"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The identifier has an invalid UUID format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "INVALID_UUID"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Invalid identifier"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The specified genre/category does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "CATEGORY_NOT_FOUND"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Category not found"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "INTERNAL_SERVER_ERROR"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Xóa thể loại",
+        "tags": [
+          "Category"
+        ]
       }
     },
     "/api/v1/rating/rank": {
@@ -2427,7 +3130,29 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/AnimeListResponseDto"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "Get anime ranking list successfully"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
           },
           "500": {
             "description": "Internal server error",
@@ -2490,6 +3215,33 @@
           }
         },
         "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "type": "object",
+                          "nullable": true,
+                          "example": null
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "Rate anime successfully"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "400": {
             "description": "Score must be between 0 and 10",
             "content": {
@@ -2643,6 +3395,11 @@
             }
           }
         },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Đánh giá anime",
         "tags": [
           "Rating"
@@ -2663,6 +3420,33 @@
           }
         },
         "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "type": "object",
+                          "nullable": true,
+                          "example": null
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "Update anime rating successfully"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "400": {
             "description": "Score must be between 0 and 10",
             "content": {
@@ -2778,6 +3562,11 @@
             }
           }
         },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Cập nhật điểm đánh giá anime",
         "tags": [
           "Rating"
@@ -2798,6 +3587,33 @@
           }
         },
         "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "type": "object",
+                          "nullable": true,
+                          "example": null
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "Delete anime rating successfully"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "404": {
             "description": "The requested anime was not found\n\nNo existing rating found for this user and anime",
             "content": {
@@ -2875,6 +3691,11 @@
             }
           }
         },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Xóa đánh giá anime",
         "tags": [
           "Rating"
@@ -3030,6 +3851,24 @@
           "id": {
             "type": "string",
             "example": "123abc-ada..."
+          },
+          "poster": {
+            "type": "object",
+            "example": "https://d31hqr84vlcjuz.cloudfront.net/posters/anime-1.jpg",
+            "nullable": true,
+            "description": "Đường dẫn ảnh poster tỷ lệ 2:3"
+          },
+          "banner": {
+            "type": "object",
+            "example": "https://d31hqr84vlcjuz.cloudfront.net/banners/anime-1.jpg",
+            "nullable": true,
+            "description": "Đường dẫn ảnh banner nền ngang 16:9"
+          },
+          "totalEpisodes": {
+            "type": "object",
+            "example": 24,
+            "nullable": true,
+            "description": "Tổng số tập dự kiến của bộ phim"
           }
         },
         "required": [
@@ -3044,7 +3883,10 @@
           "categories",
           "releaseDate",
           "description",
-          "id"
+          "id",
+          "poster",
+          "banner",
+          "totalEpisodes"
         ]
       },
       "CreateAnimeDto": {
@@ -3315,6 +4157,12 @@
             "type": "string",
             "example": "READY",
             "description": "Status of the episode (DRAFT, PROCESSING, READY, PUBLISHED, FAILED)"
+          },
+          "thumbnail": {
+            "type": "object",
+            "example": "https://d31hqr84vlcjuz.cloudfront.net/thumbnails/ep1.jpg",
+            "nullable": true,
+            "description": "Ảnh thumbnail xem trước của tập phim"
           }
         },
         "required": [
@@ -3323,7 +4171,8 @@
           "episodeNumber",
           "videoMediaId",
           "duration",
-          "status"
+          "status",
+          "thumbnail"
         ]
       },
       "EpisodeListResponseDto": {
@@ -3472,18 +4321,60 @@
           "id": {
             "type": "string",
             "example": "123e4567-e89b-12d3-a456-426614174000",
-            "description": "UUID of the category"
+            "description": "UUID của thể loại"
           },
-          "name": {
+          "title": {
             "type": "string",
             "example": "Action",
-            "description": "Name/Title of the category"
+            "description": "Tên/Tiêu đề thể loại"
+          },
+          "description": {
+            "type": "object",
+            "example": "Thể loại hành động, gay cấn và hồi hộp",
+            "nullable": true,
+            "description": "Mô tả chi tiết thể loại"
           }
         },
         "required": [
           "id",
-          "name"
+          "title",
+          "description"
         ]
+      },
+      "CreateCategoryDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "Action",
+            "description": "Tên thể loại (bắt buộc, duy nhất)"
+          },
+          "description": {
+            "type": "object",
+            "example": "Thể loại hành động, gay cấn và hồi hộp",
+            "nullable": true,
+            "description": "Mô tả chi tiết về thể loại"
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "UpdateCategoryDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "Action",
+            "description": "Tên thể loại (bắt buộc, duy nhất)"
+          },
+          "description": {
+            "type": "object",
+            "example": "Thể loại hành động, gay cấn và hồi hộp",
+            "nullable": true,
+            "description": "Mô tả chi tiết về thể loại"
+          }
+        }
       },
       "RatingIncreaseDto": {
         "type": "object",

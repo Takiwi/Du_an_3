@@ -1189,6 +1189,618 @@
           "Comment"
         ]
       }
+    },
+    "/api/v1/bookmark": {
+      "get": {
+        "description": "Lấy danh sách anime đã bookmark có phân trang",
+        "operationId": "BookmarkController_getBookmarks",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Số trang cần lấy",
+            "schema": {
+              "default": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Số lượng mục trên một trang",
+            "schema": {
+              "default": 10,
+              "example": 10,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/BookmarkListResponseDto"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "Get bookmarks successfully"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "User ID or required headers are missing from request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "HEADER_MISSING"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Authentication header missing"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "User profile does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "USER_NOT_FOUND"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "User not found"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "INTERNAL_SERVER_ERROR"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Lấy danh sách bookmark của người dùng",
+        "tags": [
+          "Bookmark"
+        ]
+      }
+    },
+    "/api/v1/bookmark/{id}": {
+      "post": {
+        "description": "Lưu anime vào danh sách bookmark của người dùng",
+        "operationId": "BookmarkController_create",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "The identifier has an invalid UUID format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "INVALID_UUID"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Invalid identifier"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "User ID or required headers are missing from request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "HEADER_MISSING"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Authentication header missing"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "User profile does not exist\n\nThe requested anime does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "ANIME_NOT_FOUND"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Anime not found"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "This anime has already been bookmarked by the user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "BOOKMARK_ALREADY_EXISTS"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Bookmark already exists"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "INTERNAL_SERVER_ERROR"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Cannot connect to anime service",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "ANIME_SERVICE_UNAVAILABLE"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Anime service is currently unavailable"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Thêm anime vào bookmark",
+        "tags": [
+          "Bookmark"
+        ]
+      },
+      "delete": {
+        "description": "Xóa anime khỏi danh sách bookmark của người dùng",
+        "operationId": "BookmarkController_delete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "The identifier has an invalid UUID format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "INVALID_UUID"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Invalid identifier"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "User ID or required headers are missing from request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "HEADER_MISSING"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Authentication header missing"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested bookmark does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "BOOKMARK_NOT_FOUND"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Bookmark not found"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "INTERNAL_SERVER_ERROR"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Xóa anime khỏi bookmark",
+        "tags": [
+          "Bookmark"
+        ]
+      }
     }
   },
   "info": {
@@ -1288,13 +1900,20 @@
           "status": {
             "type": "string",
             "example": "VERIFIED"
+          },
+          "avatar": {
+            "type": "object",
+            "example": "https://d31hqr84vlcjuz.cloudfront.net/avatars/user-1.jpg",
+            "nullable": true,
+            "description": "Đường dẫn ảnh đại diện của user"
           }
         },
         "required": [
           "id",
           "username",
           "email",
-          "status"
+          "status",
+          "avatar"
         ]
       },
       "UpdateUserDto": {
@@ -1372,6 +1991,94 @@
         },
         "required": [
           "id"
+        ]
+      },
+      "BookmarkItemResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "ID của anime",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "title": {
+            "type": "string",
+            "description": "Tiêu đề anime",
+            "example": "Solo Leveling"
+          },
+          "poster": {
+            "type": "object",
+            "description": "URL hoặc ID poster của anime",
+            "nullable": true,
+            "example": null
+          },
+          "updateAt": {
+            "type": "object",
+            "description": "Thời gian cập nhật",
+            "nullable": true,
+            "example": "2026-11-25T12:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "poster",
+          "updateAt"
+        ]
+      },
+      "PaginationDto": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number",
+            "example": 100,
+            "description": "Tổng số phần tử"
+          },
+          "page": {
+            "type": "number",
+            "example": 1,
+            "description": "Trang hiện tại"
+          },
+          "limit": {
+            "type": "number",
+            "example": 10,
+            "description": "Số phần tử mỗi trang"
+          },
+          "totalPages": {
+            "type": "number",
+            "example": 10,
+            "description": "Tổng số trang"
+          }
+        },
+        "required": [
+          "total",
+          "page",
+          "limit",
+          "totalPages"
+        ]
+      },
+      "BookmarkListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "Danh sách anime đã bookmark",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BookmarkItemResponseDto"
+            }
+          },
+          "pagination": {
+            "description": "Thông tin phân trang",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaginationDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "pagination"
         ]
       }
     }

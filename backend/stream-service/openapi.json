@@ -3,7 +3,7 @@
   "paths": {
     "/api/v1/play/{id}": {
       "get": {
-        "description": "Tạo URL kèm chữ ký số (CloudFront signed parameters) cho file master.m3u8 của video asset",
+        "description": "Tạo URL kèm chữ ký số (CloudFront signed parameters) cho file master.m3u8 của video asset (Hỗ trợ khách xem công khai)",
         "operationId": "StreamController_createUrl",
         "parameters": [
           {
@@ -120,11 +120,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
         "summary": "Tạo URL phát video stream (HLS)",
         "tags": [
           "Stream"

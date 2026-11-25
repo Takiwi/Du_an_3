@@ -21,6 +21,7 @@ export const ROUTE_MAP: Record<string, string> = {
   episode: SERVICES.ANIME,
   franchise: SERVICES.ANIME,
   rating: SERVICES.ANIME,
+  category: SERVICES.ANIME,
   // User Service:
   user: SERVICES.USER,
   comment: SERVICES.USER,

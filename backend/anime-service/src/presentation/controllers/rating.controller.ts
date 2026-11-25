@@ -1,6 +1,3 @@
-import { DeleteRatingUseCase } from '@application/usecase/rating/deleteRating.usecase';
-import { RatingIncreaseUseCase } from '@application/usecase/rating/ratingIncrease.usecase';
-import { UpdateRatingUseCase } from '@application/usecase/rating/updateRating.usecase';
 import {
   Body,
   Controller,
@@ -12,13 +9,21 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import {
-  // ApiBearerAuth,
+  ApiBearerAuth,
   ApiOperation,
   ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
-import { ApiCommonErrors, ApplyApiErrorsResponse } from '@packages/api-docs';
-import { Roles, RoleAndPermissionGuard } from '@packages/authorization';
+import {
+  ApiCommonErrors,
+  ApiSuccessResponse,
+  ApplyApiErrorsResponse,
+} from '@packages/api-docs';
+import {
+  Roles,
+  RoleAndPermissionGuard,
+  PublicRoute,
+} from '@packages/authorization';
 import { AppError } from '@packages/pattern';
 import { ClsService } from '@packages/request-context';
 import { DeleteRating } from '@presentation/dto/requests/deleteRating';
@@ -26,11 +31,13 @@ import { RatingIncreaseDto } from '@presentation/dto/requests/ratingIncrease.dto
 import { ERROR_DEFINITIONS } from '../configs/error.config';
 import { GetAnimeListUseCase } from '@application/usecase/anime/getAnimeList.usecase';
 import { AnimeResponse } from '@presentation/mapper/anime.mapper';
+import { RatingIncreaseUseCase } from '@application/usecase/rating/ratingIncrease.usecase';
+import { UpdateRatingUseCase } from '@application/usecase/rating/updateRating.usecase';
+import { DeleteRatingUseCase } from '@application/usecase/rating/deleteRating.usecase';
+import { AnimeListResponseDto } from '@presentation/dto/responses/animeResponse.dto';
 
 @ApiTags('Rating')
-// @ApiBearerAuth()
 @ApiCommonErrors()
-@Roles('ADMIN', 'USER')
 @UseGuards(RoleAndPermissionGuard)
 @Controller('rating')
 export class RatingController {
@@ -47,6 +54,11 @@ export class RatingController {
     description:
       'Trả về danh sách anime được xếp hạng theo Bayesian weighted score',
   })
+  @ApiSuccessResponse({
+    status: 200,
+    model: AnimeListResponseDto,
+    message: 'Get anime ranking list successfully',
+  })
   @ApiQuery({
     name: 'limit',
     required: false,
@@ -59,6 +71,7 @@ export class RatingController {
     type: Number,
     description: 'Số trang (mặc định 1)',
   })
+  @PublicRoute()
   @Get('rank')
   async getRank(@Query('limit') limit?: number, @Query('page') page?: number) {
     const parsedLimit = limit ? Number(limit) : 50;
@@ -75,15 +88,21 @@ export class RatingController {
     return AnimeResponse.toPaginationDto(result.value);
   }
 
+  @ApiBearerAuth()
   @ApiOperation({
     summary: 'Đánh giá anime',
     description: 'Thêm điểm đánh giá mới cho anime (từ 1 đến 10)',
+  })
+  @ApiSuccessResponse({
+    status: 200,
+    message: 'Rate anime successfully',
   })
   @ApplyApiErrorsResponse(ERROR_DEFINITIONS, [
     'ANIME_NOT_FOUND',
     'RATING_TWICE_TIME',
     'INVALID_SCORE',
   ])
+  @Roles('ADMIN', 'USER')
   @Post()
   async ratingIncrease(@Body() ratingIncreaseDto: RatingIncreaseDto) {
     const userId = this.clsService.get('userId') as string;
@@ -102,15 +121,21 @@ export class RatingController {
     return { message: 'Rate anime successfully' };
   }
 
+  @ApiBearerAuth()
   @ApiOperation({
     summary: 'Cập nhật điểm đánh giá anime',
     description: 'Thay đổi điểm đánh giá đã gửi trước đó',
+  })
+  @ApiSuccessResponse({
+    status: 200,
+    message: 'Update anime rating successfully',
   })
   @ApplyApiErrorsResponse(ERROR_DEFINITIONS, [
     'ANIME_NOT_FOUND',
     'ANIME_RATING_NOT_FOUND',
     'INVALID_SCORE',
   ])
+  @Roles('ADMIN', 'USER')
   @Patch()
   async updateAnimeRating(@Body() updateRatingDto: RatingIncreaseDto) {
     const userId = this.clsService.get('userId') as string;
@@ -129,15 +154,21 @@ export class RatingController {
     return { message: 'Update anime rating successfully' };
   }
 
+  @ApiBearerAuth()
   @ApiOperation({
     summary: 'Xóa đánh giá anime',
     description:
       'Xóa lượt đánh giá của người dùng cho anime và tính lại điểm trung bình',
   })
+  @ApiSuccessResponse({
+    status: 200,
+    message: 'Delete anime rating successfully',
+  })
   @ApplyApiErrorsResponse(ERROR_DEFINITIONS, [
     'ANIME_NOT_FOUND',
     'ANIME_RATING_NOT_FOUND',
   ])
+  @Roles('ADMIN', 'USER')
   @Delete()
   async deleteAnimeRating(@Body() deleteRating: DeleteRating) {
     const userId = this.clsService.get('userId') as string;

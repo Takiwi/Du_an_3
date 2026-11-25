@@ -136,6 +136,29 @@ export class AnimeController {
   }
 
   @ApiOperation({
+    summary: 'Lấy danh sách anime nổi bật (Hero Banner)',
+    description:
+      'Lấy danh sách anime tiêu biểu kèm banner phục vụ hiển thị Hero Banner trang chủ',
+  })
+  @ApiSuccessResponse({
+    status: 200,
+    model: AnimeListResponseDto,
+    message: 'Get featured anime list successfully',
+  })
+  @PublicRoute()
+  @Get('featured')
+  async animeFeatured() {
+    const result = await this.getAnimeListUseCase.execute({
+      limit: 5,
+      sort: 'latest',
+    });
+
+    if (result.isErr()) throw result.error;
+
+    return AnimeResponse.toPaginationDto(result.value);
+  }
+
+  @ApiOperation({
     summary: 'Lấy chi tiết anime',
     description: 'Lấy thông tin chi tiết của anime theo ID',
   })
@@ -148,6 +171,7 @@ export class AnimeController {
     'INVALID_UUID',
     'ANIME_NOT_FOUND',
   ])
+  @PublicRoute()
   @Get('/:id')
   async detail(@Param('id') id: string) {
     const result = await this.animeDetailsUseCase.execute(id);
@@ -171,18 +195,6 @@ export class AnimeController {
   @Get()
   async animeList(@Query() animeListDto: AnimeListDto) {
     const result = await this.getAnimeListUseCase.execute(animeListDto);
-
-    if (result.isErr()) throw result.error;
-
-    return AnimeResponse.toPaginationDto(result.value);
-  }
-
-  @Get()
-  async animeFeatured() {
-    const result = await this.getAnimeListUseCase.execute({
-      limit: 1,
-      sort: 'latest',
-    });
 
     if (result.isErr()) throw result.error;
 

@@ -19,6 +19,7 @@ import {
   ApplyApiErrorsResponse,
 } from '@packages/api-docs';
 import {
+  PublicRoute,
   Roles,
   Permissions,
   RoleAndPermissionGuard,
@@ -55,8 +56,7 @@ export class FranchiseController {
     'INVALID_UUID',
     'FRANCHISE_NOT_FOUND',
   ])
-  @Roles('ADMIN', 'USER')
-  @Permissions('ANIME_DATA:READ')
+  @PublicRoute()
   @Get('/:id')
   async getFranchise(@Param('id') id: string) {
     const result = await this.getFranchiseUseCase.execute(id);

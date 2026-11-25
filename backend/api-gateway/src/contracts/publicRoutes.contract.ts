@@ -12,6 +12,9 @@ export const PUBLIC_ROUTES = [
   { method: 'GET', path: '/episode/:id' },
   { method: 'GET', path: '/franchise/:id' },
   { method: 'GET', path: '/rating/rank' },
+  { method: 'GET', path: '/category' },
+  { method: 'GET', path: '/episode' },
+  { method: 'GET', path: '/anime/featured' },
 
   // Search
   { method: 'GET', path: '/anime/search' },
