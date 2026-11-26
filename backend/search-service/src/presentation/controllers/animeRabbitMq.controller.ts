@@ -12,7 +12,7 @@ import {
 } from '@packages/messaging';
 import { LOGGER_TOKEN } from '@packages/logging';
 import type { ILogger } from '@packages/logging';
-import { AnimeService } from 'src/services/anime.service';
+import { AnimeService } from 'src/infrastructure/services/anime.service';
 
 @Controller()
 export class AnimeRabbitMqController {

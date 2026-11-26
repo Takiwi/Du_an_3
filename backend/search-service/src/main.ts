@@ -1,13 +1,14 @@
+import { ValidationError, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import { AppModule } from './app.module';
 import { MicroserviceOptions } from '@nestjs/microservices';
-// import { PROTO_PACKAGES, PROTO_PATHS } from '@packages/grpc';
-import { Logger } from 'nestjs-pino';
 import {
   ANIME_SERVICE_EXCHANGE,
   RabbitMqService,
   SEARCH_SERVICE_QUEUES,
 } from '@packages/messaging';
+import { Logger } from 'nestjs-pino';
+import { AppModule } from './app.module';
+import { ValidationFieldException } from './presentation/errors/validationField.error';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
@@ -15,6 +16,23 @@ async function bootstrap() {
 
   app.useLogger(app.get(Logger));
   app.setGlobalPrefix('/api/v1');
+
+  app.useGlobalPipes(
+    new ValidationPipe({
+      transform: true,
+      transformOptions: { enableImplicitConversion: true },
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      exceptionFactory: (error: ValidationError[]) => {
+        const formatted = error.map((err) => ({
+          field: err.property,
+          constraints: Object.values(err.constraints ?? {}),
+        }));
+
+        return new ValidationFieldException('Validation false', formatted);
+      },
+    }),
+  );
 
   // app.connectMicroservice<MicroserviceOptions>({
   //   transport: Transport.GRPC,
@@ -35,4 +53,4 @@ async function bootstrap() {
   await app.startAllMicroservices();
   await app.listen(process.env.PORT ?? 3004);
 }
-bootstrap();
+void bootstrap();

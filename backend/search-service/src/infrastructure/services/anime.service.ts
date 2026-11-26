@@ -123,19 +123,4 @@ export class AnimeService implements OnModuleInit {
       index: this.index,
     });
   }
-
-  async searchAnime(keyword: string) {
-    const results = await this.client.search({
-      index: this.index,
-
-      query: {
-        multi_match: {
-          query: keyword,
-          fields: ['title^3', 'authors', 'studios', 'categories'],
-        },
-      },
-    });
-
-    return results.hits.hits;
-  }
 }

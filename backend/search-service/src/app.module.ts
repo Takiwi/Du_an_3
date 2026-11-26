@@ -1,15 +1,20 @@
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ElasticsearchModule } from './modules/elasticsearch.module';
-import { AnimeSearchController } from './controllers/anime-search.controller';
-// import { AnimeGrpcController } from './controllers/animeGrpc.controller';
-import { AnimeRabbitMqController } from './controllers/animeRabbitMq.controller';
 import { AppLoggerModule } from '@packages/logging';
 import { ClsModule, RequestIdMiddleware } from '@packages/request-context';
 import { ConfigModule } from '@nestjs/config';
 import appConfig from './configs/app.config';
 import elasticsearchConfig from './configs/elasticsearch.config';
 import { rabbitmqConfig, RabbitMqModule } from '@packages/messaging';
-import { AnimeService } from './services/anime.service';
+import { AnimeSearchController } from './presentation/controllers/anime-search.controller';
+import { AnimeRabbitMqController } from './presentation/controllers/animeRabbitMq.controller';
+import { AnimeService } from './infrastructure/services/anime.service';
+import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
+import { FormatResponse } from './presentation/interceptors/formatResponse.interceptor';
+import { SearchExceptionFilter } from './presentation/filters/searchExceptions.filter';
+import { AnimeSearchUseCase } from './application/usecase/animeSearch.usecase';
+import { SEARCH_TOKEN } from './application/ports/ISearch.port';
+import { AnimeSearchService } from './infrastructure/services/search.service';
 
 @Module({
   imports: [
@@ -22,12 +27,14 @@ import { AnimeService } from './services/anime.service';
     }),
     AppLoggerModule.forRoot('SEARCH_SERVICE'),
   ],
-  controllers: [
-    AnimeSearchController,
-    // AnimeGrpcController,
-    AnimeRabbitMqController,
+  controllers: [AnimeSearchController, AnimeRabbitMqController],
+  providers: [
+    { provide: APP_INTERCEPTOR, useClass: FormatResponse },
+    { provide: APP_FILTER, useClass: SearchExceptionFilter },
+    { provide: SEARCH_TOKEN, useClass: AnimeSearchService },
+    AnimeSearchUseCase,
+    AnimeService,
   ],
-  providers: [AnimeService],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {

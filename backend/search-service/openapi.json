@@ -3,23 +3,212 @@
   "paths": {
     "/api/v1/anime/search": {
       "get": {
-        "description": "Tìm kiếm danh sách anime theo từ khóa thông qua Elasticsearch",
+        "description": "Tìm kiếm và lọc danh sách anime theo từ khóa, tác giả, studio, mùa, thể loại, trạng thái và định dạng thông qua Elasticsearch",
         "operationId": "AnimeSearchController_search",
         "parameters": [
           {
-            "name": "q",
+            "name": "title",
             "required": false,
             "in": "query",
-            "description": "Từ khóa tìm kiếm anime",
+            "description": "Từ khóa tìm kiếm theo tên anime",
             "schema": {
               "example": "Naruto",
               "type": "string"
+            }
+          },
+          {
+            "name": "author",
+            "required": false,
+            "in": "query",
+            "description": "Lọc theo danh sách tác giả hoặc chuỗi phân tách bởi dấu phẩy",
+            "schema": {
+              "example": [
+                "Masashi Kishimoto"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "studio",
+            "required": false,
+            "in": "query",
+            "description": "Lọc theo danh sách studio hoặc chuỗi phân tách bởi dấu phẩy",
+            "schema": {
+              "example": [
+                "Pierrot"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "season",
+            "required": false,
+            "in": "query",
+            "description": "Lọc theo mùa phát hành",
+            "schema": {
+              "example": "Fall",
+              "type": "string",
+              "enum": [
+                "Spring",
+                "Summer",
+                "Fall",
+                "Winter"
+              ]
+            }
+          },
+          {
+            "name": "releaseYear",
+            "required": false,
+            "in": "query",
+            "description": "Lọc theo năm phát hành",
+            "schema": {
+              "minimum": 1900,
+              "example": 2024,
+              "type": "number"
+            }
+          },
+          {
+            "name": "categories",
+            "required": false,
+            "in": "query",
+            "description": "Lọc theo danh sách thể loại hoặc chuỗi phân tách bởi dấu phẩy",
+            "schema": {
+              "example": [
+                "Action",
+                "Adventure"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Lọc theo trạng thái phát sóng",
+            "schema": {
+              "example": "COMPLETED",
+              "type": "string",
+              "enum": [
+                "COMING_SOON",
+                "CURRENT_SHOWING",
+                "COMPLETED"
+              ]
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "description": "Lọc theo định dạng anime",
+            "schema": {
+              "example": "TV_SHOW",
+              "type": "string",
+              "enum": [
+                "TV_SHOW",
+                "MOVIE",
+                "OVE",
+                "SPECIAL"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Số trang hiện tại",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Số lượng kết quả mỗi trang",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10,
+              "example": 10,
+              "type": "number"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Kết quả tìm kiếm anime"
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/AnimeListResponseDto"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "Search anime successfully"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "INTERNAL_SERVER_ERROR"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
+            }
           }
         },
         "summary": "Tìm kiếm anime",
@@ -45,6 +234,237 @@
         "type": "http"
       }
     },
-    "schemas": {}
+    "schemas": {
+      "MetaDto": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "example": "a1b2c3d4-..."
+          },
+          "timestamp": {
+            "type": "string",
+            "example": "2025-01-01T00:00:00.000Z"
+          }
+        },
+        "required": [
+          "requestId",
+          "timestamp"
+        ]
+      },
+      "ValidationDetailDto": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "example": "email"
+          },
+          "constraints": {
+            "example": [
+              "must be a valid email",
+              "should not be empty"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "field",
+          "constraints"
+        ]
+      },
+      "ApiSuccessResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "example": "Thành công"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/MetaDto"
+          }
+        },
+        "required": [
+          "success",
+          "message",
+          "meta"
+        ]
+      },
+      "AnimeResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "ID của anime",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "title": {
+            "type": "string",
+            "description": "Tên anime",
+            "example": "Solo Leveling"
+          },
+          "author": {
+            "description": "Danh sách tác giả",
+            "example": [
+              "Chugong"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "studio": {
+            "description": "Danh sách studio sản xuất",
+            "example": [
+              "A-1 Pictures"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "releaseYear": {
+            "type": "number",
+            "nullable": true,
+            "description": "Năm phát hành",
+            "example": 2024
+          },
+          "season": {
+            "type": "string",
+            "enum": [
+              "Spring",
+              "Summer",
+              "Fall",
+              "Winter"
+            ],
+            "description": "Mùa phát hành",
+            "example": "Winter"
+          },
+          "categories": {
+            "description": "Danh sách thể loại",
+            "example": [
+              "Action",
+              "Fantasy"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "COMING_SOON",
+              "CURRENT_SHOWING",
+              "COMPLETED"
+            ],
+            "description": "Trạng thái phát sóng",
+            "example": "COMPLETED"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "TV_SHOW",
+              "MOVIE",
+              "OVE",
+              "SPECIAL"
+            ],
+            "description": "Định dạng anime",
+            "example": "TV_SHOW"
+          },
+          "views": {
+            "type": "number",
+            "description": "Tổng lượt xem",
+            "example": 125000
+          },
+          "rating": {
+            "type": "number",
+            "description": "Điểm đánh giá trung bình",
+            "example": 8.7
+          },
+          "poster": {
+            "type": "string",
+            "nullable": true,
+            "description": "Đường dẫn ảnh poster của anime",
+            "example": "images/poster/123e4567-e89b-12d3-a456-426614174000/"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "author",
+          "studio",
+          "releaseYear",
+          "season",
+          "categories",
+          "status",
+          "type",
+          "views",
+          "rating",
+          "poster"
+        ]
+      },
+      "PaginationDto": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number",
+            "example": 100,
+            "description": "Tổng số phần tử"
+          },
+          "page": {
+            "type": "number",
+            "example": 1,
+            "description": "Trang hiện tại"
+          },
+          "limit": {
+            "type": "number",
+            "example": 10,
+            "description": "Số phần tử mỗi trang"
+          },
+          "totalPages": {
+            "type": "number",
+            "example": 10,
+            "description": "Tổng số trang"
+          }
+        },
+        "required": [
+          "total",
+          "page",
+          "limit",
+          "totalPages"
+        ]
+      },
+      "AnimeListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "Danh sách anime",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnimeResponseDto"
+            }
+          },
+          "pagination": {
+            "description": "Thông tin phân trang",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaginationDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "pagination"
+        ]
+      }
+    }
   }
 }
