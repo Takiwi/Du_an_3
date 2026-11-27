@@ -19,6 +19,9 @@ model Episode {
     animeId String
     anime Anime @relation(fields: [animeId], references: [id], onDelete: Cascade)
 
+    createAt DateTime @default(now())
+    updateAt DateTime @updatedAt
+
     @@unique([animeId, episodeNumber])
     @@index([animeId])
 }

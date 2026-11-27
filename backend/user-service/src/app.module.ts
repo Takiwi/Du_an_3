@@ -51,6 +51,12 @@ import { ANIME_SNAPSHOT_REPOSITORY } from './domain/repositories/IAnimeSnapshot.
 import { AnimeSnapshotRepository } from './infrastructure/repositories/animeSnapshot.repository';
 import { ANIME_CLIENT } from './application/ports/IAnimeClient.port';
 import { AnimeClient } from './infrastructure/services/animeClient.service';
+import { WatchHistoryController } from '@presentation/controllers/watchHistory.controller';
+import { WATCH_HISTORY_REPOSITORY } from '@domain/repositories/IWatchHistory.repository';
+import { WatchHistoryRepository } from '@infrastructure/repositories/watchHistory.repository';
+import { EPISODE_SNAPSHOT_REPOSITORY } from '@domain/repositories/IEpisodeSnapshot.repository';
+import { EpisodeSnapshotRepository } from '@infrastructure/repositories/EpisodeSnapshot.repository';
+import { CreateWatchHistoryUseCase } from '@application/useCases/watchHistory/createWatchHistory.usecase';
 
 @Module({
   imports: [
@@ -87,8 +93,14 @@ import { AnimeClient } from './infrastructure/services/animeClient.service';
     RabbitMqController,
     CommentController,
     BookmarkController,
+    WatchHistoryController,
   ],
   providers: [
+    {
+      provide: EPISODE_SNAPSHOT_REPOSITORY,
+      useClass: EpisodeSnapshotRepository,
+    },
+    { provide: WATCH_HISTORY_REPOSITORY, useClass: WatchHistoryRepository },
     { provide: APP_INTERCEPTOR, useClass: FormatResponse },
     { provide: MEDIA_CLIENT_TOKEN, useClass: MediaClient },
     { provide: ANIME_CLIENT, useClass: AnimeClient },
@@ -122,6 +134,7 @@ import { AnimeClient } from './infrastructure/services/animeClient.service';
     AnimeClient,
     BookmarkRepository,
     AnimeSnapshotRepository,
+    CreateWatchHistoryUseCase,
   ],
 })
 export class AppModule implements NestModule {

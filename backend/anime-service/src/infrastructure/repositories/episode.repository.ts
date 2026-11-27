@@ -1,5 +1,6 @@
 import { Episode } from '@domain/entities/episode/episode.entity';
 import {
+  ConfirmEpisodeOutput,
   EpisodeListOutput,
   IEpisodeRepository,
 } from '@domain/repositories/IEpisode.repository';
@@ -17,6 +18,25 @@ export class EpisodeRepository implements IEpisodeRepository {
     private readonly prisma: PrismaService,
     private readonly prismaTransaction: PrismaTransaction,
   ) {}
+
+  async confirmEpisode(
+    episodeId: EpisodeId,
+  ): Promise<ConfirmEpisodeOutput | null> {
+    const result = await this.client.episode.findUnique({
+      where: { id: episodeId.toString(), status: 'READY' },
+    });
+
+    if (!result) return null;
+
+    const { updateAt, ...rawEpisode } = result;
+
+    const episode = Episode.reconstitute({
+      ...rawEpisode,
+      episodeNumber: rawEpisode.episodeNumber.toNumber(),
+    });
+
+    return { episode, updateAt };
+  }
 
   async getEpisodeList(
     animeId: string,

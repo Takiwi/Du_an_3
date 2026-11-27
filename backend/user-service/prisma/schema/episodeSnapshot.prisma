@@ -1,0 +1,11 @@
+model EpisodeSnapshot {
+    id String @id
+    title String?
+    episodeNumber Decimal
+    thumbnail String?
+    updateAt DateTime?
+
+    watchHistory WatchHistory[]
+
+    @@map("EpisodeSnapshot")
+}

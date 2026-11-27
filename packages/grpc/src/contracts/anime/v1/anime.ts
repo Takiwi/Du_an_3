@@ -20,6 +20,17 @@ export interface FindByAnimeIdResponse {
   updateAt: Timestamp | undefined;
 }
 
+export interface FindByEpisodeIdRequest {
+  episodeId: string;
+}
+
+export interface FindByEpisodeIdResponse {
+  title?: string | undefined;
+  episodeNumber: number;
+  thumbnail?: string | undefined;
+  updateAt: Timestamp | undefined;
+}
+
 function createBaseFindByAnimeIdRequest(): FindByAnimeIdRequest {
   return { animeId: "" };
 }
@@ -134,19 +145,150 @@ export const FindByAnimeIdResponse: MessageFns<FindByAnimeIdResponse> = {
   },
 };
 
+function createBaseFindByEpisodeIdRequest(): FindByEpisodeIdRequest {
+  return { episodeId: "" };
+}
+
+export const FindByEpisodeIdRequest: MessageFns<FindByEpisodeIdRequest> = {
+  encode(message: FindByEpisodeIdRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.episodeId !== "") {
+      writer.uint32(10).string(message.episodeId);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): FindByEpisodeIdRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseFindByEpisodeIdRequest();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.episodeId = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+};
+
+function createBaseFindByEpisodeIdResponse(): FindByEpisodeIdResponse {
+  return { episodeNumber: 0, updateAt: undefined };
+}
+
+export const FindByEpisodeIdResponse: MessageFns<FindByEpisodeIdResponse> = {
+  encode(message: FindByEpisodeIdResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.title !== undefined) {
+      writer.uint32(10).string(message.title);
+    }
+    if (message.episodeNumber !== 0) {
+      writer.uint32(21).float(message.episodeNumber);
+    }
+    if (message.thumbnail !== undefined) {
+      writer.uint32(26).string(message.thumbnail);
+    }
+    if (message.updateAt !== undefined) {
+      Timestamp.encode(message.updateAt, writer.uint32(34).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): FindByEpisodeIdResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseFindByEpisodeIdResponse();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.title = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 21) {
+              break;
+            }
+
+            message.episodeNumber = reader.float();
+            continue;
+          }
+          case 3: {
+            if (tag !== 26) {
+              break;
+            }
+
+            message.thumbnail = reader.string();
+            continue;
+          }
+          case 4: {
+            if (tag !== 34) {
+              break;
+            }
+
+            message.updateAt = Timestamp.decode(reader, reader.uint32());
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+};
+
 export interface AnimeServiceClient {
   findByAnimeId(request: FindByAnimeIdRequest): Observable<FindByAnimeIdResponse>;
+
+  findByEpisodeId(request: FindByEpisodeIdRequest): Observable<FindByEpisodeIdResponse>;
 }
 
 export interface AnimeServiceController {
   findByAnimeId(
     request: FindByAnimeIdRequest,
   ): Promise<FindByAnimeIdResponse> | Observable<FindByAnimeIdResponse> | FindByAnimeIdResponse;
+
+  findByEpisodeId(
+    request: FindByEpisodeIdRequest,
+  ): Promise<FindByEpisodeIdResponse> | Observable<FindByEpisodeIdResponse> | FindByEpisodeIdResponse;
 }
 
 export function AnimeServiceControllerMethods() {
   return function (constructor: Function) {
-    const grpcMethods: string[] = ["findByAnimeId"];
+    const grpcMethods: string[] = ["findByAnimeId", "findByEpisodeId"];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
       GrpcMethod("AnimeService", method)(constructor.prototype[method], method, descriptor);

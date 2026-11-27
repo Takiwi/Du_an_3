@@ -23,6 +23,10 @@ export const DomainErrorCode = {
   INVALID_EDIT_AT: 'INVALID_EDIT_AT',
   MISSING_PARENT_ID: 'MISSING_PARENT_ID',
   INVALID_COMMENT: 'INVALID_COMMENT',
+
+  // Watch History
+  INVALID_VIEWING_TIME: 'INVALID_VIEWING_TIME',
+  INVALID_LAST_WATCH_AT: 'INVALID_LAST_WATCH_AT',
 } as const;
 
 // ==========================================
@@ -50,6 +54,10 @@ export const ApplicationErrorCode = {
   ANIME_NOT_FOUND: 'ANIME_NOT_FOUND',
   BOOKMARK_ALREADY_EXISTS: 'BOOKMARK_ALREADY_EXISTS',
   BOOKMARK_NOT_FOUND: 'BOOKMARK_NOT_FOUND',
+
+  // Watch History & Episode
+  WATCH_HISTORY_ALREADY_EXISTS: 'WATCH_HISTORY_ALREADY_EXISTS',
+  EPISODE_NOT_FOUND: 'EPISODE_NOT_FOUND',
 } as const;
 
 // ==========================================
@@ -187,6 +195,22 @@ export const ERROR_DEFINITIONS: Record<
   },
 
   // ------------------------------------------
+  // Domain Errors - Watch History
+  // ------------------------------------------
+  INVALID_VIEWING_TIME: {
+    code: ErrorCode.INVALID_VIEWING_TIME,
+    status: HttpStatus.BAD_REQUEST,
+    message: 'Invalid viewing time',
+    description: 'Duration or progress seconds must be a non-negative integer',
+  },
+  INVALID_LAST_WATCH_AT: {
+    code: ErrorCode.INVALID_LAST_WATCH_AT,
+    status: HttpStatus.BAD_REQUEST,
+    message: 'Invalid last watch timestamp',
+    description: 'Last watch time cannot be in the future',
+  },
+
+  // ------------------------------------------
   // Application Errors - User Profile
   // ------------------------------------------
   USER_NOT_FOUND: {
@@ -288,6 +312,22 @@ export const ERROR_DEFINITIONS: Record<
     status: HttpStatus.NOT_FOUND,
     message: 'Bookmark not found',
     description: 'The requested bookmark does not exist',
+  },
+
+  // ------------------------------------------
+  // Application Errors - Watch History & Episode
+  // ------------------------------------------
+  WATCH_HISTORY_ALREADY_EXISTS: {
+    code: ErrorCode.WATCH_HISTORY_ALREADY_EXISTS,
+    status: HttpStatus.CONFLICT,
+    message: 'Watch history already exists',
+    description: 'Watch history for this episode already exists for the user',
+  },
+  EPISODE_NOT_FOUND: {
+    code: ErrorCode.EPISODE_NOT_FOUND,
+    status: HttpStatus.NOT_FOUND,
+    message: 'Episode not found',
+    description: 'The requested episode does not exist',
   },
 
   // ------------------------------------------

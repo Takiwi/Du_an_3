@@ -7,6 +7,7 @@ import "google/protobuf/timestamp.proto";
 
 service AnimeService {
     rpc FindByAnimeId(FindByAnimeIdRequest) returns (FindByAnimeIdResponse);
+    rpc FindByEpisodeId(FindByEpisodeIdRequest) returns (FindByEpisodeIdResponse);
 }
 
 message FindByAnimeIdRequest {
@@ -17,4 +18,15 @@ message FindByAnimeIdResponse {
     string title = 1;
     optional string poster = 2;
     google.protobuf.Timestamp update_at = 3;
+}
+
+message FindByEpisodeIdRequest {
+    string episode_id = 1;
+}
+
+message FindByEpisodeIdResponse {
+    optional string title = 1;
+    float episode_number = 2;
+    optional string thumbnail = 3;
+    google.protobuf.Timestamp update_at = 4;
 }

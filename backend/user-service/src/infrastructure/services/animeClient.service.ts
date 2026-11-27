@@ -5,6 +5,7 @@ import {
   AnimeServiceClient,
   decodeAppError,
   FindByAnimeIdResponse,
+  FindByEpisodeIdResponse,
 } from '@packages/grpc';
 import { type ILogger, LOGGER_TOKEN } from '@packages/logging';
 import { AppError } from '@packages/pattern';
@@ -14,6 +15,7 @@ import {
   mapAnimeReasonToUserErrorCode,
 } from '../mappers/animeError.mapper';
 import { IAnimeClient } from '@application/ports/IAnimeClient.port';
+import { EpisodeId } from '@domain/value-objects/episodeId.vo';
 
 @Injectable()
 export class AnimeClient implements OnModuleInit, IAnimeClient {
@@ -24,11 +26,30 @@ export class AnimeClient implements OnModuleInit, IAnimeClient {
     @Inject(LOGGER_TOKEN) private readonly logger: ILogger,
   ) {}
 
-  onModuleInit() {
-    this.anime = this.client.getService<AnimeServiceClient>(ANIME_SERVICE_NAME);
+  async findByEpisodeId(
+    episodeId: EpisodeId,
+  ): Promise<FindByEpisodeIdResponse> {
+    return firstValueFrom(
+      this.anime
+        .findByEpisodeId({ episodeId: episodeId.toString() })
+        .pipe(timeout(3000)),
+    ).catch((error: unknown) => {
+      const gRpcError = decodeAppError(error);
+
+      if (!gRpcError) {
+        throw mapAnimeGrpcErrorToAppError(error);
+      }
+
+      this.logger.error(gRpcError.message);
+
+      throw new AppError(
+        mapAnimeReasonToUserErrorCode(gRpcError.reason),
+        gRpcError.message,
+      );
+    });
   }
 
-  findByAnimeId(animeId: string): Promise<FindByAnimeIdResponse> {
+  async findByAnimeId(animeId: string): Promise<FindByAnimeIdResponse> {
     return firstValueFrom(
       this.anime.findByAnimeId({ animeId }).pipe(timeout(3000)),
     ).catch((error: unknown) => {
@@ -45,5 +66,9 @@ export class AnimeClient implements OnModuleInit, IAnimeClient {
         gRpcError.message,
       );
     });
+  }
+
+  onModuleInit() {
+    this.anime = this.client.getService<AnimeServiceClient>(ANIME_SERVICE_NAME);
   }
 }

@@ -78,6 +78,8 @@ import { CalculatorTotalAverage } from '@infrastructure/schedulers/ranking.sched
 import rantingConfig from './config/ranting.config';
 import { UserGRpcController } from '@presentation/controllers/userGRpc.controller';
 import { AnimeConfirmUseCase } from '@application/usecase/anime/animeConfirm.usecase';
+import { EpisodeConfirmUseCase } from '@application/usecase/episode/episodeConfirm.usecase';
+import { GRpcExceptionFilter } from '@presentation/filters/gRpcException.filter';
 
 @Module({
   imports: [
@@ -163,6 +165,8 @@ import { AnimeConfirmUseCase } from '@application/usecase/anime/animeConfirm.use
     DeleteRatingUseCase,
     CalculatorTotalAverage,
     AnimeConfirmUseCase,
+    EpisodeConfirmUseCase,
+    GRpcExceptionFilter,
   ],
 })
 export class AppModule implements NestModule {

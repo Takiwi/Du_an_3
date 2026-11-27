@@ -10,6 +10,8 @@ export function mapAnimeReasonToUserErrorCode(reason?: string): string {
   switch (reason) {
     case 'ANIME_NOT_FOUND':
       return ErrorCode.ANIME_NOT_FOUND;
+    case 'EPISODE_NOT_FOUND':
+      return ErrorCode.EPISODE_NOT_FOUND;
     default:
       return ErrorCode.INTERNAL_SERVER_ERROR;
   }

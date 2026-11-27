@@ -9,6 +9,11 @@ export type EpisodeListOutput = {
   total: number;
 };
 
+export interface ConfirmEpisodeOutput {
+  episode: Episode;
+  updateAt: Date;
+}
+
 export interface IEpisodeRepository {
   findByAnimeIdAndEpisodeNumber(
     animeId: AnimeId,
@@ -36,4 +41,6 @@ export interface IEpisodeRepository {
     limit: number,
     page: number,
   ): Promise<EpisodeListOutput>;
+
+  confirmEpisode(episodeId: EpisodeId): Promise<ConfirmEpisodeOutput | null>;
 }
