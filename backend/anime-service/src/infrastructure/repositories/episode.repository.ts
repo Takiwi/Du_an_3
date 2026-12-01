@@ -20,22 +20,24 @@ export class EpisodeRepository implements IEpisodeRepository {
   ) {}
 
   async confirmEpisode(
-    episodeId: EpisodeId,
-  ): Promise<ConfirmEpisodeOutput | null> {
-    const result = await this.client.episode.findUnique({
-      where: { id: episodeId.toString(), status: 'READY' },
+    episodeIds: EpisodeId[],
+  ): Promise<ConfirmEpisodeOutput[]> {
+    if (episodeIds.length === 0) return [];
+
+    const results = await this.client.episode.findMany({
+      where: {
+        id: { in: episodeIds.map((id) => id.toString()) },
+        status: STATUS.READY,
+      },
     });
 
-    if (!result) return null;
-
-    const { updateAt, ...rawEpisode } = result;
-
-    const episode = Episode.reconstitute({
-      ...rawEpisode,
-      episodeNumber: rawEpisode.episodeNumber.toNumber(),
-    });
-
-    return { episode, updateAt };
+    return results.map(({ updateAt, ...rawEpisode }) => ({
+      episode: Episode.reconstitute({
+        ...rawEpisode,
+        episodeNumber: rawEpisode.episodeNumber.toNumber(),
+      }),
+      updateAt,
+    }));
   }
 
   async getEpisodeList(

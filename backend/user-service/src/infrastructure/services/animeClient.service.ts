@@ -5,7 +5,6 @@ import {
   AnimeServiceClient,
   decodeAppError,
   FindByAnimeIdResponse,
-  FindByEpisodeIdResponse,
 } from '@packages/grpc';
 import { type ILogger, LOGGER_TOKEN } from '@packages/logging';
 import { AppError } from '@packages/pattern';
@@ -15,7 +14,7 @@ import {
   mapAnimeReasonToUserErrorCode,
 } from '../mappers/animeError.mapper';
 import { IAnimeClient } from '@application/ports/IAnimeClient.port';
-import { EpisodeId } from '@domain/value-objects/episodeId.vo';
+import { EpisodeSnapshot } from '@domain/entities/episodeSnapshot/episodeSnapshot.entity';
 
 @Injectable()
 export class AnimeClient implements OnModuleInit, IAnimeClient {
@@ -26,13 +25,9 @@ export class AnimeClient implements OnModuleInit, IAnimeClient {
     @Inject(LOGGER_TOKEN) private readonly logger: ILogger,
   ) {}
 
-  async findByEpisodeId(
-    episodeId: EpisodeId,
-  ): Promise<FindByEpisodeIdResponse> {
-    return firstValueFrom(
-      this.anime
-        .findByEpisodeId({ episodeId: episodeId.toString() })
-        .pipe(timeout(3000)),
+  async findByEpisodeId(episodeIds: string[]): Promise<EpisodeSnapshot[]> {
+    const results = await firstValueFrom(
+      this.anime.findByEpisodeId({ episodeId: episodeIds }).pipe(timeout(3000)),
     ).catch((error: unknown) => {
       const gRpcError = decodeAppError(error);
 
@@ -46,6 +41,19 @@ export class AnimeClient implements OnModuleInit, IAnimeClient {
         mapAnimeReasonToUserErrorCode(gRpcError.reason),
         gRpcError.message,
       );
+    });
+
+    return results.episodes.map((episode) => {
+      const updateAt = episode.updateAt?.seconds
+        ? new Date(Number(episode.updateAt.seconds) * 1000)
+        : null;
+
+      return EpisodeSnapshot.reconstitute({
+        ...episode,
+        title: episode.title ?? null,
+        thumbnail: episode.thumbnail ?? null,
+        updateAt,
+      });
     });
   }
 

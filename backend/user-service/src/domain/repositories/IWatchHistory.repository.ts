@@ -7,5 +7,12 @@ export const WATCH_HISTORY_REPOSITORY = 'IWatchHistoryRepository';
 export interface IWatchHistoryRepository {
   hashHistory(userId: UserId, episodeId: EpisodeId): Promise<boolean>;
 
-  insertOrUpdateWatchHistory(watchHistory: WatchHistory): Promise<void>;
+  findByUserIdAndEpisodeId(
+    userId: UserId,
+    episodeId: EpisodeId,
+  ): Promise<WatchHistory | null>;
+
+  insertOrUpdateWatchHistory(watchHistory: WatchHistory[]): Promise<void>;
+
+  deleteWatchHistory(userId: UserId, episodeId: EpisodeId): Promise<void>;
 }

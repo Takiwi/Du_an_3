@@ -10,16 +10,19 @@ export class EpisodeSnapshot {
   private thumbnail: AssetId | null;
   private updateAt: Date | null;
   private episodeNumber: number;
+  private duration: number;
 
   private constructor(
     id: EpisodeId,
     title: string | null,
+    duration: number,
     episodeNumber: number,
     thumbnail: AssetId | null,
     updateAt: Date | null,
   ) {
     this.id = id;
     this.title = title;
+    this.duration = duration;
     this.episodeNumber = episodeNumber;
     this.thumbnail = thumbnail;
     this.updateAt = updateAt;
@@ -44,6 +47,7 @@ export class EpisodeSnapshot {
       new EpisodeSnapshot(
         id.value,
         props.title,
+        props.duration,
         props.episodeNumber,
         thumbnail,
         props.updateAt,
@@ -60,6 +64,7 @@ export class EpisodeSnapshot {
     return new EpisodeSnapshot(
       id,
       props.title,
+      props.duration,
       props.episodeNumber,
       thumbnail,
       props.updateAt,
@@ -72,6 +77,10 @@ export class EpisodeSnapshot {
 
   getTitle() {
     return this.title;
+  }
+
+  getDuration() {
+    return this.duration;
   }
 
   getEpisodeNumber() {

@@ -23,7 +23,9 @@ export class UserGRpcController implements AnimeServiceController {
   async findByEpisodeId(
     request: FindByEpisodeIdRequest,
   ): Promise<FindByEpisodeIdResponse> {
-    const result = await this.episodeConfirmUseCase.execute(request.episodeId);
+    const result = await this.episodeConfirmUseCase.execute(
+      request.episodeId ?? [],
+    );
 
     if (result.isErr()) throw result.error;
 

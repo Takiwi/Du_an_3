@@ -21,12 +21,18 @@ export interface FindByAnimeIdResponse {
 }
 
 export interface FindByEpisodeIdRequest {
-  episodeId: string;
+  episodeId: string[];
 }
 
 export interface FindByEpisodeIdResponse {
+  episodes: EpisodesSnapshot[];
+}
+
+export interface EpisodesSnapshot {
+  id: string;
   title?: string | undefined;
   episodeNumber: number;
+  duration: number;
   thumbnail?: string | undefined;
   updateAt: Timestamp | undefined;
 }
@@ -146,13 +152,13 @@ export const FindByAnimeIdResponse: MessageFns<FindByAnimeIdResponse> = {
 };
 
 function createBaseFindByEpisodeIdRequest(): FindByEpisodeIdRequest {
-  return { episodeId: "" };
+  return { episodeId: [] };
 }
 
 export const FindByEpisodeIdRequest: MessageFns<FindByEpisodeIdRequest> = {
   encode(message: FindByEpisodeIdRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.episodeId !== "") {
-      writer.uint32(10).string(message.episodeId);
+    for (const v of message.episodeId) {
+      writer.uint32(10).string(v!);
     }
     return writer;
   },
@@ -175,7 +181,7 @@ export const FindByEpisodeIdRequest: MessageFns<FindByEpisodeIdRequest> = {
               break;
             }
 
-            message.episodeId = reader.string();
+            message.episodeId.push(reader.string());
             continue;
           }
         }
@@ -192,22 +198,13 @@ export const FindByEpisodeIdRequest: MessageFns<FindByEpisodeIdRequest> = {
 };
 
 function createBaseFindByEpisodeIdResponse(): FindByEpisodeIdResponse {
-  return { episodeNumber: 0, updateAt: undefined };
+  return { episodes: [] };
 }
 
 export const FindByEpisodeIdResponse: MessageFns<FindByEpisodeIdResponse> = {
   encode(message: FindByEpisodeIdResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.title !== undefined) {
-      writer.uint32(10).string(message.title);
-    }
-    if (message.episodeNumber !== 0) {
-      writer.uint32(21).float(message.episodeNumber);
-    }
-    if (message.thumbnail !== undefined) {
-      writer.uint32(26).string(message.thumbnail);
-    }
-    if (message.updateAt !== undefined) {
-      Timestamp.encode(message.updateAt, writer.uint32(34).fork()).join();
+    for (const v of message.episodes) {
+      EpisodesSnapshot.encode(v!, writer.uint32(10).fork()).join();
     }
     return writer;
   },
@@ -230,27 +227,104 @@ export const FindByEpisodeIdResponse: MessageFns<FindByEpisodeIdResponse> = {
               break;
             }
 
-            message.title = reader.string();
+            message.episodes.push(EpisodesSnapshot.decode(reader, reader.uint32()));
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+};
+
+function createBaseEpisodesSnapshot(): EpisodesSnapshot {
+  return { id: "", episodeNumber: 0, duration: 0, updateAt: undefined };
+}
+
+export const EpisodesSnapshot: MessageFns<EpisodesSnapshot> = {
+  encode(message: EpisodesSnapshot, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.id !== "") {
+      writer.uint32(10).string(message.id);
+    }
+    if (message.title !== undefined) {
+      writer.uint32(18).string(message.title);
+    }
+    if (message.episodeNumber !== 0) {
+      writer.uint32(29).float(message.episodeNumber);
+    }
+    if (message.duration !== 0) {
+      writer.uint32(32).int32(message.duration);
+    }
+    if (message.thumbnail !== undefined) {
+      writer.uint32(42).string(message.thumbnail);
+    }
+    if (message.updateAt !== undefined) {
+      Timestamp.encode(message.updateAt, writer.uint32(50).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): EpisodesSnapshot {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseEpisodesSnapshot();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.id = reader.string();
             continue;
           }
           case 2: {
-            if (tag !== 21) {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.title = reader.string();
+            continue;
+          }
+          case 3: {
+            if (tag !== 29) {
               break;
             }
 
             message.episodeNumber = reader.float();
             continue;
           }
-          case 3: {
-            if (tag !== 26) {
+          case 4: {
+            if (tag !== 32) {
+              break;
+            }
+
+            message.duration = reader.int32();
+            continue;
+          }
+          case 5: {
+            if (tag !== 42) {
               break;
             }
 
             message.thumbnail = reader.string();
             continue;
           }
-          case 4: {
-            if (tag !== 34) {
+          case 6: {
+            if (tag !== 50) {
               break;
             }
 

@@ -57,6 +57,7 @@ export const ApplicationErrorCode = {
 
   // Watch History & Episode
   WATCH_HISTORY_ALREADY_EXISTS: 'WATCH_HISTORY_ALREADY_EXISTS',
+  WATCH_HISTORY_NOT_FOUND: 'WATCH_HISTORY_NOT_FOUND',
   EPISODE_NOT_FOUND: 'EPISODE_NOT_FOUND',
 } as const;
 
@@ -80,6 +81,7 @@ export const PresentationErrorCode = {
   HEADER_MISSING: 'HEADER_MISSING',
   VALIDATION_ERROR: 'VALIDATION_ERROR',
   VALIDATION_TOKEN_FALSE: 'VALIDATION_TOKEN_FALSE',
+  CONVERT_FAIL: 'CONVERT_FAIL',
   INTERNAL_SERVER_ERROR: 'INTERNAL_SERVER_ERROR',
 } as const;
 
@@ -323,6 +325,12 @@ export const ERROR_DEFINITIONS: Record<
     message: 'Watch history already exists',
     description: 'Watch history for this episode already exists for the user',
   },
+  WATCH_HISTORY_NOT_FOUND: {
+    code: ErrorCode.WATCH_HISTORY_NOT_FOUND,
+    status: HttpStatus.NOT_FOUND,
+    message: 'Watch history not found',
+    description: 'The requested watch history does not exist',
+  },
   EPISODE_NOT_FOUND: {
     code: ErrorCode.EPISODE_NOT_FOUND,
     status: HttpStatus.NOT_FOUND,
@@ -397,6 +405,12 @@ export const ERROR_DEFINITIONS: Record<
     status: HttpStatus.UNAUTHORIZED,
     message: 'Validation false',
     description: 'Invalid or expired token',
+  },
+  CONVERT_FAIL: {
+    code: ErrorCode.CONVERT_FAIL,
+    status: HttpStatus.INTERNAL_SERVER_ERROR,
+    message: 'Failed to convert cache data',
+    description: 'Failed to serialize or parse cached data',
   },
   INTERNAL_SERVER_ERROR: {
     code: ErrorCode.INTERNAL_SERVER_ERROR,

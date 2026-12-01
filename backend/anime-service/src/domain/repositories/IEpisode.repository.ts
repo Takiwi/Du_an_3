@@ -42,5 +42,5 @@ export interface IEpisodeRepository {
     page: number,
   ): Promise<EpisodeListOutput>;
 
-  confirmEpisode(episodeId: EpisodeId): Promise<ConfirmEpisodeOutput | null>;
+  confirmEpisode(episodeIds: EpisodeId[]): Promise<ConfirmEpisodeOutput[]>;
 }

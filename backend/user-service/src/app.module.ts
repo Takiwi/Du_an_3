@@ -1,5 +1,6 @@
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { ScheduleModule } from '@nestjs/schedule';
 import { AppLoggerModule } from '@packages/logging';
 import { USER_PROFILE_REPOSITORY } from './domain/repositories/IUserProfile.repository';
 import { UserProfileRepository } from './infrastructure/repositories/userProfile.repository';
@@ -56,7 +57,14 @@ import { WATCH_HISTORY_REPOSITORY } from '@domain/repositories/IWatchHistory.rep
 import { WatchHistoryRepository } from '@infrastructure/repositories/watchHistory.repository';
 import { EPISODE_SNAPSHOT_REPOSITORY } from '@domain/repositories/IEpisodeSnapshot.repository';
 import { EpisodeSnapshotRepository } from '@infrastructure/repositories/EpisodeSnapshot.repository';
-import { CreateWatchHistoryUseCase } from '@application/useCases/watchHistory/createWatchHistory.usecase';
+import { WatchProgressCache } from '@application/useCases/watchHistory/watchProgressCache.usecase';
+import { DeleteHistoryUseCase } from '@application/useCases/watchHistory/deleteHistory.usecase';
+import { HandleWatchHistory } from '@application/useCases/watchHistory/handleWatchHistory.usecase';
+import { CACHE_DATA } from '@application/ports/ICacheData.port';
+import { WatchHistoryCacheService } from '@infrastructure/services/watchProgressCache.service';
+import { PAYLOAD_MAPPER } from '@application/ports/IPayloadMapper.port';
+import { PayloadMapper } from '@infrastructure/mappers/payload.mapper';
+import { WatchHistoryScheduler } from '@infrastructure/schedulers/watchHistory.scheduler';
 
 @Module({
   imports: [
@@ -72,6 +80,7 @@ import { CreateWatchHistoryUseCase } from '@application/useCases/watchHistory/cr
       ],
     }),
     AppLoggerModule.forRoot('USER_SERVICE'),
+    ScheduleModule.forRoot(),
     RabbitMqModule.register({ name: 'USER_SERVICE' }), // currently not in use
     ClsModule,
     RedisModule.register(),
@@ -96,6 +105,8 @@ import { CreateWatchHistoryUseCase } from '@application/useCases/watchHistory/cr
     WatchHistoryController,
   ],
   providers: [
+    { provide: CACHE_DATA, useClass: WatchHistoryCacheService },
+    { provide: PAYLOAD_MAPPER, useClass: PayloadMapper },
     {
       provide: EPISODE_SNAPSHOT_REPOSITORY,
       useClass: EpisodeSnapshotRepository,
@@ -134,7 +145,10 @@ import { CreateWatchHistoryUseCase } from '@application/useCases/watchHistory/cr
     AnimeClient,
     BookmarkRepository,
     AnimeSnapshotRepository,
-    CreateWatchHistoryUseCase,
+    WatchProgressCache,
+    DeleteHistoryUseCase,
+    HandleWatchHistory,
+    WatchHistoryScheduler,
   ],
 })
 export class AppModule implements NestModule {

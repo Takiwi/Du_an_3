@@ -1,33 +1,26 @@
 import { EpisodeId } from '@domain/value-objects/episodeId.vo';
 import { UserId } from '@domain/value-objects/userId.vo';
-import { WatchHistoryId } from '@domain/value-objects/watchHistory.vo';
 import { BaseWatchHistory, PureWatchHistory } from './watchHitory.contract';
 import { err, ok, Result } from 'neverthrow';
 import { AppError } from '@packages/pattern';
 
 export class WatchHistory {
-  private readonly id: WatchHistoryId;
   private userId: UserId;
   private episodeId: EpisodeId;
-  private processSeconds: number;
-  private durationSeconds: number;
+  private progressSeconds: number;
   private completed: boolean;
-  private lastWatchAt: Date;
+  private lastWatchAt: Date | null;
 
   private constructor(
-    id: WatchHistoryId,
     userId: UserId,
     episodeId: EpisodeId,
-    processSeconds: number,
-    durationSeconds: number,
+    progressSeconds: number,
     completed: boolean,
-    lastWatchAt: Date,
+    lastWatchAt: Date | null,
   ) {
-    this.id = id;
     this.userId = userId;
-    this.processSeconds = processSeconds;
+    this.progressSeconds = progressSeconds;
     this.episodeId = episodeId;
-    this.durationSeconds = durationSeconds;
     this.completed = completed;
     this.lastWatchAt = lastWatchAt;
   }
@@ -44,23 +37,11 @@ export class WatchHistory {
     const [episodeId, userId] = combined.value;
 
     // 2. check time
-    if (props.durationSeconds < 0 || props.processSeconds < 0) {
+    if (!Number.isInteger(props.progressSeconds) || props.progressSeconds < 0) {
       return err(
         new AppError(
           'INVALID_VIEWING_TIME',
-          'Duration or process must be greater than to 0',
-        ),
-      );
-    }
-
-    if (
-      !Number.isInteger(props.durationSeconds) ||
-      !Number.isInteger(props.processSeconds)
-    ) {
-      return err(
-        new AppError(
-          'INVALID_VIEWING_TIME',
-          'Duration or process must be a integer',
+          'Progress seconds must be a non-negative integer',
         ),
       );
     }
@@ -81,37 +62,14 @@ export class WatchHistory {
     // 3. handle completed
     const completed =
       props.durationSeconds > 0
-        ? props.processSeconds / props.durationSeconds >= 0.9
+        ? props.progressSeconds / props.durationSeconds >= 0.9
         : false;
-
-    // 4. check id and return
-    const id = props.id
-      ? WatchHistoryId.create(props.id)
-      : WatchHistoryId.createId();
-
-    if (id instanceof WatchHistoryId) {
-      return ok(
-        new WatchHistory(
-          id,
-          userId,
-          episodeId,
-          props.processSeconds,
-          props.durationSeconds,
-          completed,
-          props.lastWatchAt,
-        ),
-      );
-    }
-
-    if (id.isErr()) return err(id.error);
 
     return ok(
       new WatchHistory(
-        id.value,
         userId,
         episodeId,
-        props.processSeconds,
-        props.durationSeconds,
+        props.progressSeconds,
         completed,
         props.lastWatchAt,
       ),
@@ -119,23 +77,16 @@ export class WatchHistory {
   }
 
   static reconstitute(props: PureWatchHistory) {
-    const watchHistoryId = WatchHistoryId.reconstitute(props.id);
     const episodeId = EpisodeId.reconstitute(props.episodeId);
     const userId = UserId.reconstitute(props.userId);
 
     return new WatchHistory(
-      watchHistoryId,
       userId,
       episodeId,
-      props.processSeconds,
-      props.durationSeconds,
+      props.progressSeconds,
       props.completed,
       props.lastWatchAt,
     );
-  }
-
-  getId() {
-    return this.id;
   }
 
   getUserId() {
@@ -146,12 +97,8 @@ export class WatchHistory {
     return this.episodeId;
   }
 
-  getProcessSeconds() {
-    return this.processSeconds;
-  }
-
-  getDurationSeconds() {
-    return this.durationSeconds;
+  getProgressSeconds() {
+    return this.progressSeconds;
   }
 
   getCompleted() {

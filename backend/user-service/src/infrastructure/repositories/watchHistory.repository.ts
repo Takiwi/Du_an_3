@@ -13,6 +13,36 @@ export class WatchHistoryRepository implements IWatchHistoryRepository {
     private readonly prismaTransaction: PrismaTransaction,
   ) {}
 
+  async findByUserIdAndEpisodeId(
+    userId: UserId,
+    episodeId: EpisodeId,
+  ): Promise<WatchHistory | null> {
+    const result = await this.client.watchHistory.findUnique({
+      where: {
+        userId_episodeId: {
+          userId: userId.toString(),
+          episodeId: episodeId.toString(),
+        },
+      },
+    });
+
+    return result ? WatchHistory.reconstitute(result) : null;
+  }
+
+  async deleteWatchHistory(
+    userId: UserId,
+    episodeId: EpisodeId,
+  ): Promise<void> {
+    await this.client.watchHistory.delete({
+      where: {
+        userId_episodeId: {
+          userId: userId.toString(),
+          episodeId: episodeId.toString(),
+        },
+      },
+    });
+  }
+
   async hashHistory(userId: UserId, episodeId: EpisodeId): Promise<boolean> {
     const result = await this.client.watchHistory.findUnique({
       where: {
@@ -26,30 +56,33 @@ export class WatchHistoryRepository implements IWatchHistoryRepository {
     return result ? true : false;
   }
 
-  async insertOrUpdateWatchHistory(watchHistory: WatchHistory): Promise<void> {
-    await this.client.watchHistory.upsert({
-      where: {
-        userId_episodeId: {
-          episodeId: watchHistory.getEpisodeId().toString(),
-          userId: watchHistory.getUserId().toString(),
-        },
-      },
-      update: {
-        processSeconds: watchHistory.getProcessSeconds(),
-        durationSeconds: watchHistory.getDurationSeconds(),
-        completed: watchHistory.getCompleted(),
-        lastWatchAt: watchHistory.getLastWatchAt(),
-      },
-      create: {
-        id: watchHistory.getId().toString(),
-        userId: watchHistory.getUserId().toString(),
-        episodeId: watchHistory.getEpisodeId().toString(),
-        durationSeconds: watchHistory.getDurationSeconds(),
-        processSeconds: watchHistory.getProcessSeconds(),
-        lastWatchAt: watchHistory.getLastWatchAt(),
-        completed: watchHistory.getCompleted(),
-      },
-    });
+  async insertOrUpdateWatchHistory(
+    watchHistory: WatchHistory[],
+  ): Promise<void> {
+    await Promise.all(
+      watchHistory.map((history) =>
+        this.client.watchHistory.upsert({
+          where: {
+            userId_episodeId: {
+              episodeId: history.getEpisodeId().toString(),
+              userId: history.getUserId().toString(),
+            },
+          },
+          update: {
+            progressSeconds: history.getProgressSeconds(),
+            completed: history.getCompleted() ? true : undefined,
+            lastWatchAt: history.getLastWatchAt(),
+          },
+          create: {
+            userId: history.getUserId().toString(),
+            episodeId: history.getEpisodeId().toString(),
+            progressSeconds: history.getProgressSeconds(),
+            lastWatchAt: history.getLastWatchAt(),
+            completed: history.getCompleted(),
+          },
+        }),
+      ),
+    );
   }
 
   private get client() {

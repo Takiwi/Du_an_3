@@ -9,19 +9,9 @@ export class WatchHistoryDto {
     description: 'Thời gian đã xem của tập phim (tính bằng giây)',
   })
   @Type(() => Number)
-  @IsInt({ message: 'processSeconds must be an integer' })
-  @Min(0, { message: 'processSeconds must be greater than or equal to 0' })
-  processSeconds: number;
-
-  @ApiProperty({
-    example: 1440,
-    minimum: 0,
-    description: 'Tổng thời lượng của tập phim (tính bằng giây)',
-  })
-  @Type(() => Number)
-  @IsInt({ message: 'durationSeconds must be an integer' })
-  @Min(0, { message: 'durationSeconds must be greater than or equal to 0' })
-  durationSeconds: number;
+  @IsInt({ message: 'progressSeconds must be an integer' })
+  @Min(0, { message: 'progressSeconds must be greater than or equal to 0' })
+  progressSeconds: number;
 
   @ApiProperty({
     type: Date,
@@ -32,13 +22,8 @@ export class WatchHistoryDto {
   @IsDate({ message: 'lastWatchAt must be a valid date' })
   lastWatchAt: Date;
 
-  constructor(
-    processSeconds: number,
-    durationSeconds: number,
-    lastWatchAt: Date,
-  ) {
-    this.durationSeconds = durationSeconds;
-    this.processSeconds = processSeconds;
+  constructor(progressSeconds: number, lastWatchAt: Date) {
+    this.progressSeconds = progressSeconds;
     this.lastWatchAt = lastWatchAt;
   }
 }

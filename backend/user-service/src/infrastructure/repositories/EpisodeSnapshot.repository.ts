@@ -12,6 +12,24 @@ export class EpisodeSnapshotRepository implements IEpisodeRepository {
     private readonly prismaTransaction: PrismaTransaction,
   ) {}
 
+  async insertManyEpisode(episode: EpisodeSnapshot[]): Promise<number> {
+    if (episode.length === 0) return 0;
+
+    const result = await this.client.episodeSnapshot.createMany({
+      data: episode.map((item) => ({
+        id: item.getId().toString(),
+        title: item.getTitle(),
+        thumbnail: item.getThumbnail()?.toString(),
+        updateAt: item.getUpdateAt(),
+        episodeNumber: item.getEpisodeNumber(),
+        duration: item.getDuration(),
+      })),
+      skipDuplicates: true,
+    });
+
+    return result.count;
+  }
+
   async findById(episodeId: EpisodeId): Promise<EpisodeSnapshot | null> {
     const result = await this.client.episodeSnapshot.findUnique({
       where: { id: episodeId.toString() },
@@ -25,6 +43,21 @@ export class EpisodeSnapshotRepository implements IEpisodeRepository {
       : null;
   }
 
+  async findManyByIds(episodeIds: string[]): Promise<EpisodeSnapshot[]> {
+    if (episodeIds.length === 0) return [];
+
+    const results = await this.client.episodeSnapshot.findMany({
+      where: { id: { in: episodeIds } },
+    });
+
+    return results.map((item) =>
+      EpisodeSnapshot.reconstitute({
+        ...item,
+        episodeNumber: item.episodeNumber.toNumber(),
+      }),
+    );
+  }
+
   async insertEpisode(episode: EpisodeSnapshot): Promise<void> {
     await this.client.episodeSnapshot.create({
       data: {
@@ -33,6 +66,7 @@ export class EpisodeSnapshotRepository implements IEpisodeRepository {
         thumbnail: episode.getThumbnail()?.toString(),
         updateAt: episode.getUpdateAt(),
         episodeNumber: episode.getEpisodeNumber(),
+        duration: episode.getDuration(),
       },
     });
   }

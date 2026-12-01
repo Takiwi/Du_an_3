@@ -6,5 +6,9 @@ export const EPISODE_SNAPSHOT_REPOSITORY = 'IEpisodeRepository';
 export interface IEpisodeRepository {
   findById(episodeId: EpisodeId): Promise<EpisodeSnapshot | null>;
 
+  findManyByIds(episodeIds: string[]): Promise<EpisodeSnapshot[]>;
+
   insertEpisode(episode: EpisodeSnapshot): Promise<void>;
+
+  insertManyEpisode(episode: EpisodeSnapshot[]): Promise<number>;
 }

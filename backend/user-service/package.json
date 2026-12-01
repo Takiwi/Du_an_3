@@ -30,6 +30,7 @@
     "@nestjs/core": "^11.0.1",
     "@nestjs/microservices": "11.1.28",
     "@nestjs/platform-express": "^11.0.1",
+    "@nestjs/schedule": "^12.0.2",
     "@nestjs/swagger": "^11.4.6",
     "@packages/api-docs": "workspace:*",
     "@packages/authorization": "workspace:*",
@@ -53,7 +54,8 @@
     "neverthrow": "^8.2.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
-    "swagger-ui-express": "^5.0.1"
+    "swagger-ui-express": "^5.0.1",
+    "zod": "^4.5.4"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.2.0",

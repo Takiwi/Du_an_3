@@ -4,6 +4,7 @@ model EpisodeSnapshot {
     episodeNumber Decimal
     thumbnail String?
     updateAt DateTime?
+    duration Int
 
     watchHistory WatchHistory[]
 

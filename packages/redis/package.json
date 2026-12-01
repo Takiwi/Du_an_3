@@ -20,12 +20,14 @@
   },
   "dependencies": {
     "@packages/logging": "workspace:*",
-    "@packages/pattern": "workspace:*"
+    "@packages/pattern": "workspace:*",
+    "zod": "^4.5.4"
   },
   "peerDependencies": {
     "@nestjs/common": "^11.0.1",
     "@nestjs/config": "^4.0.4",
-    "ioredis": "^6.0.0"
+    "ioredis": "^6.0.0",
+    "neverthrow": "^8.2.0"
   },
   "devDependencies": {
     "@types/node": "^24.13.3",

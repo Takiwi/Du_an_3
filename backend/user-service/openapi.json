@@ -1805,7 +1805,7 @@
     "/api/v1/watch-history/{id}": {
       "put": {
         "description": "Tạo mới hoặc cập nhật tiến độ xem của người dùng cho một tập phim",
-        "operationId": "WatchHistoryController_history",
+        "operationId": "WatchHistoryController_createOrUpdateHistory",
         "parameters": [
           {
             "name": "id",
@@ -1932,8 +1932,100 @@
               }
             }
           },
-          "404": {
-            "description": "User profile does not exist\n\nThe requested episode does not exist",
+          "500": {
+            "description": "Failed to serialize or parse cached data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "CONVERT_FAIL"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Failed to convert cache data"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Lưu hoặc cập nhật lịch sử xem tập phim",
+        "tags": [
+          "Watch History"
+        ]
+      },
+      "delete": {
+        "description": "Xóa bản ghi lịch sử xem của người dùng theo ID tập phim",
+        "operationId": "WatchHistoryController_deleteHistory",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "ID của tập phim (Episode UUID v4)",
+            "schema": {
+              "example": "123e4567-e89b-12d3-a456-426614174000",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "type": "object",
+                          "nullable": true,
+                          "example": null
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "Delete watch history successfully"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The identifier has an invalid UUID format",
             "content": {
               "application/json": {
                 "schema": {
@@ -1949,11 +2041,87 @@
                     },
                     "code": {
                       "type": "string",
-                      "example": "EPISODE_NOT_FOUND"
+                      "example": "INVALID_UUID"
                     },
                     "message": {
                       "type": "string",
-                      "example": "Episode not found"
+                      "example": "Invalid identifier"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "User ID or required headers are missing from request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "HEADER_MISSING"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Authentication header missing"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested watch history does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "WATCH_HISTORY_NOT_FOUND"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Watch history not found"
                     },
                     "meta": {
                       "$ref": "#/components/schemas/MetaDto"
@@ -2007,44 +2175,6 @@
                 }
               }
             }
-          },
-          "503": {
-            "description": "Cannot connect to anime service",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "success": {
-                      "type": "boolean",
-                      "example": false
-                    },
-                    "isOperational": {
-                      "type": "boolean",
-                      "example": true
-                    },
-                    "code": {
-                      "type": "string",
-                      "example": "ANIME_SERVICE_UNAVAILABLE"
-                    },
-                    "message": {
-                      "type": "string",
-                      "example": "Anime service is currently unavailable"
-                    },
-                    "meta": {
-                      "$ref": "#/components/schemas/MetaDto"
-                    }
-                  },
-                  "required": [
-                    "success",
-                    "isOperational",
-                    "code",
-                    "message",
-                    "meta"
-                  ]
-                }
-              }
-            }
           }
         },
         "security": [
@@ -2052,7 +2182,7 @@
             "bearer": []
           }
         ],
-        "summary": "Lưu hoặc cập nhật lịch sử xem tập phim",
+        "summary": "Xóa lịch sử xem tập phim",
         "tags": [
           "Watch History"
         ]
@@ -2340,17 +2470,11 @@
       "WatchHistoryDto": {
         "type": "object",
         "properties": {
-          "processSeconds": {
+          "progressSeconds": {
             "type": "number",
             "example": 120,
             "minimum": 0,
             "description": "Thời gian đã xem của tập phim (tính bằng giây)"
-          },
-          "durationSeconds": {
-            "type": "number",
-            "example": 1440,
-            "minimum": 0,
-            "description": "Tổng thời lượng của tập phim (tính bằng giây)"
           },
           "lastWatchAt": {
             "format": "date-time",
@@ -2360,8 +2484,7 @@
           }
         },
         "required": [
-          "processSeconds",
-          "durationSeconds",
+          "progressSeconds",
           "lastWatchAt"
         ]
       }

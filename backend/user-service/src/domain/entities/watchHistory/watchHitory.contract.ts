@@ -1,13 +1,11 @@
 export interface BaseWatchHistory {
-  id?: string;
   userId: string;
   episodeId: string;
-  processSeconds: number;
+  progressSeconds: number;
   durationSeconds: number;
-  lastWatchAt: Date;
+  lastWatchAt: Date | null;
 }
 
-export interface PureWatchHistory extends BaseWatchHistory {
-  id: string;
+export type PureWatchHistory = Omit<BaseWatchHistory, 'durationSeconds'> & {
   completed: boolean;
-}
+};

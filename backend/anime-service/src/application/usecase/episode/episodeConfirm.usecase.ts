@@ -4,7 +4,11 @@ import {
 } from '@domain/repositories/IEpisode.repository';
 import { EpisodeId } from '@domain/value-objects/episodeId.vo';
 import { Inject, Injectable } from '@nestjs/common';
-import { FindByEpisodeIdResponse, Timestamp } from '@packages/grpc';
+import {
+  EpisodesSnapshot,
+  FindByEpisodeIdResponse,
+  Timestamp,
+} from '@packages/grpc';
 import { AppError } from '@packages/pattern';
 import { err, ok, Result } from 'neverthrow';
 
@@ -16,33 +20,44 @@ export class EpisodeConfirmUseCase {
   ) {}
 
   async execute(
-    id: string,
+    ids: string[],
   ): Promise<Result<FindByEpisodeIdResponse, AppError>> {
-    const episodeId = EpisodeId.create(id);
-    if (episodeId.isErr()) return err(episodeId.error);
-
-    const result = await this.episodeRepository.confirmEpisode(episodeId.value);
-
-    if (!result) {
-      return err(
-        new AppError('EPISODE_NOT_FOUND', `Episode (${id}) not found`),
-      );
+    const uniqueIds = [...new Set(ids)];
+    if (uniqueIds.length === 0) {
+      return ok({ episodes: [] });
     }
 
-    const updateAtMs = result.updateAt?.getTime();
-    const updateAt: Timestamp | undefined =
-      updateAtMs !== undefined
-        ? {
-            seconds: Math.floor(updateAtMs / 1000),
-            nanos: (updateAtMs % 1000) * 1e6,
-          }
-        : undefined;
+    const episodeIds: EpisodeId[] = [];
+    for (const id of uniqueIds) {
+      const episodeId = EpisodeId.create(id);
+      if (episodeId.isErr()) return err(episodeId.error);
+      episodeIds.push(episodeId.value);
+    }
 
-    return ok({
-      title: result.episode.getTitle() ?? undefined,
-      episodeNumber: result.episode.getEpisodeNumber(),
-      thumbnail: result.episode.getThumbnail() ?? undefined,
-      updateAt,
-    });
+    const results = await this.episodeRepository.confirmEpisode(episodeIds);
+
+    const episodes: EpisodesSnapshot[] = results.map(
+      ({ episode, updateAt }) => {
+        const updateAtMs = updateAt?.getTime();
+        const grpcUpdateAt: Timestamp | undefined =
+          updateAtMs !== undefined
+            ? {
+                seconds: Math.floor(updateAtMs / 1000),
+                nanos: (updateAtMs % 1000) * 1e6,
+              }
+            : undefined;
+
+        return {
+          id: episode.getId().toString(),
+          title: episode.getTitle() ?? undefined,
+          episodeNumber: episode.getEpisodeNumber(),
+          duration: Number(episode.getDuration() ?? 0),
+          thumbnail: episode.getThumbnail() ?? undefined,
+          updateAt: grpcUpdateAt,
+        };
+      },
+    );
+
+    return ok({ episodes });
   }
 }

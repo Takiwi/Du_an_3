@@ -1,18 +1,17 @@
 model WatchHistory {
-    id String @id
     userId String
     episodeId String
 
-    processSeconds Int @default(0)
-    durationSeconds Int @default(0)
+    progressSeconds Int @default(0)
     completed Boolean @default(false)
     lastWatchAt DateTime?
 
     createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
 
     episode EpisodeSnapshot @relation(fields: [episodeId], references: [id], onDelete: Cascade)
 
-    @@unique([userId, episodeId])
+    @@id([userId, episodeId])
     @@index([userId, lastWatchAt(sort: Desc)])
 
     @@map("WatchHistory")

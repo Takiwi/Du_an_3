@@ -21,12 +21,18 @@ message FindByAnimeIdResponse {
 }
 
 message FindByEpisodeIdRequest {
-    string episode_id = 1;
+    repeated string episode_id = 1;
 }
 
 message FindByEpisodeIdResponse {
-    optional string title = 1;
-    float episode_number = 2;
-    optional string thumbnail = 3;
-    google.protobuf.Timestamp update_at = 4;
+    repeated EpisodesSnapshot episodes = 1;
+}
+
+message EpisodesSnapshot {
+    string id = 1;
+    optional string title = 2;
+    float episode_number = 3;
+    int32 duration = 4;
+    optional string thumbnail = 5;
+    google.protobuf.Timestamp update_at = 6;
 }
