@@ -1037,7 +1037,29 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/CommentResponseDto"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "Get root comments successfully"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
           },
           "500": {
             "description": "Internal server error",
@@ -1107,6 +1129,31 @@
           }
         ],
         "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/CommentResponseDto"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "Get reply comments successfully"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "400": {
             "description": "The identifier has an invalid UUID format\n\nLimit must be a positive integer greater than 0",
             "content": {
@@ -2574,6 +2621,105 @@
         },
         "required": [
           "id"
+        ]
+      },
+      "CommentItemResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "ID của bình luận",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "userId": {
+            "type": "string",
+            "description": "ID của người bình luận",
+            "example": "123e4567-e89b-12d3-a456-426614174001"
+          },
+          "displayName": {
+            "type": "string",
+            "description": "Tên hiển thị của người bình luận",
+            "example": "Tan Ho"
+          },
+          "username": {
+            "type": "string",
+            "description": "Username của người bình luận",
+            "example": "tanho"
+          },
+          "avatar": {
+            "type": "string",
+            "nullable": true,
+            "description": "Đường dẫn hoặc ID ảnh đại diện của người bình luận",
+            "example": null
+          },
+          "updateAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "Thời điểm cập nhật thông tin người dùng",
+            "example": "2026-12-05T12:00:00.000Z"
+          },
+          "content": {
+            "type": "string",
+            "description": "Nội dung bình luận",
+            "example": "Tập này hay quá!"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PUBLISHED",
+              "BANNED",
+              "DELETED"
+            ],
+            "description": "Trạng thái bình luận",
+            "example": "PUBLISHED"
+          },
+          "editedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "Thời điểm chỉnh sửa bình luận (null nếu chưa chỉnh sửa)",
+            "example": null
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "displayName",
+          "username",
+          "avatar",
+          "updateAt",
+          "content",
+          "status",
+          "editedAt"
+        ]
+      },
+      "CommentResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "Danh sách bình luận",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CommentItemResponseDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Con trỏ cho trang tiếp theo (null nếu không còn dữ liệu)",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "hasMore": {
+            "type": "boolean",
+            "description": "Còn bình luận tiếp theo hay không",
+            "example": false
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor",
+          "hasMore"
         ]
       },
       "BookmarkItemResponseDto": {

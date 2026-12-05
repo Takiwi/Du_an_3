@@ -26,7 +26,8 @@ model Anime {
   type        Type  @default(MOVIE)
   author String[] @default([])
   studio String[] @default([])
-
+  totalEpisodes Int?
+  
   releaseDate DateTime?
   season     Season 
 

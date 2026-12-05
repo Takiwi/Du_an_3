@@ -43,7 +43,7 @@
             }
           },
           "400": {
-            "description": "The status is not supported\n\nThe anime type is not supported\n\nThe anime season is not supported\n\nThe release date does not match the anime season\n\nThe description exceeds the allowed character limit (1000 characters)",
+            "description": "The status is not supported\n\nThe anime type is not supported\n\nThe anime season is not supported\n\nThe release date does not match the anime season\n\nThe description exceeds the allowed character limit (1000 characters)\n\nTotal episodes must be a positive integer greater than 0",
             "content": {
               "application/json": {
                 "schema": {
@@ -59,11 +59,11 @@
                     },
                     "code": {
                       "type": "string",
-                      "example": "INVALID_DESCRIPTION"
+                      "example": "INVALID_TOTAL_EPISODES"
                     },
                     "message": {
                       "type": "string",
-                      "example": "Invalid description"
+                      "example": "Invalid total episodes"
                     },
                     "meta": {
                       "$ref": "#/components/schemas/MetaDto"
@@ -219,7 +219,7 @@
             }
           },
           "400": {
-            "description": "The identifier has an invalid UUID format\n\nThe status is not supported\n\nThe anime type is not supported\n\nThe anime season is not supported\n\nThe release date does not match the anime season\n\nThe description exceeds the allowed character limit (1000 characters)",
+            "description": "The identifier has an invalid UUID format\n\nThe status is not supported\n\nThe anime type is not supported\n\nThe anime season is not supported\n\nThe release date does not match the anime season\n\nThe description exceeds the allowed character limit (1000 characters)\n\nTotal episodes must be a positive integer greater than 0",
             "content": {
               "application/json": {
                 "schema": {
@@ -235,11 +235,11 @@
                     },
                     "code": {
                       "type": "string",
-                      "example": "INVALID_DESCRIPTION"
+                      "example": "INVALID_TOTAL_EPISODES"
                     },
                     "message": {
                       "type": "string",
-                      "example": "Invalid description"
+                      "example": "Invalid total episodes"
                     },
                     "meta": {
                       "$ref": "#/components/schemas/MetaDto"
@@ -3865,7 +3865,7 @@
             "description": "Đường dẫn ảnh banner nền ngang 16:9"
           },
           "totalEpisodes": {
-            "type": "object",
+            "type": "number",
             "example": 24,
             "nullable": true,
             "description": "Tổng số tập dự kiến của bộ phim"
@@ -3967,6 +3967,13 @@
           "franchiseDescription": {
             "type": "object",
             "example": "This anime is too PEAK ..."
+          },
+          "totalEpisodes": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1,
+            "example": 24,
+            "description": "Tổng số tập dự kiến của bộ anime"
           }
         },
         "required": [
@@ -4064,6 +4071,13 @@
           "franchiseDescription": {
             "type": "object",
             "example": "This anime is too PEAK ..."
+          },
+          "totalEpisodes": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1,
+            "example": 24,
+            "description": "Tổng số tập dự kiến của bộ anime"
           }
         }
       },

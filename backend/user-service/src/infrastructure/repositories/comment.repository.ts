@@ -59,7 +59,7 @@ export class CommentRepository implements ICommentRepository {
         replyToUserId: comment.getReplyToUserId(),
         content: comment.getContent().getValue(),
         status: comment.getStatus(),
-        editedAt: comment.getEditAt(),
+        editedAt: comment.getEditedAt(),
       },
     });
   }

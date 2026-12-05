@@ -198,7 +198,7 @@ export class Comment {
     return this.status;
   }
 
-  getEditAt() {
+  getEditedAt() {
     return this.editedAt;
   }
 }

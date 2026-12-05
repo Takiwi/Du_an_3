@@ -20,3 +20,9 @@ export interface HandleInput {
   watchHistories: WatchHistoryType[];
   episodeIds: string[];
 }
+
+export interface GetWatchHistoryInput {
+  userId: string;
+  page?: number;
+  limit?: number;
+}

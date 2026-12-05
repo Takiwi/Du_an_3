@@ -11,6 +11,7 @@ export interface CreateAnimeInput {
   releaseDate: Date | null;
   isPublished: boolean;
   description: string | null;
+  totalEpisodes: number | null;
 }
 
 export type UpdateAnimeInput = Partial<CreateAnimeInput> & {

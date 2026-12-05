@@ -30,6 +30,7 @@ export class Anime {
   private description: Description | null;
   private banner: AssetId | null;
   private poster: AssetId | null;
+  private totalEpisodes: number | null;
 
   private constructor(
     id: AnimeId,
@@ -46,6 +47,7 @@ export class Anime {
     description: Description | null,
     banner: AssetId | null,
     poster: AssetId | null,
+    totalEpisodes: number | null,
   ) {
     this.id = id;
     this.title = title.toLowerCase();
@@ -61,6 +63,7 @@ export class Anime {
     this.description = description;
     this.banner = banner;
     this.poster = poster;
+    this.totalEpisodes = totalEpisodes;
   }
 
   static create(props: FullAnime): Result<Anime, AppError> {
@@ -113,10 +116,37 @@ export class Anime {
       poster = result.value;
     }
 
-    // 4. create rating default
+    // 4. check totalEpisodes
+    const totalEpisodes = props.totalEpisodes ?? null;
+    if (
+      totalEpisodes !== null &&
+      (!Number.isInteger(totalEpisodes) || totalEpisodes <= 0)
+    ) {
+      return err(
+        new AppError(
+          'INVALID_TOTAL_EPISODES',
+          'Total episodes must be an integer greater than 0',
+        ),
+      );
+    }
+
+    if (
+      totalEpisodes !== null &&
+      props.type === 'MOVIE' &&
+      props.totalEpisodes !== 1
+    ) {
+      return err(
+        new AppError(
+          'INVALID_TOTAL_EPISODES',
+          'Movie consists of only a single episode',
+        ),
+      );
+    }
+
+    // 5. create rating default
     const rating = Rating.ratingDefault();
 
-    // 5. check id
+    // 6. check id
     const id = props.id ? AnimeId.create(props.id) : AnimeId.createId();
 
     if (id instanceof AnimeId) {
@@ -136,6 +166,7 @@ export class Anime {
           description,
           banner,
           poster,
+          totalEpisodes,
         ),
       );
     }
@@ -158,6 +189,7 @@ export class Anime {
         description,
         banner,
         poster,
+        totalEpisodes,
       ),
     );
   }
@@ -171,6 +203,7 @@ export class Anime {
     const defaultDescription = null;
     const defaultPoster = null;
     const defaultBanner = null;
+    const defaultTotalEpisodes = null;
 
     const id = AnimeId.createId();
 
@@ -193,6 +226,7 @@ export class Anime {
         defaultDescription,
         defaultBanner,
         defaultPoster,
+        defaultTotalEpisodes,
       ),
     );
   }
@@ -229,6 +263,7 @@ export class Anime {
       description,
       banner,
       poster,
+      props.totalEpisodes,
     );
   }
 
@@ -277,6 +312,10 @@ export class Anime {
         props.poster !== undefined
           ? props.poster
           : (this.poster?.toString() ?? null),
+      totalEpisodes:
+        props.totalEpisodes !== undefined
+          ? props.totalEpisodes
+          : this.totalEpisodes,
     });
 
     if (newAnime.isErr()) return err(newAnime.error);
@@ -356,5 +395,9 @@ export class Anime {
 
   getBanner() {
     return this.banner;
+  }
+
+  getTotalEpisodes() {
+    return this.totalEpisodes;
   }
 }

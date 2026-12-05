@@ -77,6 +77,12 @@ export const ERROR_DEFINITIONS: Record<
     message: 'Invalid episode number',
     description: 'The episodeNumber must be a positive integer greater than 0',
   },
+  INVALID_TOTAL_EPISODES: {
+    code: ErrorCode.INVALID_TOTAL_EPISODES,
+    status: HttpStatus.BAD_REQUEST,
+    message: 'Invalid total episodes',
+    description: 'Total episodes must be a positive integer greater than 0',
+  },
   INVALID_DURATION: {
     code: ErrorCode.INVALID_DURATION,
     status: HttpStatus.BAD_REQUEST,

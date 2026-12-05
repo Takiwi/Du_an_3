@@ -3,6 +3,7 @@ import {
   ArrayUnique,
   IsBoolean,
   IsDate,
+  IsInt,
   IsNumber,
   IsOptional,
   IsString,
@@ -11,7 +12,7 @@ import {
   MinLength,
 } from 'class-validator';
 import { Type } from 'class-transformer';
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CreateAnimeDto implements CreateAnimeInput {
   @ApiProperty({ example: 'Waifu number one' })
@@ -87,6 +88,19 @@ export class CreateAnimeDto implements CreateAnimeInput {
   @IsString({ message: 'This is must be a string' })
   franchiseDescription: string | null;
 
+  @ApiPropertyOptional({
+    type: Number,
+    nullable: true,
+    minimum: 1,
+    example: 24,
+    description: 'Tổng số tập dự kiến của bộ anime',
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt({ message: 'totalEpisodes must be an integer' })
+  @Min(1, { message: 'totalEpisodes must be greater than 0' })
+  totalEpisodes: number | null;
+
   constructor(
     title: string,
     author: string[],
@@ -102,6 +116,7 @@ export class CreateAnimeDto implements CreateAnimeInput {
     description: string | null,
     franchiseName: string | null,
     franchiseDescription: string | null,
+    totalEpisodes: number | null,
   ) {
     this.title = title;
     this.author = author;
@@ -117,5 +132,6 @@ export class CreateAnimeDto implements CreateAnimeInput {
     this.description = description;
     this.franchiseName = franchiseName;
     this.franchiseDescription = franchiseDescription;
+    this.totalEpisodes = totalEpisodes;
   }
 }

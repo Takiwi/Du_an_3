@@ -18,6 +18,7 @@ export interface FullAnime extends BaseAnime {
   description: string | null;
   banner?: string | null;
   poster?: string | null;
+  totalEpisodes: number | null;
 }
 
 export interface PureAnime extends FullAnime {

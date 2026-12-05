@@ -17,13 +17,18 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { ApiCommonErrors, ApplyApiErrorsResponse } from '@packages/api-docs';
+import {
+  ApiCommonErrors,
+  ApiSuccessResponse,
+  ApplyApiErrorsResponse,
+} from '@packages/api-docs';
 import { Roles, RoleAndPermissionGuard } from '@packages/authorization';
 import { AppError } from '@packages/pattern';
 import { ClsService } from '@packages/request-context';
 import { CreateCommentDto } from '@presentation/dto/requests/createComment.dto';
 import { DeleteCommentDto } from '@presentation/dto/requests/deleteComment.dto';
 import { UpdateCommentDto } from '@presentation/dto/requests/updateComment.dto';
+import { CommentResponseDto } from '@presentation/dto/responses/commentResponse.dto';
 import { CommentMapper } from '@presentation/mappers/comment.mapper';
 import { ERROR_DEFINITIONS } from '../configs/error.config';
 
@@ -139,6 +144,11 @@ export class CommentController {
     description:
       'Danh sách các bình luận cấp cao nhất của tập phim (công khai)',
   })
+  @ApiSuccessResponse({
+    status: 200,
+    model: CommentResponseDto,
+    message: 'Get root comments successfully',
+  })
   @Get('episode/:episodeId')
   async getRootComment(
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
@@ -153,6 +163,11 @@ export class CommentController {
     summary: 'Lấy danh sách phản hồi của một bình luận',
     description:
       'Danh sách các câu trả lời trực thuộc bình luận gốc (công khai)',
+  })
+  @ApiSuccessResponse({
+    status: 200,
+    model: CommentResponseDto,
+    message: 'Get reply comments successfully',
   })
   @ApplyApiErrorsResponse(ERROR_DEFINITIONS, [
     'INVALID_UUID',

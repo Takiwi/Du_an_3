@@ -66,6 +66,8 @@ import { PAYLOAD_MAPPER } from '@application/ports/IPayloadMapper.port';
 import { PayloadMapper } from '@infrastructure/mappers/payload.mapper';
 import { WatchHistoryScheduler } from '@infrastructure/schedulers/watchHistory.scheduler';
 import { DeleteAllHistoryUseCase } from '@application/useCases/watchHistory/deleteAllHistory.usecase';
+import { USER_CLIENT } from '@application/ports/IUserClient.port';
+import { UserClient } from '@infrastructure/services/userClient.service';
 
 @Module({
   imports: [
@@ -116,6 +118,7 @@ import { DeleteAllHistoryUseCase } from '@application/useCases/watchHistory/dele
     { provide: APP_INTERCEPTOR, useClass: FormatResponse },
     { provide: MEDIA_CLIENT_TOKEN, useClass: MediaClient },
     { provide: ANIME_CLIENT, useClass: AnimeClient },
+    { provide: USER_CLIENT, useClass: UserClient },
     { provide: TRANSACTION_ROLLBACK_ERROR, useClass: PrismaUnitOfWork },
     {
       provide: USER_PROFILE_REPOSITORY,

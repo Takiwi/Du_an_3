@@ -14,6 +14,10 @@ export type UpdateCommentInput = Partial<
 export type CommentInfo = {
   id: string;
   userId: string;
+  displayName: string;
+  username: string;
+  avatar: string | null;
+  updateAt: Date | null;
   content: string;
   status: string;
   editedAt: Date | null;
@@ -21,6 +25,6 @@ export type CommentInfo = {
 
 export type GetCommentOutput = {
   items: CommentInfo[];
-  nextCursor: string;
+  nextCursor: string | null;
   hasMore: boolean;
 };

@@ -65,6 +65,7 @@ export class AnimeController {
     'INVALID_SEASON',
     'INVALID_RELEASE_DATE',
     'INVALID_DESCRIPTION',
+    'INVALID_TOTAL_EPISODES',
     'CATEGORY_NOT_FOUND',
   ])
   @Roles('ADMIN')
@@ -96,6 +97,7 @@ export class AnimeController {
     'INVALID_SEASON',
     'INVALID_RELEASE_DATE',
     'INVALID_DESCRIPTION',
+    'INVALID_TOTAL_EPISODES',
     'CATEGORY_NOT_FOUND',
   ])
   @Roles('ADMIN')

@@ -12,7 +12,7 @@ export class AnimeResponse {
       title: anime.getTitle(),
       poster: anime.getPoster() ? anime.getPoster()!.toString() : null,
       banner: anime.getBanner() ? anime.getBanner()!.toString() : null,
-      totalEpisodes: null,
+      totalEpisodes: anime.getTotalEpisodes(),
       author: anime.getAuthor(),
       studio: anime.getStudio(),
       season: anime.getReleaseSchedule().getSeason(),

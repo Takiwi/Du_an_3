@@ -19,7 +19,8 @@ export class CreateCommentDto implements CreateCommentInput {
   @ApiPropertyOptional({
     example: null,
     nullable: true,
-    description: 'ID của comment được reply (nếu là comment gốc thì truyền null)',
+    description:
+      'ID của comment được reply (nếu là comment gốc thì truyền null)',
   })
   @IsOptional()
   @IsUUID('4', { message: 'replyToCommentId must be a valid UUID v4' })

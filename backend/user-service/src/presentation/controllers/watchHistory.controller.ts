@@ -5,6 +5,7 @@ import {
   Body,
   Controller,
   Delete,
+  Get,
   HttpStatus,
   Param,
   Put,
@@ -144,5 +145,14 @@ export class WatchHistoryController {
     if (result.isErr()) throw result.error;
 
     return result.value;
+  }
+
+  @Get()
+  async getWatchHistory() {
+    const userId = this.clsService.get('userId');
+
+    if (!userId) {
+      throw new AppError('HEADER_MISSING', 'User ID is missing from request');
+    }
   }
 }

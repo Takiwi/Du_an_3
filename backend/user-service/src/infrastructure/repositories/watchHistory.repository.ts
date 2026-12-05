@@ -1,7 +1,11 @@
 import { WatchHistory } from '@domain/entities/watchHistory/watchHistory.entity';
-import { IWatchHistoryRepository } from '@domain/repositories/IWatchHistory.repository';
+import {
+  GetWatchHistory,
+  IWatchHistoryRepository,
+} from '@domain/repositories/IWatchHistory.repository';
 import { EpisodeId } from '@domain/value-objects/episodeId.vo';
 import { UserId } from '@domain/value-objects/userId.vo';
+import { Prisma } from '@generated/prisma/client';
 import { PrismaService } from '@infrastructure/database/prisma.service';
 import { PrismaTransaction } from '@infrastructure/services/prisma-transaction-context.service';
 import { Injectable } from '@nestjs/common';
@@ -12,6 +16,18 @@ export class WatchHistoryRepository implements IWatchHistoryRepository {
     private readonly prismaService: PrismaService,
     private readonly prismaTransaction: PrismaTransaction,
   ) {}
+
+  async getAll(
+    userId: UserId,
+    page?: number,
+    limit?: number,
+  ): Promise<GetWatchHistory> {
+    const where: Prisma.WatchHistoryWhereInput = {
+      userId: userId.toString(),
+    };
+
+    const 
+  }
 
   async deleteAllWatchHistory(userId: UserId): Promise<number> {
     const result = await this.client.watchHistory.deleteMany({

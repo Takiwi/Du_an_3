@@ -1,4 +1,8 @@
 import {
+  type IUserClient,
+  USER_CLIENT,
+} from '@application/ports/IUserClient.port';
+import {
   COMMENT_REPOSITORY,
   type ICommentRepository,
 } from '@domain/repositories/IComment.repository';
@@ -7,12 +11,14 @@ import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '@packages/pattern';
 import { err, ok, Result } from 'neverthrow';
 import { GetCommentOutput } from './comment.contract';
+import { buildCommentsWithAuthors } from './commentAuthor.helper';
 
 @Injectable()
 export class GetReplyCommentUseCase {
   constructor(
     @Inject(COMMENT_REPOSITORY)
     private readonly commentRepository: ICommentRepository,
+    @Inject(USER_CLIENT) private readonly userClient: IUserClient,
   ) {}
 
   async execute(
@@ -35,16 +41,13 @@ export class GetReplyCommentUseCase {
       limit,
     );
 
-    return ok({
-      items: comments.map((comment) => ({
-        id: comment.getId().toString(),
-        userId: comment.getUserId(),
-        status: comment.getStatus(),
-        content: comment.getContent().getValue(),
-        editedAt: comment.getEditAt(),
-      })),
-      nextCursor: comments.at(-1)?.getId().toString() ?? '',
-      hasMore: true,
-    });
+    // 3. enrich comments with author profiles
+    const output = await buildCommentsWithAuthors(
+      comments,
+      this.userClient,
+      limit,
+    );
+
+    return ok(output);
   }
 }

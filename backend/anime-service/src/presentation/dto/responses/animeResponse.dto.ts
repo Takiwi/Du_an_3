@@ -7,6 +7,7 @@ export class AnimeResponseDto extends IntersectionType(
     'isPublished',
     'franchiseName',
     'franchiseDescription',
+    'totalEpisodes',
   ] as const),
   IdDto,
 ) {
@@ -25,6 +26,7 @@ export class AnimeResponseDto extends IntersectionType(
   banner: string | null;
 
   @ApiProperty({
+    type: Number,
     example: 24,
     nullable: true,
     description: 'Tổng số tập dự kiến của bộ phim',

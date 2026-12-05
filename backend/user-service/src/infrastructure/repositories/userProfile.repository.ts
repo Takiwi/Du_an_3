@@ -1,5 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { IUserProfileRepository } from '@domain/repositories/IUserProfile.repository';
+import {
+  IUserProfileRepository,
+  UserProfileSummary,
+} from '@domain/repositories/IUserProfile.repository';
 import { UserId } from '@domain/value-objects/userId.vo';
 import { PrismaService } from '../database/prisma.service';
 import { Username } from '@domain/value-objects/username.vo';
@@ -38,6 +41,31 @@ export class UserProfileRepository implements IUserProfileRepository {
         id: userId.toString(),
       },
     });
+  }
+
+  async findManyByIds(ids: string[]): Promise<UserProfileSummary[]> {
+    if (ids.length === 0) return [];
+
+    const users = await this.client.user.findMany({
+      where: {
+        id: { in: ids },
+      },
+      select: {
+        id: true,
+        displayName: true,
+        username: true,
+        avatar: true,
+        updatedAt: true,
+      },
+    });
+
+    return users.map((user) => ({
+      id: user.id,
+      displayName: user.displayName,
+      username: user.username,
+      avatar: user.avatar,
+      updateAt: user.updatedAt,
+    }));
   }
 
   async findById(id: UserId): Promise<UserProfile | null> {

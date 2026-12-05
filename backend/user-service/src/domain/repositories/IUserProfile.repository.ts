@@ -4,8 +4,17 @@ import { UserProfile } from '@domain/entities/userProfile/userProfile.entity';
 
 export const USER_PROFILE_REPOSITORY = 'IUserProfileRepository';
 
+export interface UserProfileSummary {
+  id: string;
+  displayName: string;
+  username: string;
+  avatar: string | null;
+  updateAt: Date | null;
+}
+
 export interface IUserProfileRepository {
   findById(id: UserId): Promise<UserProfile | null>;
+  findManyByIds(ids: string[]): Promise<UserProfileSummary[]>;
   findByUsername(username: Username): Promise<UserProfile | null>;
   findByEmail(email: string): Promise<UserProfile | null>;
   existsByUsername(username: Username): Promise<boolean>;
