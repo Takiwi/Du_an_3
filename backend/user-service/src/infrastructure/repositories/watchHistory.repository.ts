@@ -13,6 +13,16 @@ export class WatchHistoryRepository implements IWatchHistoryRepository {
     private readonly prismaTransaction: PrismaTransaction,
   ) {}
 
+  async deleteAllWatchHistory(userId: UserId): Promise<number> {
+    const result = await this.client.watchHistory.deleteMany({
+      where: {
+        userId: userId.toString(),
+      },
+    });
+
+    return result.count;
+  }
+
   async findByUserIdAndEpisodeId(
     userId: UserId,
     episodeId: EpisodeId,
@@ -32,15 +42,15 @@ export class WatchHistoryRepository implements IWatchHistoryRepository {
   async deleteWatchHistory(
     userId: UserId,
     episodeId: EpisodeId,
-  ): Promise<void> {
-    await this.client.watchHistory.delete({
+  ): Promise<number> {
+    const result = await this.client.watchHistory.deleteMany({
       where: {
-        userId_episodeId: {
-          userId: userId.toString(),
-          episodeId: episodeId.toString(),
-        },
+        userId: userId.toString(),
+        episodeId: episodeId.toString(),
       },
     });
+
+    return result.count;
   }
 
   async hashHistory(userId: UserId, episodeId: EpisodeId): Promise<boolean> {

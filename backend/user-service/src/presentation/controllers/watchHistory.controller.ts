@@ -1,3 +1,4 @@
+import { DeleteAllHistoryUseCase } from '@application/useCases/watchHistory/deleteAllHistory.usecase';
 import { DeleteHistoryUseCase } from '@application/useCases/watchHistory/deleteHistory.usecase';
 import { WatchProgressCache } from '@application/useCases/watchHistory/watchProgressCache.usecase';
 import {
@@ -36,6 +37,7 @@ export class WatchHistoryController {
     private readonly clsService: ClsService,
     private readonly watchProgressCache: WatchProgressCache,
     private readonly deleteHistoryUseCase: DeleteHistoryUseCase,
+    private readonly deleteAllHistoryUseCase: DeleteAllHistoryUseCase,
   ) {}
 
   @ApiOperation({
@@ -109,6 +111,35 @@ export class WatchHistoryController {
     }
 
     const result = await this.deleteHistoryUseCase.execute(userId, episodeId);
+
+    if (result.isErr()) throw result.error;
+
+    return result.value;
+  }
+
+  @ApiOperation({
+    summary: 'Xóa toàn bộ lịch sử xem',
+    description: 'Xóa tất cả bản ghi lịch sử xem của người dùng hiện tại',
+  })
+  @ApiSuccessResponse({
+    status: HttpStatus.OK,
+    message: 'Delete all watch history successfully',
+  })
+  @ApplyApiErrorsResponse(ERROR_DEFINITIONS, [
+    'HEADER_MISSING',
+    'INVALID_UUID',
+    'WATCH_HISTORY_NOT_FOUND',
+  ])
+  @Roles('USER', 'ADMIN')
+  @Delete()
+  async deleteAllHistory() {
+    const userId = this.clsService.get('userId');
+
+    if (!userId) {
+      throw new AppError('HEADER_MISSING', 'User ID is missing from request');
+    }
+
+    const result = await this.deleteAllHistoryUseCase.execute(userId);
 
     if (result.isErr()) throw result.error;
 

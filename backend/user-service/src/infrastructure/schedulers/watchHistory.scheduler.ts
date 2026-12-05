@@ -29,7 +29,7 @@ export class WatchHistoryScheduler {
     const dirtySetKey = 'watch:dirty';
 
     try {
-      const keys = await this.cacheData.getSaddWatchDirty(dirtySetKey);
+      const keys = await this.cacheData.getSadd(dirtySetKey);
       if (!keys || keys.length === 0) return;
 
       const watchHistories: WatchHistoryType[] = [];
@@ -65,7 +65,7 @@ export class WatchHistoryScheduler {
       }
 
       if (staleKeys.length > 0) {
-        await this.cacheData.removeSaddWatchDirty(dirtySetKey, staleKeys);
+        await this.cacheData.removeSadd(dirtySetKey, staleKeys);
       }
 
       if (watchHistories.length === 0) return;
@@ -82,7 +82,7 @@ export class WatchHistoryScheduler {
         return;
       }
 
-      await this.cacheData.removeSaddWatchDirty(dirtySetKey, validKeys);
+      await this.cacheData.removeSadd(dirtySetKey, validKeys);
     } catch (error) {
       this.logger.error(
         'Unexpected error in WatchHistoryScheduler',

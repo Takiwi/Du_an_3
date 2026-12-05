@@ -14,5 +14,7 @@ export interface IWatchHistoryRepository {
 
   insertOrUpdateWatchHistory(watchHistory: WatchHistory[]): Promise<void>;
 
-  deleteWatchHistory(userId: UserId, episodeId: EpisodeId): Promise<void>;
+  deleteWatchHistory(userId: UserId, episodeId: EpisodeId): Promise<number>;
+
+  deleteAllWatchHistory(userId: UserId): Promise<number>;
 }

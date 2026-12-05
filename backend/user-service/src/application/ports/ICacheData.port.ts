@@ -21,11 +21,13 @@ export interface ICacheData {
     schema: z.ZodType<T>,
   ): Promise<Result<T | null, AppError>>;
 
-  getSaddWatchDirty(key: string): Promise<string[] | null>;
+  getSadd(key: string): Promise<string[] | null>;
 
-  setSaddWatchDirty(key: string, value: string): Promise<number>;
+  setSadd(key: string, value: string, ttl?: number): Promise<number>;
 
-  removeSaddWatchDirty(key: string, values: string[]): Promise<number>;
+  removeSadd(key: string, values?: string[]): Promise<number>;
 
   setMultiCache(cache: Cache[]): Promise<void>;
+
+  removeCacheData(keys: string[]): Promise<number>;
 }

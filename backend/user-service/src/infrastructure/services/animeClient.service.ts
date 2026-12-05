@@ -43,7 +43,7 @@ export class AnimeClient implements OnModuleInit, IAnimeClient {
       );
     });
 
-    return results.episodes.map((episode) => {
+    return (results.episodes ?? []).map((episode) => {
       const updateAt = episode.updateAt?.seconds
         ? new Date(Number(episode.updateAt.seconds) * 1000)
         : null;

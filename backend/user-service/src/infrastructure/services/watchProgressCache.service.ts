@@ -14,6 +14,11 @@ export class WatchHistoryCacheService implements ICacheData {
     private readonly redisService: RedisService,
     private readonly configService: ConfigService,
   ) {}
+  async removeCacheData(keys: string[]): Promise<number> {
+    if (keys.length === 0) return 0;
+
+    return await this.redis.del(...keys);
+  }
 
   async setMultiCache(cache: Cache[]): Promise<void> {
     if (cache.length === 0) return;
@@ -50,15 +55,25 @@ export class WatchHistoryCacheService implements ICacheData {
     return await this.redisService.get(key, schema);
   }
 
-  async getSaddWatchDirty(key: string): Promise<string[] | null> {
+  async getSadd(key: string): Promise<string[] | null> {
     return await this.redisService.getSadd(key);
   }
 
-  async setSaddWatchDirty(key: string, value: string): Promise<number> {
+  async setSadd(key: string, value: string, ttl?: number): Promise<number> {
+    if (ttl && ttl > 0) {
+      const result = await this.redis
+        .multi()
+        .sadd(key, value)
+        .expire(key, ttl)
+        .exec();
+
+      return Number(result?.[0]?.[1] ?? 0);
+    }
+
     return await this.redisService.setSadd(key, value);
   }
 
-  async removeSaddWatchDirty(key: string, values: string[]): Promise<number> {
+  async removeSadd(key: string, values?: string[]): Promise<number> {
     return await this.redisService.removeSadd(key, values);
   }
 }

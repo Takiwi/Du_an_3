@@ -57,9 +57,13 @@ export class RedisService {
     return await this.redis.sadd(key, value);
   }
 
-  async removeSadd(key: string, values: string[]): Promise<number> {
-    if (values.length === 0) return 0;
+  async removeSadd(key: string, values?: string[]): Promise<number> {
+    if (values) {
+      if (values.length === 0) return 0;
 
-    return await this.redis.srem(key, ...values);
+      return await this.redis.srem(key, ...values);
+    }
+
+    return await this.redis.unlink(key);
   }
 }

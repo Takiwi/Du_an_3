@@ -65,6 +65,7 @@ import { WatchHistoryCacheService } from '@infrastructure/services/watchProgress
 import { PAYLOAD_MAPPER } from '@application/ports/IPayloadMapper.port';
 import { PayloadMapper } from '@infrastructure/mappers/payload.mapper';
 import { WatchHistoryScheduler } from '@infrastructure/schedulers/watchHistory.scheduler';
+import { DeleteAllHistoryUseCase } from '@application/useCases/watchHistory/deleteAllHistory.usecase';
 
 @Module({
   imports: [
@@ -149,6 +150,7 @@ import { WatchHistoryScheduler } from '@infrastructure/schedulers/watchHistory.s
     DeleteHistoryUseCase,
     HandleWatchHistory,
     WatchHistoryScheduler,
+    DeleteAllHistoryUseCase,
   ],
 })
 export class AppModule implements NestModule {
