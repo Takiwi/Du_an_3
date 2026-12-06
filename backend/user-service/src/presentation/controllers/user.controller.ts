@@ -13,8 +13,6 @@ import {
 } from '@packages/api-docs';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { UserProfileResponseDto } from '../dto/responses/userProfileResponse.dto';
-import { GetProfileUseCase } from '@application/useCases/getProfile/getProfile.usecase';
-import { UpdateProfileUseCase } from '@application/useCases/updateProfile/updateProfile.usecase';
 import { UserProfileMapper } from '../mappers/userProfile.mapper';
 import { UpdateUserDto } from '../dto/requests/updateUser.dto';
 import { ERROR_DEFINITIONS } from '../configs/error.config';
@@ -25,6 +23,8 @@ import {
   RoleAndPermissionGuard,
 } from '@packages/authorization';
 import { ClsService } from '@packages/request-context';
+import { GetProfileUseCase } from '@application/useCases/profile/getProfile.usecase';
+import { UpdateProfileUseCase } from '@application/useCases/profile/updateProfile.usecase';
 
 @ApiTags('User')
 @ApiBearerAuth()

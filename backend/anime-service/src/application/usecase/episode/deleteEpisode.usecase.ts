@@ -52,23 +52,22 @@ export class DeleteEpisodeUseCase {
 
       const mediaVideoId = episode.getVideoMediaId();
 
-      // If the episode has a media asset, then delete the asset in the media service
-      if (mediaVideoId) {
-        // event wrapper
-        const payload =
-          this.episodeEventFactory.deletedEpisodeEvent(mediaVideoId);
+      // event wrapper
+      const payload = this.episodeEventFactory.deletedEpisodeEvent(
+        episode.getId().toString(),
+        mediaVideoId,
+      );
 
-        if (payload.isErr()) throw payload.error;
+      if (payload.isErr()) throw payload.error;
 
-        await this.outboxEvent.insertOutbox(
-          {
-            eventType: ANIME_SERVICE_EVENT.EPISODE_DELETE,
-            aggregateType: 'Episode',
-            aggregateId: episode.getId().toString(),
-          },
-          payload.value,
-        );
-      }
+      await this.outboxEvent.insertOutbox(
+        {
+          eventType: ANIME_SERVICE_EVENT.EPISODE_DELETE,
+          aggregateType: 'Episode',
+          aggregateId: episode.getId().toString(),
+        },
+        payload.value,
+      );
     });
 
     return ok();

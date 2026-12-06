@@ -34,4 +34,6 @@ export interface IWatchHistoryRepository {
     page?: number,
     limit?: number,
   ): Promise<GetWatchHistory>;
+
+  deleteByEpisodeId(episodeId: EpisodeId): Promise<number>;
 }

@@ -57,7 +57,8 @@ export type DeletedAnimeEvent = z.infer<typeof deletedAnimeEvent>;
 
 // episode
 export const deletedEpisodeSchema = z.object({
-  mediaVideoId: z.string(),
+  episodeId: z.uuidv4(),
+  mediaVideoId: z.uuidv4().nullable(),
 });
 
 // 1. deleted episode

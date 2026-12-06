@@ -1,4 +1,4 @@
-import { CreateProfileInput } from '@application/useCases/createProfile/createProfile.contract';
+import { CreateProfileInput } from '@application/useCases/profile/profile.contract';
 import { ApiProperty } from '@nestjs/swagger';
 import {
   IsEmail,

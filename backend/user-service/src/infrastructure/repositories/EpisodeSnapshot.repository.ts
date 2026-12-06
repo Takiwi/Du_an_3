@@ -12,6 +12,14 @@ export class EpisodeSnapshotRepository implements IEpisodeRepository {
     private readonly prismaTransaction: PrismaTransaction,
   ) {}
 
+  async deleteEpisode(episodeId: EpisodeId): Promise<number> {
+    const result = await this.client.episodeSnapshot.deleteMany({
+      where: { id: episodeId.toString() },
+    });
+
+    return result.count;
+  }
+
   async insertManyEpisode(episode: EpisodeSnapshot[]): Promise<number> {
     if (episode.length === 0) return 0;
 

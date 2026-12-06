@@ -7,7 +7,12 @@ import { Logger } from 'nestjs-pino';
 import { ValidationError, ValidationPipe } from '@nestjs/common';
 import { ValidationFieldException } from './presentation/errors/validationField.error';
 import '@packages/common';
-import { AUTH_SERVICE_QUEUES, RabbitMqService } from '@packages/messaging';
+import {
+  ANIME_SERVICE_EXCHANGE,
+  AUTH_SERVICE_QUEUES,
+  RabbitMqService,
+  USER_SERVICE_QUEUES,
+} from '@packages/messaging';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
@@ -18,6 +23,23 @@ async function bootstrap() {
 
   // router
   app.setGlobalPrefix('/api/v1');
+
+  app.useGlobalPipes(
+    new ValidationPipe({
+      transform: true,
+      transformOptions: { enableImplicitConversion: true },
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      exceptionFactory: (error: ValidationError[]) => {
+        const formatted = error.map((err) => ({
+          field: err.property,
+          constraints: Object.values(err.constraints ?? {}),
+        }));
+
+        return new ValidationFieldException('Validation false', formatted);
+      },
+    }),
+  );
 
   // gRPC Microservice (PORT 5002)
   // app.connectMicroservice<MicroserviceOptions>({
@@ -34,20 +56,10 @@ async function bootstrap() {
     rabbitMqService.getOptions(AUTH_SERVICE_QUEUES.AUTH_QUEUE, false),
   );
 
-  app.useGlobalPipes(
-    new ValidationPipe({
-      transform: true,
-      transformOptions: { enableImplicitConversion: true },
-      whitelist: true,
-      forbidNonWhitelisted: true,
-      exceptionFactory: (error: ValidationError[]) => {
-        const formatted = error.map((err) => ({
-          field: err.property,
-          constraints: Object.values(err.constraints ?? {}),
-        }));
-
-        return new ValidationFieldException('Validation false', formatted);
-      },
+  app.connectMicroservice<MicroserviceOptions>(
+    rabbitMqService.getOptionsTopic(USER_SERVICE_QUEUES.USER_QUEUE, false, {
+      name: ANIME_SERVICE_EXCHANGE.ANIME_TOPIC,
+      type: 'topic',
     }),
   );
 

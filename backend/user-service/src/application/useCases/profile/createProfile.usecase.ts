@@ -5,12 +5,12 @@ import {
 } from '@domain/repositories/IUserProfile.repository';
 import { AppError } from '@packages/pattern';
 import { ok, Result } from 'neverthrow';
-import { CreateProfileInput } from './createProfile.contract';
 import {
   type IUnitOfWork,
   TRANSACTION_ROLLBACK_ERROR,
 } from '@application/ports/IUnitOfWork.port';
 import { UserProfile } from '@domain/entities/userProfile/userProfile.entity';
+import { CreateProfileInput } from './profile.contract';
 
 @Injectable()
 export class CreateProfileUseCase {

@@ -3,3 +3,8 @@ export interface CreateProfileInput {
   email: string;
   username: string;
 }
+
+export interface UpdateProfileInput {
+  id: string;
+  username?: string;
+}

@@ -18,6 +18,14 @@ export class WatchHistoryRepository implements IWatchHistoryRepository {
     private readonly prismaTransaction: PrismaTransaction,
   ) {}
 
+  async deleteByEpisodeId(episodeId: EpisodeId): Promise<number> {
+    const result = await this.client.watchHistory.deleteMany({
+      where: { episodeId: episodeId.toString() },
+    });
+
+    return result.count;
+  }
+
   async getAll(
     userId: UserId,
     page: number = 1,

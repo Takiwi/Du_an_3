@@ -1,5 +1,5 @@
-import { CreateProfileUseCase } from '@application/useCases/createProfile/createProfile.usecase';
-import { DeleteProfileUseCase } from '@application/useCases/deleteProfile/deleteProfile.usecase';
+import { CreateProfileUseCase } from '@application/useCases/profile/createProfile.usecase';
+import { DeleteProfileUseCase } from '@application/useCases/profile/deleteProfile.usecase';
 import { Controller } from '@nestjs/common';
 import { Ctx, EventPattern, Payload, RmqContext } from '@nestjs/microservices';
 import {
@@ -10,7 +10,7 @@ import {
 } from '@packages/messaging';
 
 @Controller()
-export class RabbitMqController {
+export class AccountEventController {
   constructor(
     private readonly rabbitMqService: RabbitMqService,
     private readonly createProfileUseCase: CreateProfileUseCase,

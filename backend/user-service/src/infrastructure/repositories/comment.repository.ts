@@ -4,6 +4,7 @@ import { PrismaService } from '@infrastructure/database/prisma.service';
 import { PrismaTransaction } from '@infrastructure/services/prisma-transaction-context.service';
 import { Injectable } from '@nestjs/common';
 import { Comment } from '@domain/entities/comment/comment.entity';
+import { EpisodeId } from '@domain/value-objects/episodeId.vo';
 
 @Injectable()
 export class CommentRepository implements ICommentRepository {
@@ -11,6 +12,22 @@ export class CommentRepository implements ICommentRepository {
     private readonly prismaService: PrismaService,
     private readonly prismaTransaction: PrismaTransaction,
   ) {}
+
+  async deleteByEpisodeId(episodeId: EpisodeId): Promise<number> {
+    const epId = episodeId.toString();
+
+    // Clear parentId first so self-referencing FK never fails on batch delete
+    await this.client.comment.updateMany({
+      where: { episodeId: epId, parentId: { not: null } },
+      data: { parentId: null },
+    });
+
+    const result = await this.client.comment.deleteMany({
+      where: { episodeId: epId },
+    });
+
+    return result.count;
+  }
 
   async getRootComment(
     episodeId: string,

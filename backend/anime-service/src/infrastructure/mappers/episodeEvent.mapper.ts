@@ -9,11 +9,15 @@ import { randomUUID } from 'crypto';
 import { err, ok, Result } from 'neverthrow';
 
 export class EpisodeEvent implements IEpisodeEventFactory {
-  deletedEpisodeEvent = (mediaVideoId: string): Result<object, AppError> => {
+  deletedEpisodeEvent = (
+    episodeId: string,
+    mediaVideoId: string | null,
+  ): Result<object, AppError> => {
     const envelope = this.enveloper(ANIME_SERVICE_EVENT.EPISODE_DELETE);
 
     const deletedEvent = deletedEpisodeEvent.safeParse({
       data: {
+        episodeId,
         mediaVideoId,
       },
       ...envelope,

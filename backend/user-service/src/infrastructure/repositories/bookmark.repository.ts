@@ -4,6 +4,7 @@ import {
   IBookmarkRepository,
 } from '@domain/repositories/IBookmark.repository';
 import { AnimeId } from '@domain/value-objects/animeId.vo';
+import { EpisodeId } from '@domain/value-objects/episodeId.vo';
 import { UserId } from '@domain/value-objects/userId.vo';
 import { Prisma } from '@generated/prisma/client';
 import { PrismaService } from '@infrastructure/database/prisma.service';

@@ -1,5 +1,6 @@
 import { Comment } from '@domain/entities/comment/comment.entity';
 import { CommentId } from '@domain/value-objects/commentId.vo';
+import { EpisodeId } from '@domain/value-objects/episodeId.vo';
 
 export const COMMENT_REPOSITORY = 'ICommentRepository';
 
@@ -21,4 +22,6 @@ export interface ICommentRepository {
   updateComment(comment: Comment): Promise<void>;
 
   deleteComment(commentId: CommentId): Promise<void>;
+
+  deleteByEpisodeId(episodeId: EpisodeId): Promise<number>;
 }

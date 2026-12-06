@@ -11,4 +11,6 @@ export interface IEpisodeRepository {
   insertEpisode(episode: EpisodeSnapshot): Promise<void>;
 
   insertManyEpisode(episode: EpisodeSnapshot[]): Promise<number>;
+
+  deleteEpisode(episodeId: EpisodeId): Promise<number>;
 }

@@ -24,14 +24,16 @@ export class DeleteAllHistoryUseCase {
     const id = UserId.create(userId);
     if (id.isErr()) return err(id.error);
 
-    // 2. get episodes
+    // 2. create keys
     const userKeyId = id.value.toString();
-    const userHistoryKey = `watch:user:${userKeyId}`;
     const watchDirtyKey = 'watch:dirty';
+    const userHistoryKey = `watch:user:${userKeyId}`;
 
-    // 3. create watch key
+    // 3. create watch key and episode history key
     const episodeIds = (await this.cacheData.getSadd(userHistoryKey)) ?? [];
+
     const watchKeys = episodeIds.map((epId) => `watch:${userKeyId}:${epId}`);
+    const episodeHistoryKey = episodeIds.map((id) => `watch:episode:${id}`);
 
     // 4. delete all watch cache
     let deletedCacheCount = 0;
@@ -39,7 +41,13 @@ export class DeleteAllHistoryUseCase {
       deletedCacheCount = await this.cacheData.removeCacheData(watchKeys);
       await this.cacheData.removeSadd(watchDirtyKey, watchKeys);
     }
+
     await this.cacheData.removeSadd(userHistoryKey);
+    await Promise.all(
+      episodeHistoryKey.map((key) =>
+        this.cacheData.removeSadd(key, [userKeyId]),
+      ),
+    );
 
     // 5. delete watch history in database
     const watchHistory =

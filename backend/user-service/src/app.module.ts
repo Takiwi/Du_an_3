@@ -4,16 +4,12 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { AppLoggerModule } from '@packages/logging';
 import { USER_PROFILE_REPOSITORY } from './domain/repositories/IUserProfile.repository';
 import { UserProfileRepository } from './infrastructure/repositories/userProfile.repository';
-import { GetProfileUseCase } from './application/useCases/getProfile/getProfile.usecase';
-import { UpdateProfileUseCase } from './application/useCases/updateProfile/updateProfile.usecase';
-import { CreateProfileUseCase } from './application/useCases/createProfile/createProfile.usecase';
 import { UserController } from './presentation/controllers/user.controller';
 import { CommentController } from './presentation/controllers/comment.controller';
 import { PrismaService } from './infrastructure/database/prisma.service';
 import appConfig from './config/app.config';
 import prismaDatabaseConfig from './config/prismaDatabase.config';
 import redisDatabaseConfig from './config/redisDatabase.config';
-import { DeleteProfileUseCase } from '@application/useCases/deleteProfile/deleteProfile.usecase';
 import { CreateCommentUseCase } from '@application/useCases/comment/createComment.usecase';
 import { UpdateCommentUseCase } from '@application/useCases/comment/updateComment.usecase';
 import { DeleteCommentUseCase } from '@application/useCases/comment/deleteComment.usecase';
@@ -26,7 +22,7 @@ import jwtConfig from './config/jwt.config';
 import { PrismaExceptionFilter } from './presentation/filters/prismaException.filter';
 import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core/constants';
 import { ClsModule, RequestIdMiddleware } from '@packages/request-context';
-import { RabbitMqController } from '@presentation/controllers/rabbitMq.controller';
+import { AccountEventController } from '@presentation/controllers/accountEvent.controller';
 import { PrismaUnitOfWork } from '@infrastructure/services/prismaUnitOfWork.service';
 import { PrismaTransaction } from '@infrastructure/services/prisma-transaction-context.service';
 import { TRANSACTION_ROLLBACK_ERROR } from '@application/ports/IUnitOfWork.port';
@@ -69,6 +65,12 @@ import { DeleteAllHistoryUseCase } from '@application/useCases/watchHistory/dele
 import { USER_CLIENT } from '@application/ports/IUserClient.port';
 import { UserClient } from '@infrastructure/services/userClient.service';
 import { GetWatchHistoryUseCase } from '@application/useCases/watchHistory/getWatchHistory.usecase';
+import { EpisodeEventController } from '@presentation/controllers/episodeEvent.controller';
+import { DeleteProfileUseCase } from '@application/useCases/profile/deleteProfile.usecase';
+import { GetProfileUseCase } from '@application/useCases/profile/getProfile.usecase';
+import { UpdateProfileUseCase } from '@application/useCases/profile/updateProfile.usecase';
+import { CreateProfileUseCase } from '@application/useCases/profile/createProfile.usecase';
+import { EpisodeEventDeleteUseCase } from '@application/useCases/episodeSnapshot/episodeDeleteEvent.usecase';
 
 @Module({
   imports: [
@@ -103,10 +105,11 @@ import { GetWatchHistoryUseCase } from '@application/useCases/watchHistory/getWa
   ],
   controllers: [
     UserController,
-    RabbitMqController,
+    AccountEventController,
     CommentController,
     BookmarkController,
     WatchHistoryController,
+    EpisodeEventController,
   ],
   providers: [
     { provide: CACHE_DATA, useClass: WatchHistoryCacheService },
@@ -156,6 +159,7 @@ import { GetWatchHistoryUseCase } from '@application/useCases/watchHistory/getWa
     WatchHistoryScheduler,
     DeleteAllHistoryUseCase,
     GetWatchHistoryUseCase,
+    EpisodeEventDeleteUseCase,
   ],
 })
 export class AppModule implements NestModule {

@@ -62,6 +62,7 @@ export class WatchProgressCache {
     const watchKey = `watch:${userId.toString()}:${episodeId.toString()}`;
     const watchDirtyKey = 'watch:dirty';
     const userHistoryKey = `watch:user:${userId.toString()}`;
+    const episodeHistoryKey = `watch:episode:${episodeId.toString()}`;
     const episodeTtl = this.cacheData.getEpisodeTtl();
     const watchTtl = this.cacheData.getWatchCacheTtl();
 
@@ -122,6 +123,11 @@ export class WatchProgressCache {
     await this.cacheData.setSadd(
       userHistoryKey,
       episodeId.toString(),
+      watchTtl,
+    );
+    await this.cacheData.setSadd(
+      episodeHistoryKey,
+      userId.toString(),
       watchTtl,
     );
 

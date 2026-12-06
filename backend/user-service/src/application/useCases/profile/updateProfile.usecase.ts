@@ -5,13 +5,13 @@ import {
 } from '@domain/repositories/IUserProfile.repository';
 import { AppError } from '@packages/pattern';
 import { err, ok, Result } from 'neverthrow';
-import { UpdateProfileInput } from './updateProfile.contract';
 import {
   type IUnitOfWork,
   TRANSACTION_ROLLBACK_ERROR,
 } from '@application/ports/IUnitOfWork.port';
 import { UserId } from '@domain/value-objects/userId.vo';
 import { UserProfile } from '@domain/entities/userProfile/userProfile.entity';
+import { UpdateProfileInput } from './profile.contract';
 
 @Injectable()
 export class UpdateProfileUseCase {

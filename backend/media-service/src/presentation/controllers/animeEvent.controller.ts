@@ -29,13 +29,15 @@ export class AnimeEventController {
       return;
     }
 
-    const result = await this.deleteMediaAssetUsecase.execute(
-      payload.data.data.mediaVideoId,
-    );
+    if (payload.data.data.mediaVideoId) {
+      const result = await this.deleteMediaAssetUsecase.execute(
+        payload.data.data.mediaVideoId,
+      );
 
-    if (result.isErr()) {
-      this.rabbitMqService.nack(context);
-      return;
+      if (result.isErr()) {
+        this.rabbitMqService.nack(context);
+        return;
+      }
     }
 
     this.rabbitMqService.ack(context);
