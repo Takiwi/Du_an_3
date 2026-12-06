@@ -10,6 +10,7 @@ export interface AnimeResults {
 export type AnimeSearchQuery = AnimeSearchInput & {
   limit: number;
   page: number;
+  sort: 'newest' | 'oldest' | 'popular' | 'rating';
 };
 
 export interface ISearch {

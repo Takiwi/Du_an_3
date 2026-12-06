@@ -1,11 +1,17 @@
+import { EpisodeSnapshot } from '@domain/entities/episodeSnapshot/episodeSnapshot.entity';
 import { WatchHistory } from '@domain/entities/watchHistory/watchHistory.entity';
 import { EpisodeId } from '@domain/value-objects/episodeId.vo';
 import { UserId } from '@domain/value-objects/userId.vo';
 
 export const WATCH_HISTORY_REPOSITORY = 'IWatchHistoryRepository';
 
+export interface WatchHistoryWithEpisode {
+  history: WatchHistory;
+  episode: EpisodeSnapshot;
+}
+
 export interface GetWatchHistory {
-  item: WatchHistory[];
+  items: WatchHistoryWithEpisode[];
   total: number;
 }
 

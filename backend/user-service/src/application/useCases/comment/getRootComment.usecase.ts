@@ -6,8 +6,11 @@ import {
   COMMENT_REPOSITORY,
   type ICommentRepository,
 } from '@domain/repositories/IComment.repository';
+import { EpisodeId } from '@domain/value-objects/episodeId.vo';
 import { Inject, Injectable } from '@nestjs/common';
-import { GetCommentOutput } from './comment.contract';
+import { AppError } from '@packages/pattern';
+import { err, ok, Result } from 'neverthrow';
+import { GetCommentInput, GetCommentOutput } from './comment.contract';
 import { buildCommentsWithAuthors } from './commentAuthor.helper';
 
 @Injectable()
@@ -20,15 +23,32 @@ export class GetRootCommentUseCase {
 
   async execute(
     episodeId: string,
-    limit: number = 10,
-  ): Promise<GetCommentOutput> {
-    // 1. get root comment
+    input: GetCommentInput,
+  ): Promise<Result<GetCommentOutput, AppError>> {
+    // 1. validate episodeId
+    const epId = EpisodeId.create(episodeId);
+    if (epId.isErr()) return err(epId.error);
+
+    // 2. create default value
+    const defaultLimit =
+      input.limit && input.limit > 0 ? Number(input.limit) : 10;
+    const defaultSort = input.sort ?? 'newest';
+
+    // 3. get root comment
     const comments = await this.commentRepository.getRootComment(
-      episodeId,
-      limit,
+      epId.value.toString(),
+      defaultLimit,
+      defaultSort,
+      input.cursor,
     );
 
-    // 2. enrich comments with author profiles
-    return await buildCommentsWithAuthors(comments, this.userClient, limit);
+    // 4. enrich comments with author profiles
+    const output = await buildCommentsWithAuthors(
+      comments,
+      this.userClient,
+      defaultLimit,
+    );
+
+    return ok(output);
   }
 }

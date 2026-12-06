@@ -7,6 +7,7 @@ import {
   IAnimeRepository,
 } from '@domain/repositories/IAnime.repository';
 import { AnimeId } from '@domain/value-objects/animeId.vo';
+import { Prisma } from '@generated/prisma/client';
 import { Season } from '@generated/prisma/enums';
 import { PrismaService } from '@infrastructure/database/prisma.service';
 import { PrismaTransaction } from '@infrastructure/services/prisma-transaction-context.service';
@@ -93,12 +94,13 @@ export class AnimeRepository implements IAnimeRepository {
         : [query.categories]
       : undefined;
 
-    const where = {
+    const where: Prisma.AnimeWhereInput = {
       season: query.season,
       releaseDate: releaseYear
         ? { gte: releaseYear.startDate, lt: releaseYear.endDate }
         : releaseYear,
       status: query.status,
+      banner: { not: null },
       categories:
         categoriesList && categoriesList.length > 0
           ? {

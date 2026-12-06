@@ -1,5 +1,6 @@
 import { DeleteAllHistoryUseCase } from '@application/useCases/watchHistory/deleteAllHistory.usecase';
 import { DeleteHistoryUseCase } from '@application/useCases/watchHistory/deleteHistory.usecase';
+import { GetWatchHistoryUseCase } from '@application/useCases/watchHistory/getWatchHistory.usecase';
 import { WatchProgressCache } from '@application/useCases/watchHistory/watchProgressCache.usecase';
 import {
   Body,
@@ -9,6 +10,7 @@ import {
   HttpStatus,
   Param,
   Put,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import {
@@ -27,6 +29,9 @@ import { AppError } from '@packages/pattern';
 import { ClsService } from '@packages/request-context';
 import { ERROR_DEFINITIONS } from '@presentation/configs/error.config';
 import { WatchHistoryDto } from '@presentation/dto/requests/createWatchHistory.dto';
+import { GetWatchHistoryDto } from '@presentation/dto/requests/getWatchHistory.dto';
+import { WatchHistoryListResponseDto } from '@presentation/dto/responses/watchHistoryResponse.dto';
+import { WatchHistoryMapper } from '@presentation/mappers/watchHistory.mapper';
 
 @ApiTags('Watch History')
 @ApiBearerAuth()
@@ -39,6 +44,7 @@ export class WatchHistoryController {
     private readonly watchProgressCache: WatchProgressCache,
     private readonly deleteHistoryUseCase: DeleteHistoryUseCase,
     private readonly deleteAllHistoryUseCase: DeleteAllHistoryUseCase,
+    private readonly getWatchHistoryUseCase: GetWatchHistoryUseCase,
   ) {}
 
   @ApiOperation({
@@ -147,12 +153,38 @@ export class WatchHistoryController {
     return result.value;
   }
 
+  @ApiOperation({
+    summary: 'Lấy danh sách lịch sử xem phim',
+    description:
+      'Lấy danh sách lịch sử xem phim có phân trang của người dùng hiện tại, sắp xếp theo thời gian xem gần nhất',
+  })
+  @ApiSuccessResponse({
+    status: HttpStatus.OK,
+    model: WatchHistoryListResponseDto,
+    message: 'Get watch history successfully',
+  })
+  @ApplyApiErrorsResponse(ERROR_DEFINITIONS, [
+    'HEADER_MISSING',
+    'INVALID_UUID',
+    'VALIDATION_ERROR',
+  ])
+  @Roles('USER', 'ADMIN')
   @Get()
-  async getWatchHistory() {
+  async getWatchHistory(@Query() getWatchHistoryDto: GetWatchHistoryDto) {
     const userId = this.clsService.get('userId');
 
     if (!userId) {
       throw new AppError('HEADER_MISSING', 'User ID is missing from request');
     }
+
+    const result = await this.getWatchHistoryUseCase.execute({
+      userId,
+      limit: getWatchHistoryDto.limit,
+      page: getWatchHistoryDto.page,
+    });
+
+    if (result.isErr()) throw result.error;
+
+    return WatchHistoryMapper.toPaginationDto(result.value);
   }
 }

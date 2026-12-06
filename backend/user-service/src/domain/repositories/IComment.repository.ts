@@ -6,7 +6,12 @@ export const COMMENT_REPOSITORY = 'ICommentRepository';
 export interface ICommentRepository {
   findById(id: CommentId): Promise<Comment | null>;
 
-  getRootComment(episodeId: string, limit: number): Promise<Comment[]>;
+  getRootComment(
+    episodeId: string,
+    limit: number,
+    sort: 'newest' | 'oldest',
+    cursor?: string,
+  ): Promise<Comment[]>;
   getReplyComment(commentId: CommentId, limit: number): Promise<Comment[]>;
 
   countParentId(parentId: string): Promise<number | null>;

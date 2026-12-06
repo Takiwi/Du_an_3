@@ -1015,22 +1015,55 @@
     },
     "/api/v1/comment/episode/{episodeId}": {
       "get": {
-        "description": "Danh sách các bình luận cấp cao nhất của tập phim (công khai)",
+        "description": "Danh sách các bình luận cấp cao nhất của tập phim (công khai, hỗ trợ cursor pagination và sắp xếp)",
         "operationId": "CommentController_getRootComment",
         "parameters": [
           {
             "name": "limit",
-            "required": true,
+            "required": false,
             "in": "query",
+            "description": "Số lượng bình luận gốc mỗi lần tải",
             "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 10,
+              "example": 10,
               "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Con trỏ UUID của bình luận cuối cùng ở trang trước",
+            "schema": {
+              "format": "uuid",
+              "example": "123e4567-e89b-12d3-a456-426614174000",
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "Thứ tự sắp xếp bình luận theo thời gian tạo",
+            "schema": {
+              "default": "newest",
+              "example": "newest",
+              "type": "string",
+              "enum": [
+                "newest",
+                "oldest"
+              ]
             }
           },
           {
             "name": "episodeId",
             "required": true,
             "in": "path",
+            "description": "ID của tập phim (Episode UUID v4)",
             "schema": {
+              "example": "123e4567-e89b-12d3-a456-426614174000",
               "type": "string"
             }
           }
@@ -1056,6 +1089,51 @@
                         }
                       }
                     }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The identifier has an invalid UUID format\n\nValidation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "VALIDATION_ERROR"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Information verification false"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ValidationDetailDto"
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta",
+                    "details"
                   ]
                 }
               }
@@ -1286,6 +1364,51 @@
                         }
                       }
                     }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The identifier has an invalid UUID format\n\nValidation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "VALIDATION_ERROR"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Information verification false"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ValidationDetailDto"
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta",
+                    "details"
                   ]
                 }
               }
@@ -2430,6 +2553,194 @@
         "tags": [
           "Watch History"
         ]
+      },
+      "get": {
+        "description": "Lấy danh sách lịch sử xem phim có phân trang của người dùng hiện tại, sắp xếp theo thời gian xem gần nhất",
+        "operationId": "WatchHistoryController_getWatchHistory",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Số trang cần lấy",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Số lượng mục trên một trang",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10,
+              "example": 10,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/WatchHistoryListResponseDto"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "Get watch history successfully"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The identifier has an invalid UUID format\n\nValidation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "VALIDATION_ERROR"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Information verification false"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ValidationDetailDto"
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta",
+                    "details"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "User ID or required headers are missing from request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "HEADER_MISSING"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Authentication header missing"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "INTERNAL_SERVER_ERROR"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Lấy danh sách lịch sử xem phim",
+        "tags": [
+          "Watch History"
+        ]
       }
     }
   },
@@ -2829,6 +3140,89 @@
         "required": [
           "progressSeconds",
           "lastWatchAt"
+        ]
+      },
+      "WatchHistoryItemResponseDto": {
+        "type": "object",
+        "properties": {
+          "episodeId": {
+            "type": "string",
+            "description": "ID của tập phim",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "episodeTitle": {
+            "type": "string",
+            "nullable": true,
+            "description": "Tiêu đề tập phim",
+            "example": "Tập 1: Khởi đầu mới"
+          },
+          "episodeNumber": {
+            "type": "number",
+            "description": "Số thứ tự của tập phim",
+            "example": 1
+          },
+          "thumbnail": {
+            "type": "string",
+            "nullable": true,
+            "description": "URL hoặc ID ảnh thumbnail của tập phim",
+            "example": null
+          },
+          "duration": {
+            "type": "number",
+            "description": "Tổng thời lượng tập phim (tính bằng giây)",
+            "example": 1440
+          },
+          "progressSeconds": {
+            "type": "number",
+            "description": "Thời điểm đã xem dở (tính bằng giây)",
+            "example": 320
+          },
+          "completed": {
+            "type": "boolean",
+            "description": "Đã xem hoàn tất tập phim hay chưa",
+            "example": false
+          },
+          "lastWatchAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "Thời điểm xem gần nhất",
+            "example": "2026-12-05T15:00:00.000Z"
+          }
+        },
+        "required": [
+          "episodeId",
+          "episodeTitle",
+          "episodeNumber",
+          "thumbnail",
+          "duration",
+          "progressSeconds",
+          "completed",
+          "lastWatchAt"
+        ]
+      },
+      "WatchHistoryListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "Danh sách lịch sử xem phim của người dùng",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WatchHistoryItemResponseDto"
+            }
+          },
+          "pagination": {
+            "description": "Thông tin phân trang",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaginationDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "pagination"
         ]
       }
     }

@@ -15,11 +15,16 @@ export async function buildCommentsWithAuthors(
     };
   }
 
-  const userIds = [...new Set(comments.map((comment) => comment.getUserId()))];
+  const hasMore = comments.length > limit;
+  const pagedComments = hasMore ? comments.slice(0, limit) : comments;
+
+  const userIds = [
+    ...new Set(pagedComments.map((comment) => comment.getUserId())),
+  ];
   const profiles = await userClient.findManyByIds(userIds);
   const profileMap = new Map(profiles.map((profile) => [profile.id, profile]));
 
-  const items: CommentInfo[] = comments.map((comment) => {
+  const items: CommentInfo[] = pagedComments.map((comment) => {
     const author = profileMap.get(comment.getUserId());
 
     return {
@@ -37,7 +42,9 @@ export async function buildCommentsWithAuthors(
 
   return {
     items,
-    nextCursor: comments.at(-1)?.getId().toString() ?? null,
-    hasMore: comments.length === limit,
+    nextCursor: hasMore
+      ? (pagedComments.at(-1)?.getId().toString() ?? null)
+      : null,
+    hasMore,
   };
 }

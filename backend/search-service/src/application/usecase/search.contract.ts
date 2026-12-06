@@ -28,4 +28,5 @@ export type AnimeSearchInput = Partial<
 > & {
   limit?: number;
   page?: number;
+  sort?: 'newest' | 'oldest' | 'popular' | 'rating';
 };

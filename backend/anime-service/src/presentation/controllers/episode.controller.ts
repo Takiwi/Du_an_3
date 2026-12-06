@@ -62,6 +62,9 @@ export class EpisodeController {
   @ApplyApiErrorsResponse(ERROR_DEFINITIONS, [
     'INVALID_UUID',
     'ANIME_NOT_FOUND',
+    'INVALID_PAGE',
+    'INVALID_LIMIT',
+    'VALIDATION_ERROR',
   ])
   @PublicRoute()
   @Get()

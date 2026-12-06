@@ -1,3 +1,4 @@
+import { EpisodeSnapshot } from '@domain/entities/episodeSnapshot/episodeSnapshot.entity';
 import { WatchHistory } from '@domain/entities/watchHistory/watchHistory.entity';
 import {
   GetWatchHistory,
@@ -19,14 +20,38 @@ export class WatchHistoryRepository implements IWatchHistoryRepository {
 
   async getAll(
     userId: UserId,
-    page?: number,
-    limit?: number,
+    page: number = 1,
+    limit: number = 10,
   ): Promise<GetWatchHistory> {
+    const defaultPage = page && page > 0 ? page : 1;
+    const defaultLimit = limit && limit > 0 ? limit : 10;
     const where: Prisma.WatchHistoryWhereInput = {
       userId: userId.toString(),
     };
 
-    const 
+    const skip = (defaultPage - 1) * defaultLimit;
+
+    const [items, total] = await Promise.all([
+      this.client.watchHistory.findMany({
+        where,
+        include: { episode: true },
+        skip,
+        take: defaultLimit,
+        orderBy: [{ lastWatchAt: 'desc' }, { updatedAt: 'desc' }],
+      }),
+      this.client.watchHistory.count({ where }),
+    ]);
+
+    return {
+      items: items.map((item) => ({
+        history: WatchHistory.reconstitute(item),
+        episode: EpisodeSnapshot.reconstitute({
+          ...item.episode,
+          episodeNumber: item.episode.episodeNumber.toNumber(),
+        }),
+      })),
+      total,
+    };
   }
 
   async deleteAllWatchHistory(userId: UserId): Promise<number> {

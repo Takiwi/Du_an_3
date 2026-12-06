@@ -16,13 +16,22 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiParam,
+  ApiTags,
+} from '@nestjs/swagger';
 import {
   ApiCommonErrors,
   ApiSuccessResponse,
   ApplyApiErrorsResponse,
 } from '@packages/api-docs';
-import { Roles, RoleAndPermissionGuard } from '@packages/authorization';
+import {
+  PublicRoute,
+  Roles,
+  RoleAndPermissionGuard,
+} from '@packages/authorization';
 import { AppError } from '@packages/pattern';
 import { ClsService } from '@packages/request-context';
 import { CreateCommentDto } from '@presentation/dto/requests/createComment.dto';
@@ -31,6 +40,7 @@ import { UpdateCommentDto } from '@presentation/dto/requests/updateComment.dto';
 import { CommentResponseDto } from '@presentation/dto/responses/commentResponse.dto';
 import { CommentMapper } from '@presentation/mappers/comment.mapper';
 import { ERROR_DEFINITIONS } from '../configs/error.config';
+import { GetRootCommentDto } from '@presentation/dto/requests/getRootComment.dto';
 
 @ApiTags('Comment')
 @ApiCommonErrors()
@@ -142,21 +152,36 @@ export class CommentController {
   @ApiOperation({
     summary: 'Lấy danh sách bình luận gốc của tập phim',
     description:
-      'Danh sách các bình luận cấp cao nhất của tập phim (công khai)',
+      'Danh sách các bình luận cấp cao nhất của tập phim (công khai, hỗ trợ cursor pagination và sắp xếp)',
+  })
+  @ApiParam({
+    name: 'episodeId',
+    description: 'ID của tập phim (Episode UUID v4)',
+    example: '123e4567-e89b-12d3-a456-426614174000',
   })
   @ApiSuccessResponse({
     status: 200,
     model: CommentResponseDto,
     message: 'Get root comments successfully',
   })
+  @ApplyApiErrorsResponse(ERROR_DEFINITIONS, [
+    'INVALID_UUID',
+    'VALIDATION_ERROR',
+  ])
+  @PublicRoute()
   @Get('episode/:episodeId')
   async getRootComment(
-    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
+    @Query() getRootCommentDto: GetRootCommentDto,
     @Param('episodeId') episodeId: string,
   ) {
-    const result = await this.getRootCommentUseCase.execute(episodeId, limit);
+    const result = await this.getRootCommentUseCase.execute(
+      episodeId,
+      getRootCommentDto,
+    );
 
-    return CommentMapper.toResponseDto(result);
+    if (result.isErr()) throw result.error;
+
+    return CommentMapper.toResponseDto(result.value);
   }
 
   @ApiOperation({

@@ -49,7 +49,9 @@ export class BookmarkController {
   })
   @ApplyApiErrorsResponse(ERROR_DEFINITIONS, [
     'HEADER_MISSING',
+    'INVALID_UUID',
     'USER_NOT_FOUND',
+    'VALIDATION_ERROR',
   ])
   @Roles('USER', 'ADMIN')
   @Get()

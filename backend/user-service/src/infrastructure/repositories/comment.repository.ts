@@ -12,11 +12,22 @@ export class CommentRepository implements ICommentRepository {
     private readonly prismaTransaction: PrismaTransaction,
   ) {}
 
-  async getRootComment(episodeId: string, limit: number): Promise<Comment[]> {
+  async getRootComment(
+    episodeId: string,
+    limit: number,
+    sort: 'newest' | 'oldest',
+    cursor?: string,
+  ): Promise<Comment[]> {
+    const RESULT_SORT = {
+      newest: [{ createdAt: 'desc' as const }, { id: 'desc' as const }],
+      oldest: [{ createdAt: 'asc' as const }, { id: 'asc' as const }],
+    };
+
     const results = await this.client.comment.findMany({
       where: { episodeId, parentId: null },
-      orderBy: { createdAt: 'desc' },
-      take: limit,
+      ...(cursor && { skip: 1, cursor: { id: cursor } }),
+      orderBy: RESULT_SORT[sort] ?? RESULT_SORT.newest,
+      take: limit + 1,
     });
 
     return results ? results.map((result) => Comment.reconstitute(result)) : [];
@@ -28,8 +39,8 @@ export class CommentRepository implements ICommentRepository {
   ): Promise<Comment[]> {
     const results = await this.client.comment.findMany({
       where: { parentId: commentId.toString() },
-      orderBy: { createdAt: 'asc' },
-      take: limit,
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      take: limit + 1,
     });
 
     return results ? results.map((result) => Comment.reconstitute(result)) : [];

@@ -193,6 +193,11 @@ export class AnimeController {
     model: AnimeListResponseDto,
     message: 'Get anime list successfully',
   })
+  @ApplyApiErrorsResponse(ERROR_DEFINITIONS, [
+    'INVALID_PAGE',
+    'INVALID_LIMIT',
+    'VALIDATION_ERROR',
+  ])
   @PublicRoute()
   @Get()
   async animeList(@Query() animeListDto: AnimeListDto) {

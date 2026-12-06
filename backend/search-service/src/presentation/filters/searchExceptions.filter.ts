@@ -13,6 +13,8 @@ import {
   ValidationErrorResponseDto,
 } from '@packages/api-docs';
 import { type ILogger, LOGGER_TOKEN } from '@packages/logging';
+import { AppError } from '@packages/pattern';
+import { ERROR_DEFINITIONS } from '../configs/error.config';
 import { ValidationFieldException } from '../errors/validationField.error';
 
 @Injectable()
@@ -32,6 +34,24 @@ export class SearchExceptionFilter implements ExceptionFilter {
     const request = host.switchToHttp().getRequest<Request>();
     const requestId = this.clsService.get('requestId') ?? '';
     const timestamp = new Date().toISOString();
+
+    if (exception instanceof AppError) {
+      const code = exception.code as keyof typeof ERROR_DEFINITIONS;
+      const definition = ERROR_DEFINITIONS[code];
+      const status = definition?.status ?? 400;
+      const finalMessage = definition?.message ?? exception.message;
+
+      const result = new ApiErrorResponseDto(exception.code, finalMessage, {
+        requestId,
+        timestamp,
+      });
+
+      this.logger.error(
+        `[${request.method}] ${request.url} - ${exception.code} - ${exception.message}`,
+      );
+
+      return response.status(status).json(result);
+    }
 
     if (exception instanceof ValidationFieldException) {
       const status = exception.getStatus();

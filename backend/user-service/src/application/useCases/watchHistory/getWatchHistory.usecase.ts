@@ -1,13 +1,13 @@
 import {
   type IWatchHistoryRepository,
   WATCH_HISTORY_REPOSITORY,
+  WatchHistoryWithEpisode,
 } from '@domain/repositories/IWatchHistory.repository';
 import { UserId } from '@domain/value-objects/userId.vo';
 import { Inject, Injectable } from '@nestjs/common';
 import { err, ok, Result } from 'neverthrow';
 import { GetWatchHistoryInput } from './watchHistory.contract';
 import { AppError } from '@packages/pattern';
-import { WatchHistory } from '@domain/entities/watchHistory/watchHistory.entity';
 import { GetListOutput } from '@packages/api-docs';
 
 @Injectable()
@@ -19,14 +19,15 @@ export class GetWatchHistoryUseCase {
 
   async execute(
     input: GetWatchHistoryInput,
-  ): Promise<Result<GetListOutput<WatchHistory>, AppError>> {
+  ): Promise<Result<GetListOutput<WatchHistoryWithEpisode>, AppError>> {
     // 1.check id
     const userId = UserId.create(input.userId);
     if (userId.isErr()) return err(userId.error);
 
     // 2. create default pagination
-    const defaultPage = input.page ?? 1;
-    const defaultLimit = input.limit ?? 10;
+    const defaultPage = input.page && input.page > 0 ? Number(input.page) : 1;
+    const defaultLimit =
+      input.limit && input.limit > 0 ? Number(input.limit) : 10;
 
     // 3. get all watch history
     const watchHistory = await this.watchHistoryRepository.getAll(
@@ -36,7 +37,7 @@ export class GetWatchHistoryUseCase {
     );
 
     return ok({
-      items: watchHistory.item,
+      items: watchHistory.items,
       pagination: {
         limit: defaultLimit,
         page: defaultPage,

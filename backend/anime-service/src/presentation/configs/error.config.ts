@@ -115,6 +115,18 @@ export const ERROR_DEFINITIONS: Record<
     message: 'Anime rating not found',
     description: 'No existing rating found for this user and anime',
   },
+  INVALID_PAGE: {
+    code: ErrorCode.INVALID_PAGE,
+    status: HttpStatus.BAD_REQUEST,
+    message: 'Invalid page number',
+    description: 'Page number must be a non-negative integer',
+  },
+  INVALID_LIMIT: {
+    code: ErrorCode.INVALID_LIMIT,
+    status: HttpStatus.BAD_REQUEST,
+    message: 'Invalid limit number',
+    description: 'Limit number must be a positive integer',
+  },
   ANIME_NOT_FOUND: {
     code: ErrorCode.ANIME_NOT_FOUND,
     status: HttpStatus.NOT_FOUND,

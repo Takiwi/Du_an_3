@@ -68,6 +68,7 @@ import { WatchHistoryScheduler } from '@infrastructure/schedulers/watchHistory.s
 import { DeleteAllHistoryUseCase } from '@application/useCases/watchHistory/deleteAllHistory.usecase';
 import { USER_CLIENT } from '@application/ports/IUserClient.port';
 import { UserClient } from '@infrastructure/services/userClient.service';
+import { GetWatchHistoryUseCase } from '@application/useCases/watchHistory/getWatchHistory.usecase';
 
 @Module({
   imports: [
@@ -154,6 +155,7 @@ import { UserClient } from '@infrastructure/services/userClient.service';
     HandleWatchHistory,
     WatchHistoryScheduler,
     DeleteAllHistoryUseCase,
+    GetWatchHistoryUseCase,
   ],
 })
 export class AppModule implements NestModule {

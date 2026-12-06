@@ -3,6 +3,7 @@ import { Transform, Type } from 'class-transformer';
 import {
   IsArray,
   IsEnum,
+  IsIn,
   IsInt,
   IsOptional,
   IsString,
@@ -137,4 +138,16 @@ export class AnimeSearchQueryDto implements AnimeSearchInput {
   @Min(1)
   @Max(100)
   limit?: number;
+
+  @ApiPropertyOptional({
+    enum: ['newest', 'oldest', 'popular', 'rating'],
+    default: 'newest',
+    description: 'Tiêu chí sắp xếp kết quả tìm kiếm',
+    example: 'newest',
+  })
+  @IsOptional()
+  @IsIn(['newest', 'oldest', 'popular', 'rating'], {
+    message: 'Sort must be newest, oldest, popular, or rating',
+  })
+  sort?: 'newest' | 'oldest' | 'popular' | 'rating';
 }

@@ -28,3 +28,9 @@ export type GetCommentOutput = {
   nextCursor: string | null;
   hasMore: boolean;
 };
+
+export type GetCommentInput = {
+  limit?: number;
+  cursor?: string;
+  sort?: 'newest' | 'oldest';
+};

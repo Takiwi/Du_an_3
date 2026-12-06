@@ -25,6 +25,15 @@ interface AnimeDocumentSource {
 @Injectable()
 export class AnimeSearchService implements OnModuleInit, ISearch {
   private index!: string;
+  private RESULT_SORT: Record<
+    AnimeSearchQuery['sort'],
+    Record<string, 'asc' | 'desc'>[]
+  > = {
+    newest: [{ releaseDate: 'desc' }, { id: 'desc' }],
+    oldest: [{ releaseDate: 'asc' }, { id: 'asc' }],
+    popular: [{ views: 'desc' }, { id: 'desc' }],
+    rating: [{ rating: 'desc' }, { id: 'desc' }],
+  };
 
   constructor(
     @Inject('ELASTICSEARCH_CLIENT')
@@ -96,7 +105,7 @@ export class AnimeSearchService implements OnModuleInit, ISearch {
           filter: filters,
         },
       },
-      sort: [{ releaseDate: 'desc' }],
+      sort: this.RESULT_SORT[query.sort] ?? this.RESULT_SORT.newest,
     });
 
     const total =

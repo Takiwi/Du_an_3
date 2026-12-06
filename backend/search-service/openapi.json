@@ -3,7 +3,7 @@
   "paths": {
     "/api/v1/anime/search": {
       "get": {
-        "description": "Tìm kiếm và lọc danh sách anime theo từ khóa, tác giả, studio, mùa, thể loại, trạng thái và định dạng thông qua Elasticsearch",
+        "description": "Tìm kiếm, lọc và sắp xếp danh sách anime theo từ khóa, tác giả, studio, mùa, năm, thể loại, trạng thái và định dạng thông qua Elasticsearch",
         "operationId": "AnimeSearchController_search",
         "parameters": [
           {
@@ -144,6 +144,23 @@
               "example": 10,
               "type": "number"
             }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "Tiêu chí sắp xếp kết quả tìm kiếm",
+            "schema": {
+              "default": "newest",
+              "example": "newest",
+              "type": "string",
+              "enum": [
+                "newest",
+                "oldest",
+                "popular",
+                "rating"
+              ]
+            }
           }
         ],
         "responses": {
@@ -167,6 +184,51 @@
                         }
                       }
                     }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Page number must be a positive integer\n\nLimit number must be a positive integer\n\nRelease year must be an integer greater than or equal to 1900\n\nThe request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "VALIDATION_ERROR"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Validation failed"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ValidationDetailDto"
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta",
+                    "details"
                   ]
                 }
               }

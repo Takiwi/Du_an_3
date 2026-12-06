@@ -879,6 +879,51 @@
               }
             }
           },
+          "400": {
+            "description": "Page number must be a non-negative integer\n\nLimit number must be a positive integer\n\nThe request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "VALIDATION_ERROR"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Validation failed"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ValidationDetailDto"
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta",
+                    "details"
+                  ]
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -994,7 +1039,7 @@
             }
           },
           "400": {
-            "description": "The identifier has an invalid UUID format",
+            "description": "The identifier has an invalid UUID format\n\nPage number must be a non-negative integer\n\nLimit number must be a positive integer\n\nThe request validation failed",
             "content": {
               "application/json": {
                 "schema": {
@@ -1010,14 +1055,20 @@
                     },
                     "code": {
                       "type": "string",
-                      "example": "INVALID_UUID"
+                      "example": "VALIDATION_ERROR"
                     },
                     "message": {
                       "type": "string",
-                      "example": "Invalid identifier"
+                      "example": "Validation failed"
                     },
                     "meta": {
                       "$ref": "#/components/schemas/MetaDto"
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ValidationDetailDto"
+                      }
                     }
                   },
                   "required": [
@@ -1025,7 +1076,8 @@
                     "isOperational",
                     "code",
                     "message",
-                    "meta"
+                    "meta",
+                    "details"
                   ]
                 }
               }
@@ -3149,6 +3201,44 @@
                         }
                       }
                     }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Page number must be a non-negative integer\n\nLimit number must be a positive integer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "INVALID_LIMIT"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Invalid limit number"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
                   ]
                 }
               }

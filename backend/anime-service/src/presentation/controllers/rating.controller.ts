@@ -59,6 +59,7 @@ export class RatingController {
     model: AnimeListResponseDto,
     message: 'Get anime ranking list successfully',
   })
+  @ApplyApiErrorsResponse(ERROR_DEFINITIONS, ['INVALID_PAGE', 'INVALID_LIMIT'])
   @ApiQuery({
     name: 'limit',
     required: false,
