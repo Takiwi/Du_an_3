@@ -5,7 +5,7 @@ model Bookmark {
     createdAt DateTime @default(now())
 
     user User @relation(fields: [userId] ,references: [id], onDelete: Cascade)
-    anime AnimeSnapshot @relation(fields: [animeId], references: [id])
+    anime AnimeSnapshot @relation(fields: [animeId], references: [id], onDelete: Cascade)
 
     @@unique([userId, animeId])
     @@map("Bookmark")

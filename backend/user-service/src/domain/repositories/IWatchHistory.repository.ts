@@ -23,6 +23,12 @@ export interface IWatchHistoryRepository {
     episodeId: EpisodeId,
   ): Promise<WatchHistory | null>;
 
+  findEpisodeIdsByUserId(userId: UserId): Promise<string[]>;
+
+  findUserEpisodePairsByEpisodeIds(
+    episodeIds: EpisodeId[],
+  ): Promise<Array<{ userId: string; episodeId: string }>>;
+
   insertOrUpdateWatchHistory(watchHistory: WatchHistory[]): Promise<void>;
 
   deleteWatchHistory(userId: UserId, episodeId: EpisodeId): Promise<number>;

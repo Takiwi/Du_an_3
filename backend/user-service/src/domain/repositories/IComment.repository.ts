@@ -23,5 +23,5 @@ export interface ICommentRepository {
 
   deleteComment(commentId: CommentId): Promise<void>;
 
-  deleteByEpisodeId(episodeId: EpisodeId): Promise<number>;
+  deleteByEpisodeId(episodeIds: EpisodeId[]): Promise<number>;
 }

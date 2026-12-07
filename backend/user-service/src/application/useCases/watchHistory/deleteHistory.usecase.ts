@@ -37,16 +37,12 @@ export class DeleteHistoryUseCase {
     const normalizedEpisodeId = episodeResult.value.toString();
     const watchKey = `watch:${normalizedUserId}:${normalizedEpisodeId}`;
     const watchDirtyKey = 'watch:dirty';
-    const userHistoryKey = `watch:user:${normalizedUserId}`;
-    const episodeHistoryKey = `watch:episode:${normalizedEpisodeId}`;
 
     const deletedWatchCacheCount = await this.cacheData.removeCacheData([
       watchKey,
     ]);
 
     await this.cacheData.removeSadd(watchDirtyKey, [watchKey]);
-    await this.cacheData.removeSadd(userHistoryKey, [normalizedEpisodeId]);
-    await this.cacheData.removeSadd(episodeHistoryKey, [normalizedUserId]);
 
     // 4. delete watch history
     const deletedDbCount = await this.watchHistoryRepository.deleteWatchHistory(

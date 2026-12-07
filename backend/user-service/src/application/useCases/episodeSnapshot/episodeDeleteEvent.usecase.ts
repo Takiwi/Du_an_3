@@ -1,11 +1,8 @@
 import {
-  CACHE_DATA,
-  type ICacheData,
-} from '@application/ports/ICacheData.port';
-import {
   type IUnitOfWork,
   TRANSACTION_ROLLBACK_ERROR,
 } from '@application/ports/IUnitOfWork.port';
+import { DeleteCacheDataUseCase } from '@application/useCases/common/deleteCacheData.usecase';
 import {
   COMMENT_REPOSITORY,
   type ICommentRepository,
@@ -27,18 +24,21 @@ export class EpisodeEventDeleteUseCase {
     private readonly commentRepository: ICommentRepository,
     @Inject(TRANSACTION_ROLLBACK_ERROR)
     private readonly unitOfWork: IUnitOfWork,
-    @Inject(CACHE_DATA) private readonly cacheData: ICacheData,
+    private readonly deleteCacheDataUseCase: DeleteCacheDataUseCase,
     @Inject(LOGGER_TOKEN) private readonly logger: ILogger,
   ) {}
 
   async execute(episodeId: string): Promise<void> {
-    // 1. delete episode
     const id = EpisodeId.reconstitute(episodeId);
 
+    // 1. Collect watch cache targets before cascade delete removes WatchHistory rows
+    const cacheTargets =
+      await this.deleteCacheDataUseCase.collectEpisodeCacheTargets([episodeId]);
+
+    // 2. Delete episode snapshot and comments in transaction
     const result = await this.unitOfWork.runInTransaction(async () => {
       const episode = await this.episodeRepository.deleteEpisode(id);
-
-      const comments = await this.commentRepository.deleteByEpisodeId(id);
+      const comments = await this.commentRepository.deleteByEpisodeId([id]);
 
       return {
         episode,
@@ -46,27 +46,11 @@ export class EpisodeEventDeleteUseCase {
       };
     });
 
-    // 2. create key
-    const episodeKey = `episode:${episodeId}`;
-    const watchDirtyKey = `watch:dirty`;
-    const episodeHistoryKey = `watch:episode:${episodeId}`;
-
-    // 3. get userId and delete all cache
-    const userIds = await this.cacheData.getSadd(episodeHistoryKey);
-
-    if (userIds && userIds.length > 0) {
-      await Promise.all(
-        userIds.map((uid) =>
-          this.cacheData.removeSadd(`watch:user:${uid}`, [episodeId]),
-        ),
-      );
-
-      const watchKeys = userIds.map((uid) => `watch:${uid}:${episodeId}`);
-      await this.cacheData.removeCacheData(watchKeys);
-      await this.cacheData.removeSadd(watchDirtyKey, watchKeys);
-    }
-
-    await this.cacheData.removeCacheData([episodeKey, episodeHistoryKey]);
+    // 3. Delete episode and watch cache after transaction commits
+    await this.deleteCacheDataUseCase.execute(
+      cacheTargets.episodeIds,
+      cacheTargets.watchKeys,
+    );
 
     this.logger.info(
       `Number of deleted records: episode(${result.episode}), comment(${result.comments})`,

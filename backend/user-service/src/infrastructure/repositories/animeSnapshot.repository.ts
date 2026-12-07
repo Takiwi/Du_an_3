@@ -12,6 +12,14 @@ export class AnimeSnapshotRepository implements IAnimeSnapshotRepository {
     private readonly prismaTransaction: PrismaTransaction,
   ) {}
 
+  async deleteAnime(animeId: AnimeId): Promise<number> {
+    const result = await this.client.animeSnapshot.deleteMany({
+      where: { id: animeId.toString() },
+    });
+
+    return result.count;
+  }
+
   async findById(animeId: AnimeId): Promise<AnimeSnapshot | null> {
     const result = await this.client.animeSnapshot.findUnique({
       where: { id: animeId.toString() },

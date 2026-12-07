@@ -61,8 +61,6 @@ export class WatchProgressCache {
     const episodeKey = `episode:${episodeId.toString()}`;
     const watchKey = `watch:${userId.toString()}:${episodeId.toString()}`;
     const watchDirtyKey = 'watch:dirty';
-    const userHistoryKey = `watch:user:${userId.toString()}`;
-    const episodeHistoryKey = `watch:episode:${episodeId.toString()}`;
     const episodeTtl = this.cacheData.getEpisodeTtl();
     const watchTtl = this.cacheData.getWatchCacheTtl();
 
@@ -104,7 +102,7 @@ export class WatchProgressCache {
       );
     }
 
-    // 4. Write new progress to Redis and mark key as dirty for batch flush and add user history
+    // 4. Write new progress to Redis and mark key as dirty for batch flush
     const payload = this.payloadMapper.toCacheValue(
       {
         userId: userId.toString(),
@@ -120,16 +118,6 @@ export class WatchProgressCache {
 
     await this.cacheData.setCacheData(watchKey, payload.value, watchTtl);
     await this.cacheData.setSadd(watchDirtyKey, watchKey);
-    await this.cacheData.setSadd(
-      userHistoryKey,
-      episodeId.toString(),
-      watchTtl,
-    );
-    await this.cacheData.setSadd(
-      episodeHistoryKey,
-      userId.toString(),
-      watchTtl,
-    );
 
     return ok();
   }

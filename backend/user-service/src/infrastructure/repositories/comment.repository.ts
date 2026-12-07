@@ -13,17 +13,17 @@ export class CommentRepository implements ICommentRepository {
     private readonly prismaTransaction: PrismaTransaction,
   ) {}
 
-  async deleteByEpisodeId(episodeId: EpisodeId): Promise<number> {
-    const epId = episodeId.toString();
+  async deleteByEpisodeId(episodeIds: EpisodeId[]): Promise<number> {
+    const epIds = episodeIds.map((id) => id.toString());
 
     // Clear parentId first so self-referencing FK never fails on batch delete
     await this.client.comment.updateMany({
-      where: { episodeId: epId, parentId: { not: null } },
+      where: { episodeId: { in: epIds }, parentId: { not: null } },
       data: { parentId: null },
     });
 
     const result = await this.client.comment.deleteMany({
-      where: { episodeId: epId },
+      where: { episodeId: { in: epIds } },
     });
 
     return result.count;

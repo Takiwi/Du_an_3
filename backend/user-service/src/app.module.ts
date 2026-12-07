@@ -57,7 +57,7 @@ import { WatchProgressCache } from '@application/useCases/watchHistory/watchProg
 import { DeleteHistoryUseCase } from '@application/useCases/watchHistory/deleteHistory.usecase';
 import { HandleWatchHistory } from '@application/useCases/watchHistory/handleWatchHistory.usecase';
 import { CACHE_DATA } from '@application/ports/ICacheData.port';
-import { WatchHistoryCacheService } from '@infrastructure/services/watchProgressCache.service';
+import { CacheService } from '@infrastructure/services/cache.service';
 import { PAYLOAD_MAPPER } from '@application/ports/IPayloadMapper.port';
 import { PayloadMapper } from '@infrastructure/mappers/payload.mapper';
 import { WatchHistoryScheduler } from '@infrastructure/schedulers/watchHistory.scheduler';
@@ -71,6 +71,9 @@ import { GetProfileUseCase } from '@application/useCases/profile/getProfile.usec
 import { UpdateProfileUseCase } from '@application/useCases/profile/updateProfile.usecase';
 import { CreateProfileUseCase } from '@application/useCases/profile/createProfile.usecase';
 import { EpisodeEventDeleteUseCase } from '@application/useCases/episodeSnapshot/episodeDeleteEvent.usecase';
+import { AnimeDeleteEventUseCase } from '@application/useCases/animeSnapshot/animeDeleteEvent.usecase';
+import { DeleteCacheDataUseCase } from '@application/useCases/common/deleteCacheData.usecase';
+import { AnimeEventController } from '@presentation/controllers/animeEvent.controller';
 
 @Module({
   imports: [
@@ -110,9 +113,10 @@ import { EpisodeEventDeleteUseCase } from '@application/useCases/episodeSnapshot
     BookmarkController,
     WatchHistoryController,
     EpisodeEventController,
+    AnimeEventController,
   ],
   providers: [
-    { provide: CACHE_DATA, useClass: WatchHistoryCacheService },
+    { provide: CACHE_DATA, useClass: CacheService },
     { provide: PAYLOAD_MAPPER, useClass: PayloadMapper },
     {
       provide: EPISODE_SNAPSHOT_REPOSITORY,
@@ -160,6 +164,8 @@ import { EpisodeEventDeleteUseCase } from '@application/useCases/episodeSnapshot
     DeleteAllHistoryUseCase,
     GetWatchHistoryUseCase,
     EpisodeEventDeleteUseCase,
+    AnimeDeleteEventUseCase,
+    DeleteCacheDataUseCase,
   ],
 })
 export class AppModule implements NestModule {

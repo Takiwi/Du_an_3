@@ -1,5 +1,6 @@
 model EpisodeSnapshot {
     id String @id
+    animeId String
     title String?
     episodeNumber Decimal
     thumbnail String?
@@ -7,6 +8,8 @@ model EpisodeSnapshot {
     duration Int
 
     watchHistory WatchHistory[]
+
+    @@index([animeId])
 
     @@map("EpisodeSnapshot")
 }

@@ -30,9 +30,10 @@ message FindByEpisodeIdResponse {
 
 message EpisodesSnapshot {
     string id = 1;
-    optional string title = 2;
-    float episode_number = 3;
-    int32 duration = 4;
-    optional string thumbnail = 5;
-    google.protobuf.Timestamp update_at = 6;
+    string anime_id = 2;
+    optional string title = 3;
+    float episode_number = 4;
+    int32 duration = 5;
+    optional string thumbnail = 6;
+    google.protobuf.Timestamp update_at = 7;
 }

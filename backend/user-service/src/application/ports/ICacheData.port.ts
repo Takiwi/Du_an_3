@@ -21,7 +21,7 @@ export interface ICacheData {
     schema: z.ZodType<T>,
   ): Promise<Result<T | null, AppError>>;
 
-  getSadd(key: string): Promise<string[] | null>;
+  getSadd(key: string): Promise<string[]>;
 
   setSadd(key: string, value: string, ttl?: number): Promise<number>;
 

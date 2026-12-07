@@ -3,9 +3,11 @@ import { EpisodeId } from '@domain/value-objects/episodeId.vo';
 import { BaseEpisode } from './episodeSnapshot.contract';
 import { err, ok, Result } from 'neverthrow';
 import { AppError } from '@packages/pattern';
+import { AnimeId } from '@domain/value-objects/animeId.vo';
 
 export class EpisodeSnapshot {
   private readonly id: EpisodeId;
+  private animeId: AnimeId;
   private title: string | null;
   private thumbnail: AssetId | null;
   private updateAt: Date | null;
@@ -14,6 +16,7 @@ export class EpisodeSnapshot {
 
   private constructor(
     id: EpisodeId,
+    animeId: AnimeId,
     title: string | null,
     duration: number,
     episodeNumber: number,
@@ -21,6 +24,7 @@ export class EpisodeSnapshot {
     updateAt: Date | null,
   ) {
     this.id = id;
+    this.animeId = animeId;
     this.title = title;
     this.duration = duration;
     this.episodeNumber = episodeNumber;
@@ -29,8 +33,14 @@ export class EpisodeSnapshot {
   }
 
   static create(props: BaseEpisode): Result<EpisodeSnapshot, AppError> {
-    const id = EpisodeId.create(props.id);
-    if (id.isErr()) return err(id.error);
+    const combined = Result.combine([
+      EpisodeId.create(props.id),
+      AnimeId.create(props.animeId),
+    ]);
+
+    if (combined.isErr()) return err(combined.error);
+
+    const [episodeId, animeId] = combined.value;
 
     let thumbnail: AssetId | null = null;
     if (props.thumbnail) {
@@ -45,7 +55,8 @@ export class EpisodeSnapshot {
 
     return ok(
       new EpisodeSnapshot(
-        id.value,
+        episodeId,
+        animeId,
         props.title,
         props.duration,
         props.episodeNumber,
@@ -57,12 +68,14 @@ export class EpisodeSnapshot {
 
   static reconstitute(props: BaseEpisode) {
     const id = EpisodeId.reconstitute(props.id);
+    const animeId = AnimeId.reconstitute(props.animeId);
     const thumbnail = props.thumbnail
       ? AssetId.reconstitute(props.thumbnail)
       : null;
 
     return new EpisodeSnapshot(
       id,
+      animeId,
       props.title,
       props.duration,
       props.episodeNumber,
@@ -73,6 +86,10 @@ export class EpisodeSnapshot {
 
   getId() {
     return this.id;
+  }
+
+  getAnimeId() {
+    return this.animeId;
   }
 
   getTitle() {

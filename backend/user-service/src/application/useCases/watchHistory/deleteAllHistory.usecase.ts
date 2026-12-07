@@ -20,40 +20,39 @@ export class DeleteAllHistoryUseCase {
   ) {}
 
   async execute(userId: string): Promise<Result<void, AppError>> {
-    // 1. check userId
+    // 1. Validate userId
     const id = UserId.create(userId);
     if (id.isErr()) return err(id.error);
 
-    // 2. create keys
+    // 2. Gather watch keys from dirty set first, then DB, so concurrent scheduler flushes cannot slip through
     const userKeyId = id.value.toString();
     const watchDirtyKey = 'watch:dirty';
-    const userHistoryKey = `watch:user:${userKeyId}`;
+    const userWatchPrefix = `watch:${userKeyId}:`;
 
-    // 3. create watch key and episode history key
-    const episodeIds = (await this.cacheData.getSadd(userHistoryKey)) ?? [];
+    const dirtyKeys = (await this.cacheData.getSadd(watchDirtyKey)) ?? [];
+    const dirtyUserWatchKeys = dirtyKeys.filter((key) =>
+      key.startsWith(userWatchPrefix),
+    );
 
-    const watchKeys = episodeIds.map((epId) => `watch:${userKeyId}:${epId}`);
-    const episodeHistoryKey = episodeIds.map((id) => `watch:episode:${id}`);
+    const dbEpisodeIds =
+      await this.watchHistoryRepository.findEpisodeIdsByUserId(id.value);
 
-    // 4. delete all watch cache
+    const dbWatchKeys = dbEpisodeIds.map((epId) => `${userWatchPrefix}${epId}`);
+
+    const watchKeys = [...new Set([...dirtyUserWatchKeys, ...dbWatchKeys])];
+
+    // 3. Delete watch cache keys and remove from dirty set
     let deletedCacheCount = 0;
     if (watchKeys.length > 0) {
       deletedCacheCount = await this.cacheData.removeCacheData(watchKeys);
       await this.cacheData.removeSadd(watchDirtyKey, watchKeys);
     }
 
-    await this.cacheData.removeSadd(userHistoryKey);
-    await Promise.all(
-      episodeHistoryKey.map((key) =>
-        this.cacheData.removeSadd(key, [userKeyId]),
-      ),
-    );
-
-    // 5. delete watch history in database
-    const watchHistory =
+    // 4. Delete watch history records in database
+    const deletedDbCount =
       await this.watchHistoryRepository.deleteAllWatchHistory(id.value);
 
-    if (deletedCacheCount === 0 && watchHistory === 0) {
+    if (deletedCacheCount === 0 && deletedDbCount === 0) {
       return err(
         new AppError('WATCH_HISTORY_NOT_FOUND', `Watch history not found`),
       );

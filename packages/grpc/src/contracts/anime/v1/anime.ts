@@ -30,6 +30,7 @@ export interface FindByEpisodeIdResponse {
 
 export interface EpisodesSnapshot {
   id: string;
+  animeId: string;
   title?: string | undefined;
   episodeNumber: number;
   duration: number;
@@ -244,7 +245,7 @@ export const FindByEpisodeIdResponse: MessageFns<FindByEpisodeIdResponse> = {
 };
 
 function createBaseEpisodesSnapshot(): EpisodesSnapshot {
-  return { id: "", episodeNumber: 0, duration: 0, updateAt: undefined };
+  return { id: "", animeId: "", episodeNumber: 0, duration: 0, updateAt: undefined };
 }
 
 export const EpisodesSnapshot: MessageFns<EpisodesSnapshot> = {
@@ -252,20 +253,23 @@ export const EpisodesSnapshot: MessageFns<EpisodesSnapshot> = {
     if (message.id !== "") {
       writer.uint32(10).string(message.id);
     }
+    if (message.animeId !== "") {
+      writer.uint32(18).string(message.animeId);
+    }
     if (message.title !== undefined) {
-      writer.uint32(18).string(message.title);
+      writer.uint32(26).string(message.title);
     }
     if (message.episodeNumber !== 0) {
-      writer.uint32(29).float(message.episodeNumber);
+      writer.uint32(37).float(message.episodeNumber);
     }
     if (message.duration !== 0) {
-      writer.uint32(32).int32(message.duration);
+      writer.uint32(40).int32(message.duration);
     }
     if (message.thumbnail !== undefined) {
-      writer.uint32(42).string(message.thumbnail);
+      writer.uint32(50).string(message.thumbnail);
     }
     if (message.updateAt !== undefined) {
-      Timestamp.encode(message.updateAt, writer.uint32(50).fork()).join();
+      Timestamp.encode(message.updateAt, writer.uint32(58).fork()).join();
     }
     return writer;
   },
@@ -296,35 +300,43 @@ export const EpisodesSnapshot: MessageFns<EpisodesSnapshot> = {
               break;
             }
 
-            message.title = reader.string();
+            message.animeId = reader.string();
             continue;
           }
           case 3: {
-            if (tag !== 29) {
+            if (tag !== 26) {
+              break;
+            }
+
+            message.title = reader.string();
+            continue;
+          }
+          case 4: {
+            if (tag !== 37) {
               break;
             }
 
             message.episodeNumber = reader.float();
             continue;
           }
-          case 4: {
-            if (tag !== 32) {
+          case 5: {
+            if (tag !== 40) {
               break;
             }
 
             message.duration = reader.int32();
             continue;
           }
-          case 5: {
-            if (tag !== 42) {
+          case 6: {
+            if (tag !== 50) {
               break;
             }
 
             message.thumbnail = reader.string();
             continue;
           }
-          case 6: {
-            if (tag !== 50) {
+          case 7: {
+            if (tag !== 58) {
               break;
             }
 

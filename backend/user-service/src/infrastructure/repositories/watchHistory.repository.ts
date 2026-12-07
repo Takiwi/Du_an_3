@@ -62,6 +62,31 @@ export class WatchHistoryRepository implements IWatchHistoryRepository {
     };
   }
 
+  async findEpisodeIdsByUserId(userId: UserId): Promise<string[]> {
+    const results = await this.client.watchHistory.findMany({
+      where: { userId: userId.toString() },
+      select: { episodeId: true },
+    });
+
+    return results.map((item) => item.episodeId);
+  }
+
+  async findUserEpisodePairsByEpisodeIds(
+    episodeIds: EpisodeId[],
+  ): Promise<Array<{ userId: string; episodeId: string }>> {
+    if (episodeIds.length === 0) return [];
+
+    return await this.client.watchHistory.findMany({
+      where: {
+        episodeId: { in: episodeIds.map((id) => id.toString()) },
+      },
+      select: {
+        userId: true,
+        episodeId: true,
+      },
+    });
+  }
+
   async deleteAllWatchHistory(userId: UserId): Promise<number> {
     const result = await this.client.watchHistory.deleteMany({
       where: {

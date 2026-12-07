@@ -8,7 +8,7 @@ import { Result } from 'neverthrow';
 import z from 'zod';
 
 @Injectable()
-export class WatchHistoryCacheService implements ICacheData {
+export class CacheService implements ICacheData {
   constructor(
     @Inject(REDIS_CLIENT) private readonly redis: Redis,
     private readonly redisService: RedisService,
@@ -55,7 +55,7 @@ export class WatchHistoryCacheService implements ICacheData {
     return await this.redisService.get(key, schema);
   }
 
-  async getSadd(key: string): Promise<string[] | null> {
+  async getSadd(key: string): Promise<string[]> {
     return await this.redisService.getSadd(key);
   }
 
