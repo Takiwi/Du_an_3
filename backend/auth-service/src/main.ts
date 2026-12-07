@@ -50,6 +50,6 @@ async function bootstrap() {
   );
 
   // REST API
-  await app.listen(process.env.PORT ?? 3000);
+  await app.listen(process.env.PORT ?? 3001);
 }
 bootstrap();

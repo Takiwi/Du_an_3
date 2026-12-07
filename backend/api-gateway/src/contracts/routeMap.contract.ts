@@ -26,6 +26,7 @@ export const ROUTE_MAP: Record<string, string> = {
   user: SERVICES.USER,
   comment: SERVICES.USER,
   bookmark: SERVICES.USER,
+  'watch-history': SERVICES.USER,
   // Search Service:
   search: SERVICES.SEARCH,
   // Stream Service:

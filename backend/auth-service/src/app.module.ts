@@ -55,7 +55,6 @@ import { GetPermissionListUseCase } from '@application/useCases/permission/getPe
 import { CreatePermissionUseCase } from '@application/useCases/permission/createPermission.usecase';
 import { DeleteAccountUseCase } from '@application/useCases/account/deleteAccount.usecase';
 import { PrismaExceptionFilter } from '@presentation/filters/prismaException.filter';
-import gRpcConfig from './config/gRpc.config';
 import rabbitMQConfig from './config/rabbitMQ.config';
 import { RabbitMqModule } from '@packages/messaging';
 import { RedisModule } from '@packages/redis';
@@ -76,7 +75,6 @@ import { OutboxPublisher } from '@infrastructure/schedulers/outbox-relay.schedul
         redisDatabaseConfig,
         jwtConfig,
         cookieConfig,
-        gRpcConfig,
         rabbitMQConfig,
       ],
     }),
