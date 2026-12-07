@@ -37,7 +37,7 @@ export class EpisodeConfirmUseCase {
     const results = await this.episodeRepository.confirmEpisode(episodeIds);
 
     const episodes: EpisodesSnapshot[] = results.map(
-      ({ episode, updateAt }) => {
+      ({ animeId, episode, updateAt }) => {
         const updateAtMs = updateAt?.getTime();
         const grpcUpdateAt: Timestamp | undefined =
           updateAtMs !== undefined
@@ -49,6 +49,7 @@ export class EpisodeConfirmUseCase {
 
         return {
           id: episode.getId().toString(),
+          animeId,
           title: episode.getTitle() ?? undefined,
           episodeNumber: episode.getEpisodeNumber(),
           duration: Number(episode.getDuration() ?? 0),

@@ -9,4 +9,6 @@ export interface IAnimeSnapshotRepository {
   insertAnime(animeSnapshot: AnimeSnapshot): Promise<void>;
 
   deleteAnime(animeId: AnimeId): Promise<number>;
+
+  updateAnime(animeSnapshot: AnimeSnapshot): Promise<number>;
 }

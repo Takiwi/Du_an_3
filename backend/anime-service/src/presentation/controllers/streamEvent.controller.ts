@@ -29,15 +29,23 @@ export class StreamEventController {
       return;
     }
 
-    const result = await this.updateEpisodeStatusUseCase.execute({
-      videoMediaId: event.data.data.mediaAssetId,
-      status: 'READY',
-      duration: event.data.data.metadata.durationSeconds,
-    });
+    try {
+      const result = await this.updateEpisodeStatusUseCase.execute({
+        videoMediaId: event.data.data.mediaAssetId,
+        status: 'READY',
+        duration: event.data.data.metadata.durationSeconds,
+      });
 
-    if (result.isErr()) throw result.error;
+      if (result.isErr()) throw result.error;
 
-    this.rabbitMqService.ack(context);
-    return { test: 'ok' };
+      this.rabbitMqService.ack(context);
+      return { test: 'ok' };
+    } catch (error) {
+      this.logger.error(
+        `Failed to update episode status on transcode success: ${error instanceof Error ? error.message : String(error)}`,
+      );
+      this.rabbitMqService.nack(context);
+      throw error;
+    }
   }
 }

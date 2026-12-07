@@ -1,5 +1,5 @@
 import { AnimeId } from '@domain/value-objects/animeId.vo';
-import { BaseAnime, FullAnime } from './anime.contract';
+import { AnimeUpdateProps, BaseAnime, FullAnime } from './anime.contract';
 import { err, ok, Result } from 'neverthrow';
 import { AppError } from '@packages/pattern';
 import { AssetId } from '@domain/value-objects/assetId.vo';
@@ -54,6 +54,18 @@ export class AnimeSnapshot {
     const posterId = props.poster ? AssetId.reconstitute(props.poster) : null;
 
     return new AnimeSnapshot(animeId, props.title, posterId, props.updateAt);
+  }
+
+  update(props: AnimeUpdateProps) {
+    return AnimeSnapshot.create({
+      id: this.id.toString(),
+      title: props.title ?? this.title,
+      poster:
+        props.poster !== undefined
+          ? props.poster
+          : (this.poster?.toString() ?? null),
+      updateAt: props.updateAt !== undefined ? props.updateAt : this.updateAt,
+    });
   }
 
   getId() {

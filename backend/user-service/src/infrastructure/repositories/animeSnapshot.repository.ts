@@ -39,6 +39,19 @@ export class AnimeSnapshotRepository implements IAnimeSnapshotRepository {
     });
   }
 
+  async updateAnime(animeSnapshot: AnimeSnapshot): Promise<number> {
+    const result = await this.client.animeSnapshot.updateMany({
+      where: { id: animeSnapshot.getId().toString() },
+      data: {
+        title: animeSnapshot.getTitle(),
+        poster: animeSnapshot.getPoster()?.toString() ?? null,
+        updateAt: animeSnapshot.getUpdateAt(),
+      },
+    });
+
+    return result.count;
+  }
+
   private get client() {
     return this.prismaTransaction.getPrismaClient(this.prismaService);
   }

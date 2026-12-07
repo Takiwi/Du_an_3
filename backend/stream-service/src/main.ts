@@ -1,6 +1,6 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
-import { MicroserviceOptions, Transport } from '@nestjs/microservices';
+import { MicroserviceOptions } from '@nestjs/microservices';
 import {
   MEDIA_SERVICE_EXCHANGE,
   RabbitMqService,
@@ -8,7 +8,6 @@ import {
 } from '@packages/messaging';
 import { Logger } from 'nestjs-pino';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import { PROTO_PACKAGES, PROTO_PATHS, GRPC_URL } from '@packages/grpc';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
@@ -30,16 +29,6 @@ async function bootstrap() {
   SwaggerModule.setup('api/docs', app, document);
 
   const rabbitMqService = app.get(RabbitMqService);
-
-  // gRPC
-  app.connectMicroservice<MicroserviceOptions>({
-    transport: Transport.GRPC,
-    options: {
-      package: PROTO_PACKAGES.STREAM,
-      protoPath: PROTO_PATHS.STREAM,
-      url: GRPC_URL.STREAM,
-    },
-  });
 
   // rabbit
   app.connectMicroservice<MicroserviceOptions>(

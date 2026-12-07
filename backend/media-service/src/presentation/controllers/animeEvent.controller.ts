@@ -29,18 +29,23 @@ export class AnimeEventController {
       return;
     }
 
-    if (payload.data.data.mediaVideoId) {
-      const result = await this.deleteMediaAssetUsecase.execute(
-        payload.data.data.mediaVideoId,
-      );
+    try {
+      if (payload.data.data.mediaVideoId) {
+        const result = await this.deleteMediaAssetUsecase.execute(
+          payload.data.data.mediaVideoId,
+        );
 
-      if (result.isErr()) {
-        this.rabbitMqService.nack(context);
-        return;
+        if (result.isErr()) {
+          this.rabbitMqService.nack(context);
+          return;
+        }
       }
-    }
 
-    this.rabbitMqService.ack(context);
+      this.rabbitMqService.ack(context);
+    } catch (error) {
+      this.rabbitMqService.nack(context);
+      throw error;
+    }
   }
 
   @EventPattern(ANIME_SERVICE_EVENT.ANIME_DELETED)
@@ -57,24 +62,33 @@ export class AnimeEventController {
 
     const rawDate = payload.data.data;
 
-    if (rawDate.banner) {
-      const result = await this.deleteMediaAssetUsecase.execute(rawDate.banner);
+    try {
+      if (rawDate.banner) {
+        const result = await this.deleteMediaAssetUsecase.execute(
+          rawDate.banner,
+        );
 
-      if (result.isErr()) {
-        this.rabbitMqService.nack(context);
-        return;
+        if (result.isErr()) {
+          this.rabbitMqService.nack(context);
+          return;
+        }
       }
-    }
 
-    if (rawDate.poster) {
-      const result = await this.deleteMediaAssetUsecase.execute(rawDate.poster);
+      if (rawDate.poster) {
+        const result = await this.deleteMediaAssetUsecase.execute(
+          rawDate.poster,
+        );
 
-      if (result.isErr()) {
-        this.rabbitMqService.nack(context);
-        return;
+        if (result.isErr()) {
+          this.rabbitMqService.nack(context);
+          return;
+        }
       }
-    }
 
-    this.rabbitMqService.ack(context);
+      this.rabbitMqService.ack(context);
+    } catch (error) {
+      this.rabbitMqService.nack(context);
+      throw error;
+    }
   }
 }

@@ -32,6 +32,7 @@ export class EpisodeRepository implements IEpisodeRepository {
     });
 
     return results.map(({ updateAt, ...rawEpisode }) => ({
+      animeId: rawEpisode.animeId,
       episode: Episode.reconstitute({
         ...rawEpisode,
         episodeNumber: rawEpisode.episodeNumber.toNumber(),

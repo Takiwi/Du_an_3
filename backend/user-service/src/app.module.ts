@@ -29,8 +29,6 @@ import { TRANSACTION_ROLLBACK_ERROR } from '@application/ports/IUnitOfWork.port'
 import { RabbitMqModule } from '@packages/messaging';
 import rabbitConfig from './config/rabbit.config';
 import { RedisModule } from '@packages/redis';
-import { MediaClient } from '@infrastructure/services/mediaClient.service';
-import { MEDIA_CLIENT_TOKEN } from '@application/ports/IMediaClient.port';
 import {
   GRpcModule,
   PROTO_PACKAGES,
@@ -72,6 +70,7 @@ import { UpdateProfileUseCase } from '@application/useCases/profile/updateProfil
 import { CreateProfileUseCase } from '@application/useCases/profile/createProfile.usecase';
 import { EpisodeEventDeleteUseCase } from '@application/useCases/episodeSnapshot/episodeDeleteEvent.usecase';
 import { AnimeDeleteEventUseCase } from '@application/useCases/animeSnapshot/animeDeleteEvent.usecase';
+import { AnimeUpdateEventUseCase } from '@application/useCases/animeSnapshot/animeUpdateEvent.usecase';
 import { DeleteCacheDataUseCase } from '@application/useCases/common/deleteCacheData.usecase';
 import { AnimeEventController } from '@presentation/controllers/animeEvent.controller';
 
@@ -93,12 +92,6 @@ import { AnimeEventController } from '@presentation/controllers/animeEvent.contr
     RabbitMqModule.register({ name: 'USER_SERVICE' }), // currently not in use
     ClsModule,
     RedisModule.register(),
-    GRpcModule.register(
-      'MEDIA_GRPC_CLIENT',
-      PROTO_PACKAGES.MEDIA,
-      PROTO_PATHS.MEDIA,
-      GRPC_URL.MEDIA,
-    ),
     GRpcModule.register(
       'ANIME_GRPC_CLIENT',
       PROTO_PACKAGES.ANIME,
@@ -124,7 +117,6 @@ import { AnimeEventController } from '@presentation/controllers/animeEvent.contr
     },
     { provide: WATCH_HISTORY_REPOSITORY, useClass: WatchHistoryRepository },
     { provide: APP_INTERCEPTOR, useClass: FormatResponse },
-    { provide: MEDIA_CLIENT_TOKEN, useClass: MediaClient },
     { provide: ANIME_CLIENT, useClass: AnimeClient },
     { provide: USER_CLIENT, useClass: UserClient },
     { provide: TRANSACTION_ROLLBACK_ERROR, useClass: PrismaUnitOfWork },
@@ -153,7 +145,6 @@ import { AnimeEventController } from '@presentation/controllers/animeEvent.contr
     DeleteBookmarkUseCase,
     GetBookmarksUseCase,
     PrismaTransaction,
-    MediaClient,
     AnimeClient,
     BookmarkRepository,
     AnimeSnapshotRepository,
@@ -165,6 +156,7 @@ import { AnimeEventController } from '@presentation/controllers/animeEvent.contr
     GetWatchHistoryUseCase,
     EpisodeEventDeleteUseCase,
     AnimeDeleteEventUseCase,
+    AnimeUpdateEventUseCase,
     DeleteCacheDataUseCase,
   ],
 })

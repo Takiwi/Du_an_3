@@ -44,12 +44,6 @@ import { EPISODE_REPOSITORY } from '@domain/repositories/IEpisode.repository';
 import { EpisodeRepository } from '@infrastructure/repositories/episode.repository';
 import { DeleteEpisodeUseCase } from '@application/usecase/episode/deleteEpisode.usecase';
 import { DeleteFranchiseUseCase } from '@application/usecase/franchise/deleteFranchise.usecase';
-import {
-  GRpcModule,
-  PROTO_PACKAGES,
-  PROTO_PATHS,
-  GRPC_URL,
-} from '@packages/grpc';
 import { RedisModule } from '@packages/redis';
 import { UpdateEpisodeStatusUseCase } from '@application/usecase/episode/updateEpisodeStatus.usecase';
 import { ScheduleModule } from '@nestjs/schedule';
@@ -99,18 +93,6 @@ import { GRpcExceptionFilter } from '@presentation/filters/gRpcException.filter'
     ScheduleModule.forRoot(),
     CqrsModule.forRoot(),
     RabbitMqModule.registerDirectPublisher(),
-    GRpcModule.register(
-      'MEDIA_SERVICE_GRPC',
-      PROTO_PACKAGES.MEDIA,
-      PROTO_PATHS.MEDIA,
-      GRPC_URL.MEDIA,
-    ),
-    GRpcModule.register(
-      'STREAM_SERVICE_GRPC',
-      PROTO_PACKAGES.STREAM,
-      PROTO_PATHS.STREAM,
-      GRPC_URL.STREAM,
-    ),
   ],
   controllers: [
     AnimeController,

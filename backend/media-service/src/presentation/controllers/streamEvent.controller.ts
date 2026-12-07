@@ -29,17 +29,21 @@ export class StreamEventController {
       return;
     }
 
-    const result = await this.handleTranscodingSuccessUseCase.execute({
-      data: event.data.data,
-    });
+    try {
+      const result = await this.handleTranscodingSuccessUseCase.execute({
+        data: event.data.data,
+      });
 
-    if (result.isErr()) {
-      this.rabbitMqService.nack(context);
-      throw result.error;
-    } else {
+      if (result.isErr()) {
+        this.rabbitMqService.nack(context);
+        throw result.error;
+      }
+
       this.rabbitMqService.ack(context);
+      return { test: 'ok' };
+    } catch (error) {
+      this.rabbitMqService.nack(context);
+      throw error;
     }
-
-    return { test: 'ok' };
   }
 }

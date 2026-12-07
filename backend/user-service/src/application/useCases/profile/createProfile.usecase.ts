@@ -24,12 +24,19 @@ export class CreateProfileUseCase {
   async execute(
     input: CreateProfileInput,
   ): Promise<Result<UserProfile, AppError>> {
-    // create user profile from account event data
+    // create user profile from account event data (idempotent for at-least-once delivery)
     const profileResult = UserProfile.defaultProfile({
       id: input.id,
       username: input.username,
       email: input.email,
     });
+
+    const existingProfile = await this.userProfileRepository.findById(
+      profileResult.getId(),
+    );
+    if (existingProfile) {
+      return ok(existingProfile);
+    }
 
     await this.unitOfWork.runInTransaction(() =>
       this.userProfileRepository.insertProfile(profileResult),

@@ -8,3 +8,5 @@ export interface BaseAnime {
 export interface FullAnime extends BaseAnime {
   id: string;
 }
+
+export type AnimeUpdateProps = Partial<Omit<BaseAnime, 'id'>>;

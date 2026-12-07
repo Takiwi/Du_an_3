@@ -44,6 +44,10 @@ export class RabbitMqModule {
                 options: {
                   urls: [rabbitmqUri],
                   queue: `${name}_QUEUE`,
+                  persistent: true,
+                  queueOptions: {
+                    durable: true,
+                  },
                 },
               };
             },

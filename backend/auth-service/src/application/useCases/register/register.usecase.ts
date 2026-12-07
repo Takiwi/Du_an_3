@@ -24,10 +24,14 @@ import {
   ROLE_REPOSITORY_TOKEN,
 } from '@domain/repositories/IRole.repository';
 import {
-  type IUserFacade,
-  USER_FACADE_TOKEN,
-} from '@application/ports/IUserFacade.port';
-import { type ILogger, LOGGER_TOKEN } from '@packages/logging';
+  EVENT_FACTORY,
+  type IEventFactory,
+} from '@application/ports/IEventFactory.port';
+import {
+  type IOutboxEventRepository,
+  OUTBOX_EVENT_TOKEN,
+} from '@domain/repositories/IOutboxEvent.repository';
+import { AUTH_SERVICE_EVENT } from '@packages/messaging';
 
 @Injectable()
 export class RegisterUseCase {
@@ -40,10 +44,10 @@ export class RegisterUseCase {
     private readonly roleRepository: IRoleRepository,
     @Inject(TRANSACTION_ROLLBACK_ERROR)
     private readonly unitOfWork: IUnitOfWork,
-    @Inject(USER_FACADE_TOKEN)
-    private readonly userEvent: IUserFacade,
-    @Inject(LOGGER_TOKEN)
-    private readonly logger: ILogger,
+    @Inject(EVENT_FACTORY)
+    private readonly eventFactory: IEventFactory,
+    @Inject(OUTBOX_EVENT_TOKEN)
+    private readonly outboxEventRepository: IOutboxEventRepository,
   ) {}
 
   async execute(
@@ -93,8 +97,6 @@ export class RegisterUseCase {
       return err(accountResult.error);
     }
 
-    console.log(`TEST 2`);
-
     const account = accountResult.value;
 
     // 3. Hash password
@@ -103,51 +105,59 @@ export class RegisterUseCase {
     // 4. update password
     account.updatePassword(hashedPassword);
 
-    const result = await this.unitOfWork.runInTransaction(async () => {
-      // 5. Insert account
-      const insertedAccount =
-        await this.accountRepository.insertAccount(account);
-
-      // 6. get roles and permissions
-      const roles = await this.roleRepository.findManyRoleAndPermissionByName(
-        insertedAccount.getRole(),
-      );
-
-      if (roles.length === 0)
-        return err(
-          new AppError('ROLE_NOT_FOUND', `Account doesn't have any Role`),
-        );
-
-      const accountRoles = roles.map((role) => role.getRoleName());
-
-      const permissions = [
-        ...new Set(
-          roles.flatMap((role) =>
-            role
-              .getPermission()
-              .map((pr) => `${pr.getResource()}:${pr.getAction()}`),
-          ),
-        ),
-      ];
-
-      return ok({ roles: accountRoles, permissions });
-    });
-
-    if (result.isErr()) {
-      return err(result.error);
+    // 5. Build outbox event payload
+    const payload = this.eventFactory.createdAccountEvent(account);
+    if (payload.isErr()) {
+      return err(payload.error);
     }
 
-    // 7. sent event
-    const event = this.userEvent.createUserProfile(account);
+    // 6. Insert account + outbox event atomically inside one transaction
+    let txResult: { roles: string[]; permissions: string[] };
+    try {
+      txResult = await this.unitOfWork.runInTransaction(async () => {
+        const insertedAccount =
+          await this.accountRepository.insertAccount(account);
 
-    if (event.isErr()) {
-      return err(event.error);
+        const roles = await this.roleRepository.findManyRoleAndPermissionByName(
+          insertedAccount.getRole(),
+        );
+
+        if (roles.length === 0) {
+          throw new AppError('ROLE_NOT_FOUND', `Account doesn't have any Role`);
+        }
+
+        const accountRoles = roles.map((role) => role.getRoleName());
+
+        const permissions = [
+          ...new Set(
+            roles.flatMap((role) =>
+              role
+                .getPermission()
+                .map((pr) => `${pr.getResource()}:${pr.getAction()}`),
+            ),
+          ),
+        ];
+
+        await this.outboxEventRepository.insertOutboxEvent({
+          aggregateId: insertedAccount.getId().toString(),
+          aggregateType: 'AUTH',
+          eventType: AUTH_SERVICE_EVENT.ACCOUNT_CREATED,
+          payload: payload.value,
+        });
+
+        return { roles: accountRoles, permissions };
+      });
+    } catch (error) {
+      if (error instanceof AppError) {
+        return err(error);
+      }
+      throw error;
     }
 
     return ok({
-      account: account,
-      roles: result.value.roles,
-      permissions: result.value.permissions,
+      account,
+      roles: txResult.roles,
+      permissions: txResult.permissions,
     });
   }
 }

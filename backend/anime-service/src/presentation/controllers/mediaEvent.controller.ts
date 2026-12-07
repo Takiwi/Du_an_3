@@ -39,16 +39,21 @@ export class MediaEventController {
       return;
     }
 
-    const result = await this.updateEpisodeUseCase.execute(rawData.ownerId, {
-      videoMediaId,
-    });
+    try {
+      const result = await this.updateEpisodeUseCase.execute(rawData.ownerId, {
+        videoMediaId,
+      });
 
-    if (result.isErr()) {
+      if (result.isErr()) {
+        this.rabbitMqService.nack(context);
+        return;
+      }
+
+      this.rabbitMqService.ack(context);
+    } catch (error) {
       this.rabbitMqService.nack(context);
-      return;
+      throw error;
     }
-
-    this.rabbitMqService.ack(context);
   }
 
   @EventPattern(MEDIA_SERVICE_EVENT.BANNER_UPLOADED)
@@ -71,16 +76,21 @@ export class MediaEventController {
       return;
     }
 
-    const result = await this.updateAnimeUseCase.execute(rawData.ownerId, {
-      banner: mediaAssetId ?? null,
-    });
+    try {
+      const result = await this.updateAnimeUseCase.execute(rawData.ownerId, {
+        banner: mediaAssetId ?? null,
+      });
 
-    if (result.isErr()) {
+      if (result.isErr()) {
+        this.rabbitMqService.nack(context);
+        return;
+      }
+
+      this.rabbitMqService.ack(context);
+    } catch (error) {
       this.rabbitMqService.nack(context);
-      return;
+      throw error;
     }
-
-    this.rabbitMqService.ack(context);
   }
 
   @EventPattern(MEDIA_SERVICE_EVENT.POSTER_UPLOADED)
@@ -108,16 +118,21 @@ export class MediaEventController {
       return;
     }
 
-    const result = await this.handleUploadPoster.execute(
-      rawData.ownerId,
-      mediaAssetId,
-    );
+    try {
+      const result = await this.handleUploadPoster.execute(
+        rawData.ownerId,
+        mediaAssetId,
+      );
 
-    if (result.isErr()) {
+      if (result.isErr()) {
+        this.rabbitMqService.nack(context);
+        return;
+      }
+
+      this.rabbitMqService.ack(context);
+    } catch (error) {
       this.rabbitMqService.nack(context);
-      return;
+      throw error;
     }
-
-    this.rabbitMqService.ack(context);
   }
 }

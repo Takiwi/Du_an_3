@@ -30,7 +30,9 @@ export class AnimeEvent implements IAnimeEventFactory {
         views: anime.getViews(),
         rating: anime.getRating().getAverageScore(),
         releaseDate: anime.getReleaseSchedule().getReleaseDate(),
-        poster: `images/poster/${anime.getPoster()?.toString()}/`,
+        poster: anime.getPoster()
+          ? `images/poster/${anime.getPoster()!.toString()}/`
+          : null,
       },
       ...envelope,
     });
@@ -60,6 +62,9 @@ export class AnimeEvent implements IAnimeEventFactory {
         views: anime.getViews(),
         rating: anime.getRating().getAverageScore(),
         releaseDate: anime.getReleaseSchedule().getReleaseDate(),
+        poster: anime.getPoster()
+          ? `images/poster/${anime.getPoster()!.toString()}/`
+          : null,
       },
       ...envelope,
     });
@@ -81,8 +86,8 @@ export class AnimeEvent implements IAnimeEventFactory {
     const deletedEvent = deletedAnimeEvent.safeParse({
       data: {
         id: animeId.toString(),
-        poster: poster?.toString(),
-        banner: banner?.toString(),
+        poster: poster ? poster.toString() : null,
+        banner: banner ? banner.toString() : null,
       },
       ...envelope,
     });

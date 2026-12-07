@@ -49,24 +49,22 @@ export class DeleteAnimeUseCase {
       await this.animeRepository.deleteAnimeById(animeId.value);
 
       // outbox pattern
-      if (anime.getBanner() || anime.getPoster()) {
-        const payload = this.animeEventFactory.deletedAnimeEvent(
-          animeId.value,
-          anime.getPoster(),
-          anime.getBanner(),
-        );
+      const payload = this.animeEventFactory.deletedAnimeEvent(
+        animeId.value,
+        anime.getPoster(),
+        anime.getBanner(),
+      );
 
-        if (payload.isErr()) throw payload.error;
+      if (payload.isErr()) throw payload.error;
 
-        await this.outboxEvent.insertOutbox(
-          {
-            aggregateId: anime.getId().toString(),
-            aggregateType: 'Anime',
-            eventType: ANIME_SERVICE_EVENT.ANIME_DELETED,
-          },
-          payload,
-        );
-      }
+      await this.outboxEvent.insertOutbox(
+        {
+          aggregateId: anime.getId().toString(),
+          aggregateType: 'Anime',
+          eventType: ANIME_SERVICE_EVENT.ANIME_DELETED,
+        },
+        payload.value,
+      );
     });
 
     return ok();

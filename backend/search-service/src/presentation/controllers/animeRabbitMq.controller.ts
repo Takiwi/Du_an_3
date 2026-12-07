@@ -34,10 +34,18 @@ export class AnimeRabbitMqController {
       return;
     }
 
-    await this.animeService.indexAnime(anime.data);
+    try {
+      await this.animeService.indexAnime(anime.data);
 
-    this.rabbitMqService.ack(context);
-    this.logger.info(`Create ${anime.data.data.id}`);
+      this.rabbitMqService.ack(context);
+      this.logger.info(`Create ${anime.data.data.id}`);
+    } catch (error) {
+      this.logger.error(
+        `Failed to index anime ${anime.data.data.id}: ${error instanceof Error ? error.message : String(error)}`,
+      );
+      this.rabbitMqService.nack(context);
+      throw error;
+    }
   }
 
   @EventPattern(ANIME_SERVICE_EVENT.ANIME_UPDATED)
@@ -52,10 +60,18 @@ export class AnimeRabbitMqController {
       return;
     }
 
-    await this.animeService.updateAnime(anime.data);
+    try {
+      await this.animeService.updateAnime(anime.data);
 
-    this.rabbitMqService.ack(context);
-    this.logger.info(`Update ${anime.data.data.id}`);
+      this.rabbitMqService.ack(context);
+      this.logger.info(`Update ${anime.data.data.id}`);
+    } catch (error) {
+      this.logger.error(
+        `Failed to update anime ${anime.data.data.id}: ${error instanceof Error ? error.message : String(error)}`,
+      );
+      this.rabbitMqService.nack(context);
+      throw error;
+    }
   }
 
   @EventPattern(ANIME_SERVICE_EVENT.ANIME_DELETED)
@@ -67,13 +83,20 @@ export class AnimeRabbitMqController {
 
     if (anime.error) {
       this.rabbitMqService.nack(context);
-
       return;
     }
 
-    await this.animeService.deleteAnime(anime.data);
+    try {
+      await this.animeService.deleteAnime(anime.data);
 
-    this.rabbitMqService.ack(context);
-    this.logger.info(`Delete ${anime.data.data.id}`);
+      this.rabbitMqService.ack(context);
+      this.logger.info(`Delete ${anime.data.data.id}`);
+    } catch (error) {
+      this.logger.error(
+        `Failed to delete anime ${anime.data.data.id}: ${error instanceof Error ? error.message : String(error)}`,
+      );
+      this.rabbitMqService.nack(context);
+      throw error;
+    }
   }
 }

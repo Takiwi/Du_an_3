@@ -1,21 +1,22 @@
+import { IEventFactory } from '@application/ports/IEventFactory.port';
 import { Account } from '@domain/entities/account/account.entity';
 import {
   createdAccountEvent,
-  ACCOUNT_SERVICE_EVENT_VERSION,
+  AUTH_SERVICE_EVENT_VERSION,
   CreatedAccountEvent,
   deletedAccountEvent,
   DeletedAccountEvent,
-  ACCOUNT_SERVICE_EVENT,
+  AUTH_SERVICE_EVENT,
 } from '@packages/messaging';
 import { AppError } from '@packages/pattern';
 import { randomUUID } from 'crypto';
 import { err, ok, Result } from 'neverthrow';
 
-export class EventMapper {
-  static toDeletedAccountEvent(
+export class EventMapper implements IEventFactory {
+  deletedAccountEvent(
     accountId: string,
   ): Result<DeletedAccountEvent, AppError> {
-    const envelope = this.enveloper(ACCOUNT_SERVICE_EVENT.ACCOUNT_DELETED);
+    const envelope = this.enveloper(AUTH_SERVICE_EVENT.ACCOUNT_DELETED);
 
     const eventData = deletedAccountEvent.safeParse({
       data: {
@@ -30,10 +31,8 @@ export class EventMapper {
     return ok(eventData.data);
   }
 
-  static toCreatedAccountEvent(
-    account: Account,
-  ): Result<CreatedAccountEvent, AppError> {
-    const envelope = this.enveloper(ACCOUNT_SERVICE_EVENT.ACCOUNT_CREATED);
+  createdAccountEvent(account: Account): Result<CreatedAccountEvent, AppError> {
+    const envelope = this.enveloper(AUTH_SERVICE_EVENT.ACCOUNT_CREATED);
 
     const eventData = createdAccountEvent.safeParse({
       data: {
@@ -50,15 +49,15 @@ export class EventMapper {
     return ok(eventData.data);
   }
 
-  private static enveloper(event: string) {
+  private enveloper(event: string) {
     const eventId = randomUUID();
 
     return {
       eventId,
-      version: ACCOUNT_SERVICE_EVENT_VERSION,
+      version: AUTH_SERVICE_EVENT_VERSION,
       event,
       source: 'Auth-service',
-      occurredAt: new Date().toLocaleDateString(),
+      occurredAt: new Date().toISOString(),
     };
   }
 }

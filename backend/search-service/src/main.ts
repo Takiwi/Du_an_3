@@ -34,15 +34,6 @@ async function bootstrap() {
     }),
   );
 
-  // app.connectMicroservice<MicroserviceOptions>({
-  //   transport: Transport.GRPC,
-  //   options: {
-  //     package: PROTO_PACKAGES.USER,
-  //     protoPath: PROTO_PATHS.USER,
-  //     url: 'localhost:5003',
-  //   },
-  // });
-
   app.connectMicroservice<MicroserviceOptions>(
     rabbitMqService.getOptionsTopic(SEARCH_SERVICE_QUEUES.SEARCH_QUEUE, false, {
       name: ANIME_SERVICE_EXCHANGE.ANIME_TOPIC,

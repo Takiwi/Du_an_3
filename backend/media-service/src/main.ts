@@ -8,9 +8,8 @@ import {
   MEDIA_SERVICE_QUEUES,
   STREAM_SERVICE_EXCHANGE,
 } from '@packages/messaging';
-import { MicroserviceOptions, Transport } from '@nestjs/microservices';
+import { MicroserviceOptions } from '@nestjs/microservices';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import { PROTO_PACKAGES, PROTO_PATHS, GRPC_URL } from '@packages/grpc';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
@@ -59,16 +58,6 @@ async function bootstrap() {
       type: 'fanout',
     }),
   );
-
-  // gRPC
-  app.connectMicroservice<MicroserviceOptions>({
-    transport: Transport.GRPC,
-    options: {
-      package: PROTO_PACKAGES.MEDIA,
-      protoPath: PROTO_PATHS.MEDIA,
-      url: GRPC_URL.MEDIA,
-    },
-  });
 
   await app.startAllMicroservices();
   await app.listen(process.env.PORT ?? 3000);

@@ -2,6 +2,7 @@ import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ClsModule, RequestIdMiddleware } from '@packages/request-context';
 import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { ScheduleModule } from '@nestjs/schedule';
 import { AppLoggerModule } from '@packages/logging';
 import appConfig from './config/app.config';
 import prismaDatabaseConfig from './config/prismaDatabase.config';
@@ -56,10 +57,14 @@ import { DeleteAccountUseCase } from '@application/useCases/account/deleteAccoun
 import { PrismaExceptionFilter } from '@presentation/filters/prismaException.filter';
 import gRpcConfig from './config/gRpc.config';
 import rabbitMQConfig from './config/rabbitMQ.config';
-import { USER_FACADE_TOKEN } from '@application/ports/IUserFacade.port';
-import { UserProfileService } from '@infrastructure/messaging/userProfile.message';
 import { RabbitMqModule } from '@packages/messaging';
 import { RedisModule } from '@packages/redis';
+import { OUTBOX_EVENT_TOKEN } from '@domain/repositories/IOutboxEvent.repository';
+import { OutboxEventRepository } from '@infrastructure/repositories/outboxEvent.repository';
+import { EVENT_FACTORY } from '@application/ports/IEventFactory.port';
+import { EventMapper } from '@infrastructure/mappers/eventMapper.mapper';
+import { EventMessage } from '@infrastructure/messaging/event.message';
+import { OutboxPublisher } from '@infrastructure/schedulers/outbox-relay.scheduler';
 @Module({
   imports: [
     ClsModule,
@@ -75,9 +80,10 @@ import { RedisModule } from '@packages/redis';
         rabbitMQConfig,
       ],
     }),
-    AppLoggerModule.forRoot('auth-service'),
+    AppLoggerModule.forRoot('AUTH_SERVICE'),
+    ScheduleModule.forRoot(),
     PassportModule,
-    RabbitMqModule.register({ name: 'AUTH_SERVICE' }),
+    RabbitMqModule.registerDirectPublisher(),
     JwtModule.registerAsync({
       useFactory: (configService: ConfigService) => ({
         privateKey: configService.getOrThrow<string>('JWT_PRIVATE_KEY'),
@@ -94,7 +100,8 @@ import { RedisModule } from '@packages/redis';
     JwksController,
   ],
   providers: [
-    { provide: USER_FACADE_TOKEN, useClass: UserProfileService },
+    { provide: EVENT_FACTORY, useClass: EventMapper },
+    { provide: OUTBOX_EVENT_TOKEN, useClass: OutboxEventRepository },
     {
       provide: PERMISSION_REPOSITORY_TOKEN,
       useClass: PermissionRepository,
@@ -161,6 +168,8 @@ import { RedisModule } from '@packages/redis';
     DeletePermissionUseCase,
     GetPermissionListUseCase,
     DeleteAccountUseCase,
+    EventMessage,
+    OutboxPublisher,
   ],
 })
 export class AppModule implements NestModule {

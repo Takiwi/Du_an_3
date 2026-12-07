@@ -122,6 +122,14 @@ export default defineConfig({
       },
     },
   },
+  searchZod: {
+    input: "./swaggers/search.openapi.json",
+    output: {
+      mode: "tags-split",
+      target: "./src/generated/search/zod",
+      client: "zod",
+    },
+  },
 
   // 6. Media Service
   mediaApi: {
@@ -138,6 +146,14 @@ export default defineConfig({
           name: "customInstance",
         },
       },
+    },
+  },
+  mediaZod: {
+    input: "./swaggers/media.openapi.json",
+    output: {
+      mode: "tags-split",
+      target: "./src/generated/media/zod",
+      client: "zod",
     },
   },
 });

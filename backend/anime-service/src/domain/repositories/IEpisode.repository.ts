@@ -10,6 +10,7 @@ export type EpisodeListOutput = {
 };
 
 export interface ConfirmEpisodeOutput {
+  animeId: string;
   episode: Episode;
   updateAt: Date;
 }

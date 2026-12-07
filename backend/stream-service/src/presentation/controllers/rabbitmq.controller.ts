@@ -31,10 +31,7 @@ export class RabbitMqController {
         `Validation failed for EPISODE_VIDEO_UPLOADED event: ${media.error.message}`,
         new Error(media.error.message),
         {
-          receivedData:
-            typeof data === 'object'
-              ? (data as Record<string, unknown>)
-              : { data },
+          receivedData: typeof data === 'object' ? data : { data },
           issues: media.error.issues,
         },
       );
@@ -47,19 +44,26 @@ export class RabbitMqController {
       return;
     }
 
-    const result = await this.transcodeVideoUseCase.execute(
-      media.data.data.objectKey,
-    );
+    try {
+      const result = await this.transcodeVideoUseCase.execute(
+        media.data.data.objectKey,
+      );
 
-    if (result.isErr()) {
+      if (result.isErr()) {
+        this.logger.error(
+          `Transcode failed for objectKey: ${media.data.data.objectKey} - [${result.error.code}]: ${result.error.message}`,
+        );
+        this.rabbitMqService.nack(context);
+        return;
+      }
+
+      this.rabbitMqService.ack(context);
+    } catch (error) {
       this.logger.error(
-        `Transcode failed for objectKey: ${media.data.data.objectKey} - [${result.error.code}]: ${result.error.message}`,
+        `Unexpected error transcoding objectKey: ${media.data.data.objectKey}: ${error instanceof Error ? error.message : String(error)}`,
       );
       this.rabbitMqService.nack(context);
-      return;
-    } else {
-      this.rabbitMqService.ack(context);
-      return;
+      throw error;
     }
   }
 }
