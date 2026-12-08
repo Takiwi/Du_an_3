@@ -3,138 +3,149 @@
 import React from 'react';
 import {
   Box,
-  Typography,
-  Grid,
-  Stack,
+  Button as MuiButton,
   Chip,
-  Paper,
   Divider,
+  Grid,
+  Paper,
+  Stack,
+  Typography,
 } from '@mui/material';
 import DnsIcon from '@mui/icons-material/Dns';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import CloudQueueIcon from '@mui/icons-material/CloudQueue';
-import StorageIcon from '@mui/icons-material/Storage';
+import ErrorIcon from '@mui/icons-material/Error';
+import RefreshIcon from '@mui/icons-material/Refresh';
 import SpeedIcon from '@mui/icons-material/Speed';
-import HubIcon from '@mui/icons-material/Hub';
-import { MicroserviceStatus } from '../../types/admin.types';
+import { GatewayHealthInfo } from '../../types/admin.types';
 
 interface SystemTabProps {
-  microservices: MicroserviceStatus[];
+  gatewayHealth: GatewayHealthInfo | null;
+  isCheckingHealth: boolean;
+  onRefreshHealth: () => void;
 }
 
-export function SystemTab({ microservices }: SystemTabProps) {
+const ARCHITECTURE_SERVICES = [
+  { name: 'api-gateway', port: 3007, role: 'Single Entry Point, JWT Guard, Rate Limiting & Proxy' },
+  { name: 'auth-service', port: 3001, role: 'Xác thực JWT RS256, JWKS, RBAC Roles & Permissions' },
+  { name: 'anime-service', port: 3002, role: 'Quản lý Anime, Tập phim, Thể loại, Franchise & Rating' },
+  { name: 'user-service', port: 3003, role: 'Hồ sơ người dùng, Bookmark, Watch History & Comment' },
+  { name: 'search-service', port: 3004, role: 'Tìm kiếm & lọc Anime qua Elasticsearch' },
+  { name: 'media-service', port: 3005, role: 'Cấp S3 Presigned POST URL, xử lý ảnh & metadata' },
+  { name: 'stream-service', port: 3006, role: 'Transcode HLS (FFmpeg) & ký URL CloudFront' },
+];
+
+export function SystemTab({
+  gatewayHealth,
+  isCheckingHealth,
+  onRefreshHealth,
+}: SystemTabProps) {
   return (
     <Box>
-      {/* Title */}
-      <Box sx={{ mb: 3 }}>
-        <Typography variant="h1" sx={{ fontSize: '1.5rem', fontWeight: 800, color: '#FFFFFF', mb: 0.5 }}>
-          Hạ Tầng Hệ Thống & Giám Sát Microservices
-        </Typography>
-        <Typography sx={{ fontSize: '0.8125rem', color: '#8C8C8C' }}>
-          Theo dõi trạng thái sức khỏe (Health Check), độ trễ (Latency) và cổng kết nối của 7 vi dịch vụ.
-        </Typography>
-      </Box>
+      <Stack
+        direction={{ xs: 'column', sm: 'row' }}
+        spacing={2}
+        sx={{ alignItems: { xs: 'flex-start', sm: 'center' }, justifyContent: 'space-between', mb: 3 }}
+      >
+        <Box>
+          <Typography variant="h1" sx={{ fontSize: '1.5rem', fontWeight: 800, color: '#FFFFFF', mb: 0.5 }}>
+            Hạ Tầng Hệ Thống & Kiểm Tra Kết Nối API Gateway
+          </Typography>
+          <Typography sx={{ fontSize: '0.8125rem', color: '#8C8C8C' }}>
+            Kiểm tra trực tiếp endpoint `/api/v1/health`, `/api/v1/health/ready` và `/api/v1/version`.
+          </Typography>
+        </Box>
 
-      {/* Cloud & Storage Infrastructure Overview */}
-      <Grid container spacing={2.5} sx={{ mb: 4 }}>
-        {/* CloudFront CDN */}
-        <Grid size={{ xs: 12, md: 6 }}>
-          <Box
+        <MuiButton
+          variant="outlined"
+          startIcon={<RefreshIcon />}
+          disabled={isCheckingHealth}
+          onClick={onRefreshHealth}
+          sx={{ color: '#FFFFFF', borderColor: '#3A3A3A' }}
+        >
+          {isCheckingHealth ? 'Đang kiểm tra...' : 'Kiểm tra lại'}
+        </MuiButton>
+      </Stack>
+
+      {/* Live API Gateway Health Card */}
+      <Paper
+        sx={{
+          p: 3,
+          mb: 4,
+          backgroundColor: '#141414',
+          border: `1px solid ${gatewayHealth?.isReachable ? 'rgba(46, 204, 113, 0.35)' : 'rgba(229, 35, 47, 0.35)'}`,
+          borderRadius: '12px',
+        }}
+      >
+        <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+          <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
+            <DnsIcon sx={{ color: gatewayHealth?.isReachable ? '#2ECC71' : '#E5232F', fontSize: 28 }} />
+            <Box>
+              <Typography sx={{ fontWeight: 800, fontSize: '1.0625rem', color: '#FFFFFF' }}>
+                API Gateway Live Probe (`{process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3007'}`)
+              </Typography>
+              <Typography sx={{ fontSize: '0.75rem', color: '#8C8C8C' }}>
+                Cập nhật lúc: {gatewayHealth?.checkedAt || 'Chưa kiểm tra'}
+              </Typography>
+            </Box>
+          </Stack>
+
+          <Chip
+            icon={
+              gatewayHealth?.isReachable ? (
+                <CheckCircleIcon sx={{ fontSize: '14px !important', color: '#2ECC71 !important' }} />
+              ) : (
+                <ErrorIcon sx={{ fontSize: '14px !important', color: '#E5232F !important' }} />
+              )
+            }
+            label={gatewayHealth?.isReachable ? 'ONLINE' : 'OFFLINE'}
+            size="small"
             sx={{
-              p: 2.5,
-              borderRadius: '12px',
-              backgroundColor: '#141414',
-              border: '1px solid rgba(46, 204, 113, 0.3)',
-              boxShadow: '0 4px 16px rgba(0, 0, 0, 0.4)',
+              fontWeight: 800,
+              bgcolor: gatewayHealth?.isReachable ? 'rgba(46,204,113,0.12)' : 'rgba(229,35,47,0.12)',
+              color: gatewayHealth?.isReachable ? '#2ECC71' : '#E5232F',
             }}
-          >
-            <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', mb: 1.5 }}>
-              <CloudQueueIcon sx={{ color: '#2ECC71', fontSize: 28 }} />
-              <Box>
-                <Typography sx={{ fontWeight: 800, fontSize: '1rem', color: '#FFFFFF' }}>
-                  AWS CloudFront CDN Distribution
-                </Typography>
-                <Typography sx={{ fontSize: '0.75rem', color: '#8C8C8C' }}>
-                  Tên miền CDN: <code>d31hqr84vlcjuz.cloudfront.net</code>
-                </Typography>
-              </Box>
-            </Stack>
-            <Divider sx={{ borderColor: '#1F1F1F', my: 1.5 }} />
-            <Stack spacing={1}>
-              <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
-                <Typography sx={{ fontSize: '0.8125rem', color: '#8C8C8C' }}>Chính sách CORS:</Typography>
-                <Typography sx={{ fontSize: '0.8125rem', color: '#2ECC71', fontWeight: 700 }}>
-                  Managed-CORS-With-Preflight (hls/*)
-                </Typography>
-              </Stack>
-              <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
-                <Typography sx={{ fontSize: '0.8125rem', color: '#8C8C8C' }}>Bảo mật luồng phát:</Typography>
-                <Typography sx={{ fontSize: '0.8125rem', color: '#FFFFFF' }}>
-                  CloudFront Signed URL (RSA 2048-bit Key Pair)
-                </Typography>
-              </Stack>
-              <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
-                <Typography sx={{ fontSize: '0.8125rem', color: '#8C8C8C' }}>Trạng thái phân phối:</Typography>
-                <Chip label="Đang hoạt động (Enabled)" size="small" sx={{ height: 20, fontSize: '0.6875rem', backgroundColor: 'rgba(46, 204, 113, 0.15)', color: '#2ECC71' }} />
-              </Stack>
-            </Stack>
-          </Box>
-        </Grid>
+          />
+        </Stack>
 
-        {/* AWS S3 Storage */}
-        <Grid size={{ xs: 12, md: 6 }}>
-          <Box
-            sx={{
-              p: 2.5,
-              borderRadius: '12px',
-              backgroundColor: '#141414',
-              border: '1px solid rgba(52, 152, 219, 0.3)',
-              boxShadow: '0 4px 16px rgba(0, 0, 0, 0.4)',
-            }}
-          >
-            <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', mb: 1.5 }}>
-              <StorageIcon sx={{ color: '#3498DB', fontSize: 28 }} />
-              <Box>
-                <Typography sx={{ fontWeight: 800, fontSize: '1rem', color: '#FFFFFF' }}>
-                  Amazon S3 Video Bucket
-                </Typography>
-                <Typography sx={{ fontSize: '0.75rem', color: '#8C8C8C' }}>
-                  Bucket Name: <code>anime-bucket-410463756024</code>
-                </Typography>
-              </Box>
-            </Stack>
-            <Divider sx={{ borderColor: '#1F1F1F', my: 1.5 }} />
-            <Stack spacing={1}>
-              <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
-                <Typography sx={{ fontSize: '0.8125rem', color: '#8C8C8C' }}>Cấu trúc lưu trữ HLS:</Typography>
-                <Typography sx={{ fontSize: '0.8125rem', color: '#FFFFFF', fontFamily: 'monospace' }}>
-                  hls/[mediaId]/master.m3u8 (v0, v1, v2)
-                </Typography>
-              </Stack>
-              <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
-                <Typography sx={{ fontSize: '0.8125rem', color: '#8C8C8C' }}>RabbitMQ Event Queue:</Typography>
-                <Typography sx={{ fontSize: '0.8125rem', color: '#2ECC71', fontWeight: 600 }}>
-                  Connected (video.transcode.completed)
-                </Typography>
-              </Stack>
-              <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
-                <Typography sx={{ fontSize: '0.8125rem', color: '#8C8C8C' }}>Redis Cache:</Typography>
-                <Typography sx={{ fontSize: '0.8125rem', color: '#F1C40F', fontWeight: 600 }}>
-                  Hit Rate: 94.2%
-                </Typography>
-              </Stack>
-            </Stack>
-          </Box>
-        </Grid>
-      </Grid>
+        <Divider sx={{ borderColor: '#1F1F1F', my: 2 }} />
 
-      {/* 7 Microservices Health Grid */}
+        <Grid container spacing={2}>
+          <Grid size={{ xs: 6, md: 3 }}>
+            <Typography sx={{ fontSize: '0.75rem', color: '#8C8C8C' }}>Health Status</Typography>
+            <Typography sx={{ fontWeight: 700, color: '#FFFFFF' }}>
+              {gatewayHealth?.status || '—'}
+            </Typography>
+          </Grid>
+          <Grid size={{ xs: 6, md: 3 }}>
+            <Typography sx={{ fontSize: '0.75rem', color: '#8C8C8C' }}>Readiness</Typography>
+            <Typography sx={{ fontWeight: 700, color: '#FFFFFF' }}>
+              {gatewayHealth?.readyStatus || '—'}
+            </Typography>
+          </Grid>
+          <Grid size={{ xs: 6, md: 3 }}>
+            <Typography sx={{ fontSize: '0.75rem', color: '#8C8C8C' }}>App Version</Typography>
+            <Typography sx={{ fontWeight: 700, color: '#FFFFFF' }}>
+              {gatewayHealth?.version || '—'}
+            </Typography>
+          </Grid>
+          <Grid size={{ xs: 6, md: 3 }}>
+            <Typography sx={{ fontSize: '0.75rem', color: '#8C8C8C' }}>Round-trip Latency</Typography>
+            <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
+              <SpeedIcon sx={{ fontSize: 16, color: '#2ECC71' }} />
+              <Typography sx={{ fontWeight: 700, color: '#2ECC71' }}>
+                {gatewayHealth ? `${gatewayHealth.latencyMs} ms` : '—'}
+              </Typography>
+            </Stack>
+          </Grid>
+        </Grid>
+      </Paper>
+
+      {/* Architecture Services Directory */}
       <Typography sx={{ fontSize: '1.0625rem', fontWeight: 700, color: '#FFFFFF', mb: 2 }}>
-        Danh Sách 7 Microservices Đang Chạy
+        Danh Sách 7 Microservices Backend
       </Typography>
-
       <Grid container spacing={2}>
-        {microservices.map((svc) => (
+        {ARCHITECTURE_SERVICES.map((svc) => (
           <Grid key={svc.name} size={{ xs: 12, sm: 6, lg: 4 }}>
             <Box
               sx={{
@@ -142,52 +153,19 @@ export function SystemTab({ microservices }: SystemTabProps) {
                 borderRadius: '10px',
                 backgroundColor: '#141414',
                 border: '1px solid #2A2A2A',
-                transition: 'border-color 150ms ease, transform 150ms ease',
-                '&:hover': {
-                  borderColor: '#4A4A4A',
-                  transform: 'translateY(-2px)',
-                },
               }}
             >
-              <Stack direction="row" spacing={1} sx={{ alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
-                <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-                  <DnsIcon sx={{ fontSize: 18, color: '#E5232F' }} />
-                  <Typography sx={{ fontWeight: 800, fontSize: '0.9375rem', color: '#FFFFFF' }}>
-                    {svc.name}
-                  </Typography>
-                </Stack>
+              <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
+                <Typography sx={{ fontWeight: 800, color: '#FFFFFF' }}>{svc.name}</Typography>
                 <Chip
-                  icon={<CheckCircleIcon sx={{ fontSize: '12px !important', color: '#2ECC71 !important' }} />}
-                  label="ONLINE"
+                  label={`:${svc.port}`}
                   size="small"
-                  sx={{
-                    height: 20,
-                    fontSize: '0.625rem',
-                    fontWeight: 800,
-                    backgroundColor: 'rgba(46, 204, 113, 0.12)',
-                    color: '#2ECC71',
-                    border: '1px solid rgba(46, 204, 113, 0.3)',
-                  }}
+                  sx={{ bgcolor: '#1F1F1F', color: '#E5232F', fontFamily: 'monospace', fontWeight: 700 }}
                 />
               </Stack>
-
-              <Typography sx={{ fontSize: '0.75rem', color: '#8C8C8C', mb: 1.5, minHeight: 34 }}>
-                {svc.description}
+              <Typography sx={{ fontSize: '0.8125rem', color: '#8C8C8C' }}>
+                {svc.role}
               </Typography>
-
-              <Divider sx={{ borderColor: '#1F1F1F', mb: 1.5 }} />
-
-              <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
-                <Typography sx={{ fontSize: '0.75rem', color: '#6B6B6B' }}>
-                  Port: <strong style={{ color: '#FFFFFF' }}>:{svc.port}</strong>
-                </Typography>
-                <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
-                  <SpeedIcon sx={{ fontSize: 14, color: '#2ECC71' }} />
-                  <Typography sx={{ fontSize: '0.75rem', color: '#2ECC71', fontWeight: 600 }}>
-                    {svc.latencyMs} ms
-                  </Typography>
-                </Stack>
-              </Stack>
             </Box>
           </Grid>
         ))}

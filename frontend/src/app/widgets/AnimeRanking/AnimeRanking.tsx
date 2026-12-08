@@ -1,69 +1,69 @@
 "use client";
 
-import React, { useState } from "react";
-import { Box, Stack, Tab, Tabs } from "@mui/material";
+import React from "react";
+import Link from "next/link";
+import { Box, Stack, Typography } from "@mui/material";
 import { RankItem, SectionHeader } from "@/components/ui";
-import { RankAnimeItem } from "../../data/home.data";
+import { UIRankAnimeItem } from "@/libs/utils/anime-mapper.util";
 
 interface AnimeRankingProps {
-  items: RankAnimeItem[];
+  items: UIRankAnimeItem[];
 }
 
 export default function AnimeRanking({ items }: AnimeRankingProps) {
-  const [rankTab, setRankTab] = useState(0);
-
   return (
     <aside>
-      <SectionHeader title="Bảng Xếp Hạng" />
+      <SectionHeader
+        title="Bảng Xếp Hạng"
+        action={
+          <Link
+            href="/top"
+            style={{
+              fontSize: "0.875rem",
+              fontWeight: 500,
+              color: "#E5232F",
+              textDecoration: "none",
+            }}
+          >
+            Xem thêm →
+          </Link>
+        }
+      />
 
-      {/* Timeframe Tabs */}
-      <Box sx={{ borderBottom: "1px solid #2A2A2A", mb: 2 }}>
-        <Tabs
-          value={rankTab}
-          onChange={(_, val) => setRankTab(val)}
-          textColor="inherit"
+      {items.length === 0 ? (
+        <Box
           sx={{
-            minHeight: 36,
-            "& .MuiTabs-indicator": {
-              backgroundColor: "#E5232F",
-              height: 2,
-            },
+            p: 3,
+            borderRadius: "8px",
+            backgroundColor: "#141414",
+            border: "1px solid #2A2A2A",
+            textAlign: "center",
           }}
         >
-          {["Hôm nay", "Tuần này", "Mọi thời đại"].map((label) => (
-            <Tab
-              key={label}
-              label={label}
-              sx={{
-                minHeight: 36,
-                py: 0.5,
-                px: 2,
-                fontSize: "0.8125rem",
-                fontWeight: 600,
-                color: "#B3B3B3",
-                "&.Mui-selected": {
-                  color: "#FFFFFF",
-                },
-              }}
-            />
+          <Typography sx={{ fontSize: "0.875rem", color: "#8C8C8C" }}>
+            Chưa có dữ liệu bảng xếp hạng.
+          </Typography>
+        </Box>
+      ) : (
+        <Stack spacing={1.5}>
+          {items.map((item) => (
+            <Link
+              key={item.id}
+              href={`/anime/${item.id}`}
+              style={{ textDecoration: "none", color: "inherit", display: "block" }}
+            >
+              <RankItem
+                rank={item.rank}
+                title={item.title}
+                imageUrl={item.image}
+                rating={item.rating}
+                views={item.views}
+                categories={item.categories}
+              />
+            </Link>
           ))}
-        </Tabs>
-      </Box>
-
-      {/* Ranking Items */}
-      <Stack spacing={1.5}>
-        {items.map((item) => (
-          <RankItem
-            key={item.rank}
-            rank={item.rank}
-            title={item.title}
-            imageUrl={item.image}
-            rating={item.rating}
-            views={item.views}
-            categories={item.categories}
-          />
-        ))}
-      </Stack>
+        </Stack>
+      )}
     </aside>
   );
 }

@@ -18,9 +18,10 @@ import {
 } from '@mui/material';
 import MovieIcon from '@mui/icons-material/Movie';
 import VideoLibraryIcon from '@mui/icons-material/VideoLibrary';
-import PeopleIcon from '@mui/icons-material/People';
+import CategoryIcon from '@mui/icons-material/Category';
+import ShieldIcon from '@mui/icons-material/Shield';
+import VisibilityIcon from '@mui/icons-material/Visibility';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
-import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import AutorenewIcon from '@mui/icons-material/Autorenew';
 import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty';
@@ -45,33 +46,33 @@ export function OverviewTab({
   const kpis = [
     {
       title: 'TỔNG SỐ ANIME',
-      value: stats.totalAnimes,
-      change: '+8 bộ mới tháng này',
+      value: stats.totalAnimes.toLocaleString(),
+      change: 'Dữ liệu thực từ anime-service',
       icon: <MovieIcon sx={{ fontSize: 24, color: '#E5232F' }} />,
       bg: 'rgba(229, 35, 47, 0.1)',
       border: 'rgba(229, 35, 47, 0.25)',
     },
     {
-      title: 'TỔNG SỐ TẬP PHIM',
+      title: 'TẬP PHIM ANIME ĐANG CHỌN',
       value: stats.totalEpisodes.toLocaleString(),
-      change: '+42 tập tuần này',
+      change: 'Quản lý trong tab Tập phim',
       icon: <VideoLibraryIcon sx={{ fontSize: 24, color: '#3498DB' }} />,
       bg: 'rgba(52, 152, 219, 0.1)',
       border: 'rgba(52, 152, 219, 0.25)',
     },
     {
-      title: 'NGƯỜI DÙNG HOẠT ĐỘNG',
-      value: stats.totalUsers.toLocaleString(),
-      change: '+1,240 thành viên mới',
-      icon: <PeopleIcon sx={{ fontSize: 24, color: '#2ECC71' }} />,
+      title: 'THỂ LOẠI & ROLES RBAC',
+      value: `${stats.totalCategories} / ${stats.totalRoles}`,
+      change: 'Categories / Roles trong auth-service',
+      icon: <CategoryIcon sx={{ fontSize: 24, color: '#2ECC71' }} />,
       bg: 'rgba(46, 204, 113, 0.1)',
       border: 'rgba(46, 204, 113, 0.25)',
     },
     {
-      title: 'LƯỢT XEM & STREAM',
-      value: `${(stats.totalViews / 1000000).toFixed(2)}M`,
-      change: `Băng thông: ${(stats.bandwidthUsageGb / 1000).toFixed(1)} TB`,
-      icon: <CloudUploadIcon sx={{ fontSize: 24, color: '#F1C40F' }} />,
+      title: 'TỔNG LƯỢT XEM ANIME',
+      value: stats.totalViews.toLocaleString(),
+      change: 'Cộng dồn từ danh sách anime',
+      icon: <VisibilityIcon sx={{ fontSize: 24, color: '#F1C40F' }} />,
       bg: 'rgba(241, 196, 15, 0.1)',
       border: 'rgba(241, 196, 15, 0.25)',
     },
@@ -224,7 +225,7 @@ export function OverviewTab({
               </Typography>
 
               <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
-                <TrendingUpIcon sx={{ fontSize: 14, color: '#2ECC71' }} />
+                <ShieldIcon sx={{ fontSize: 14, color: '#2ECC71' }} />
                 <Typography sx={{ fontSize: '0.75rem', color: '#B3B3B3' }}>
                   {kpi.change}
                 </Typography>
@@ -257,27 +258,31 @@ export function OverviewTab({
                 <TableCell sx={{ color: '#8C8C8C', fontWeight: 700, fontSize: '0.75rem' }}>TẬP PHIM</TableCell>
                 <TableCell sx={{ color: '#8C8C8C', fontWeight: 700, fontSize: '0.75rem' }}>VIDEO MEDIA ASSET ID</TableCell>
                 <TableCell sx={{ color: '#8C8C8C', fontWeight: 700, fontSize: '0.75rem' }}>TRẠNG THÁI</TableCell>
-                <TableCell sx={{ color: '#8C8C8C', fontWeight: 700, fontSize: '0.75rem' }}>NGÀY TẠO</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
-              {episodes.slice(0, 5).map((ep) => (
-                <TableRow key={ep.id} sx={{ borderBottom: '1px solid #1F1F1F' }}>
-                  <TableCell sx={{ color: '#FFFFFF', fontWeight: 600, fontSize: '0.8125rem' }}>
-                    {ep.animeTitle}
-                  </TableCell>
-                  <TableCell sx={{ color: '#CCCCCC', fontSize: '0.8125rem' }}>
-                    Tập {ep.episodeNumber}: {ep.title}
-                  </TableCell>
-                  <TableCell sx={{ color: '#8C8C8C', fontSize: '0.75rem', fontFamily: 'monospace' }}>
-                    {ep.videoMediaId}
-                  </TableCell>
-                  <TableCell>{getStatusBadge(ep.status)}</TableCell>
-                  <TableCell sx={{ color: '#6B6B6B', fontSize: '0.75rem' }}>
-                    {ep.createdAt}
+              {episodes.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={4} sx={{ py: 4, textAlign: 'center', color: '#8C8C8C' }}>
+                    Chưa có tập phim nào cho anime đang chọn.
                   </TableCell>
                 </TableRow>
-              ))}
+              ) : (
+                episodes.slice(0, 5).map((ep) => (
+                  <TableRow key={ep.id} sx={{ borderBottom: '1px solid #1F1F1F' }}>
+                    <TableCell sx={{ color: '#FFFFFF', fontWeight: 600, fontSize: '0.8125rem' }}>
+                      {ep.animeTitle}
+                    </TableCell>
+                    <TableCell sx={{ color: '#CCCCCC', fontSize: '0.8125rem' }}>
+                      Tập {ep.episodeNumber}: {ep.title}
+                    </TableCell>
+                    <TableCell sx={{ color: '#8C8C8C', fontSize: '0.75rem', fontFamily: 'monospace' }}>
+                      {ep.videoMediaId || 'Chưa có media ID'}
+                    </TableCell>
+                    <TableCell>{getStatusBadge(ep.status)}</TableCell>
+                  </TableRow>
+                ))
+              )}
             </TableBody>
           </Table>
         </TableContainer>

@@ -5,16 +5,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { Box, Stack, Typography, LinearProgress, IconButton } from "@mui/material";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
-import { SectionHeader, useNotify } from "@/components/ui";
-import { ContinueWatchingItem } from "../../data/home.data";
+import { SectionHeader } from "@/components/ui";
+import { UIContinueWatchingItem } from "@/libs/utils/anime-mapper.util";
 
 interface ContinueWatchingProps {
-  items: ContinueWatchingItem[];
+  items: UIContinueWatchingItem[];
 }
 
 export default function ContinueWatching({ items }: ContinueWatchingProps) {
-  const notify = useNotify();
-
   if (!items || items.length === 0) return null;
 
   return (
@@ -22,22 +20,17 @@ export default function ContinueWatching({ items }: ContinueWatchingProps) {
       <SectionHeader
         title="Tiếp Tục Xem"
         action={
-          <Typography
-            component="button"
-            onClick={() => notify.info("Mở toàn bộ lịch sử xem phim")}
-            sx={{
-              background: "none",
-              border: "none",
-              p: 0,
+          <Link
+            href="/profile?tab=history"
+            style={{
               fontSize: "0.875rem",
               fontWeight: 500,
               color: "#E5232F",
-              cursor: "pointer",
-              "&:hover": { textDecoration: "underline" },
+              textDecoration: "none",
             }}
           >
             Lịch sử xem →
-          </Typography>
+          </Link>
         }
       />
 

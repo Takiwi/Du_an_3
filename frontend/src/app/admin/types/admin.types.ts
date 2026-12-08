@@ -1,29 +1,40 @@
-export type AdminTabType = 'overview' | 'animes' | 'episodes' | 'users' | 'system';
+export type AdminTabType =
+  | 'overview'
+  | 'animes'
+  | 'episodes'
+  | 'categories'
+  | 'franchises'
+  | 'rbac'
+  | 'system';
 
 export interface AdminStats {
   totalAnimes: number;
   totalEpisodes: number;
-  totalUsers: number;
+  totalCategories: number;
+  totalRoles: number;
   totalViews: number;
-  bandwidthUsageGb: number;
-  transcodingSuccessRate: number;
 }
 
 export interface AdminAnimeItem {
   id: string;
   title: string;
-  japaneseTitle?: string;
+  description: string;
   posterUrl: string;
+  bannerUrl: string;
   type: 'TV' | 'MOVIE' | 'OVA' | 'SPECIAL';
   season: 'WINTER' | 'SPRING' | 'SUMMER' | 'FALL';
   year: number;
+  releaseDate: string | null;
   status: 'ONGOING' | 'COMPLETED' | 'UPCOMING';
+  isPublished: boolean;
   totalEpisodes: number | null;
   rating: number;
   views: number;
   categories: string[];
   studios: string[];
-  updatedAt: string;
+  authors: string[];
+  franchiseName?: string;
+  franchiseDescription?: string;
 }
 
 export interface AdminEpisodeItem {
@@ -34,25 +45,41 @@ export interface AdminEpisodeItem {
   title: string;
   duration: number; // seconds
   videoMediaId: string;
+  thumbnailUrl: string;
   status: 'READY' | 'PROCESSING' | 'PENDING' | 'FAILED';
-  createdAt: string;
 }
 
-export interface AdminUserItem {
+export interface AdminCategoryItem {
   id: string;
-  username: string;
-  email: string;
-  avatarUrl: string;
-  role: 'ADMIN' | 'USER' | 'VIP';
-  status: 'ACTIVE' | 'BANNED';
-  createdAt: string;
-  lastLogin: string;
+  title: string;
+  description: string;
 }
 
-export interface MicroserviceStatus {
+export interface AdminFranchiseItem {
+  id: string;
   name: string;
-  port: number;
-  status: 'HEALTHY' | 'DEGRADED' | 'DOWN';
+  description?: string;
+  animeIds: string[];
+}
+
+export interface AdminRoleItem {
+  id: string;
+  name: string;
+  maxMembers: number | null;
+}
+
+export interface AdminPermissionItem {
+  id: string;
+  action: string;
+  resource: string;
+}
+
+export interface GatewayHealthInfo {
+  status: string;
+  service: string;
+  version: string;
+  readyStatus: string;
+  checkedAt: string;
   latencyMs: number;
-  description: string;
+  isReachable: boolean;
 }

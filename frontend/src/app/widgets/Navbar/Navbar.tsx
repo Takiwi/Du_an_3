@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
@@ -38,14 +38,16 @@ import PersonIcon from "@mui/icons-material/Person";
 import HistoryIcon from "@mui/icons-material/History";
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
 import LogoutIcon from "@mui/icons-material/Logout";
-import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import AdminPanelSettingsIcon from "@mui/icons-material/AdminPanelSettings";
+import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 
 import { Button, Logo, useNotify } from "@/components/ui";
 import { useAuth } from "@/libs/context/auth.context";
-import { mockNotifications } from "../../data/home.data";
-import { MOCK_CATALOG_ANIMES } from "@/app/data/anime-catalog.mock";
+import { useAnimeSearchControllerSearch } from "@/generated/search/search/search";
+import { useCategoryControllerGetCategories } from "@/generated/anime/category/category";
+import { useBookmarkControllerGetBookmarks } from "@/generated/user/bookmark/bookmark";
+import { mapAnimeDtoToDetail } from "@/libs/utils/anime-mapper.util";
 
 const navItems = [
   { label: "Home", href: "/" },
@@ -56,27 +58,44 @@ const navItems = [
 ];
 
 export default function Navbar() {
-  const { user, isAuthenticated, toggleDemoAuth, logout } = useAuth();
+  const { user, isAuthenticated, logout } = useAuth();
   const notify = useNotify();
   const pathname = usePathname();
   const router = useRouter();
 
   const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [isSearchDropdownOpen, setIsSearchDropdownOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [anchorElUser, setAnchorElUser] = useState<null | HTMLElement>(null);
   const [anchorElNotif, setAnchorElNotif] = useState<null | HTMLElement>(null);
+  const [anchorElCategories, setAnchorElCategories] = useState<null | HTMLElement>(null);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchQuery.trim());
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  const { data: searchRes } = useAnimeSearchControllerSearch(
+    { title: debouncedSearch, limit: 4, page: 1 },
+    { query: { enabled: debouncedSearch.length > 0 } }
+  );
+
+  const { data: categoriesRes } = useCategoryControllerGetCategories();
+
+  const { data: bookmarksRes } = useBookmarkControllerGetBookmarks(
+    { page: 1, limit: 1 },
+    { query: { enabled: isAuthenticated } }
+  );
+
+  const categories = categoriesRes?.data ?? [];
+  const bookmarkCount = bookmarksRes?.data?.pagination?.total ?? bookmarksRes?.data?.items?.length ?? 0;
 
   const searchSuggestions = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return [];
-    return MOCK_CATALOG_ANIMES.filter(
-      (a) =>
-        a.title.toLowerCase().includes(q) ||
-        a.englishTitle?.toLowerCase().includes(q) ||
-        a.categories.some((c) => c.toLowerCase().includes(q))
-    ).slice(0, 4);
-  }, [searchQuery]);
+    return (searchRes?.data?.items ?? []).slice(0, 4).map(mapAnimeDtoToDetail);
+  }, [searchRes]);
 
   const isNavActive = (href: string) => {
     if (href === "/") return pathname === "/";
@@ -109,7 +128,7 @@ export default function Navbar() {
     setMobileOpen((prev) => !prev);
   };
 
-  const unreadCount = mockNotifications.filter((n) => n.unread).length;
+  const unreadCount = 0;
 
   return (
     <Box
@@ -148,6 +167,49 @@ export default function Navbar() {
             >
               {navItems.map((nav) => {
                 const active = isNavActive(nav.href);
+                if (nav.href === "/genres" && categories.length > 0) {
+                  return (
+                    <Stack key={nav.label} direction="row" spacing={0.25} sx={{ alignItems: "center" }}>
+                      <Typography
+                        component={Link}
+                        href={nav.href}
+                        sx={{
+                          fontSize: "0.9375rem",
+                          fontWeight: active ? 700 : 500,
+                          color: active ? "#E5232F" : "#B3B3B3",
+                          textDecoration: "none",
+                          position: "relative",
+                          transition: "color 150ms ease",
+                          "&::after": active
+                            ? {
+                                content: '""',
+                                position: "absolute",
+                                bottom: -6,
+                                left: 0,
+                                right: 0,
+                                height: 2,
+                                backgroundColor: "#E5232F",
+                                borderRadius: "2px",
+                              }
+                            : undefined,
+                          "&:hover": {
+                            color: "#FFFFFF",
+                          },
+                        }}
+                      >
+                        {nav.label}
+                      </Typography>
+                      <IconButton
+                        size="small"
+                        aria-label="Mở menu thể loại"
+                        onClick={(e) => setAnchorElCategories(e.currentTarget)}
+                        sx={{ color: active ? "#E5232F" : "#8C8C8C", p: 0.25, "&:hover": { color: "#FFFFFF" } }}
+                      >
+                        <KeyboardArrowDownIcon sx={{ fontSize: "1.1rem" }} />
+                      </IconButton>
+                    </Stack>
+                  );
+                }
                 return (
                   <Typography
                     key={nav.label}
@@ -346,34 +408,6 @@ export default function Navbar() {
               </Box>
             </ClickAwayListener>
 
-            {/* Demo Switch Button (Giúp kiểm tra cả 2 trạng thái Guest & Logged In trực tiếp) */}
-            <Tooltip title="Chuyển đổi nhanh giữa chế độ Khách vãng lai và Đã đăng nhập">
-              <Button
-                variant="ghost"
-                size="small"
-                onClick={() => {
-                  toggleDemoAuth();
-                  notify.info(
-                    isAuthenticated
-                      ? "Đã chuyển sang chế độ Khách vãng lai (Guest)"
-                      : "Đã kích hoạt chế độ Đã đăng nhập (Authenticated)"
-                  );
-                }}
-                sx={{
-                  display: { xs: "none", lg: "inline-flex" },
-                  height: 38,
-                  fontSize: "0.75rem",
-                  px: 1.25,
-                  border: "1px dashed #4A4A4A",
-                  color: isAuthenticated ? "#2ECC71" : "#F5A623",
-                  backgroundColor: "rgba(255, 255, 255, 0.03)",
-                }}
-                startIcon={<SwapHorizIcon sx={{ fontSize: "1rem" }} />}
-              >
-                {isAuthenticated ? "Demo: Logged In" : "Demo: Guest"}
-              </Button>
-            </Tooltip>
-
             {/* TRẠNG THÁI 1: CHƯA ĐĂNG NHẬP (GUEST) */}
             {!isAuthenticated ? (
               <Box sx={{ display: { xs: "none", sm: "flex" }, gap: 1 }}>
@@ -407,10 +441,11 @@ export default function Navbar() {
               /* TRẠNG THÁI 2: ĐÃ ĐĂNG NHẬP (AUTHENTICATED) */
               <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
                 {/* Nút Danh sách yêu thích */}
-                <Tooltip title="Danh sách anime đã lưu (5)">
+                <Tooltip title={`Danh sách anime đã lưu (${bookmarkCount})`}>
                   <IconButton
+                    component={Link}
+                    href="/profile?tab=bookmarks"
                     aria-label="Anime đã lưu"
-                    onClick={() => notify.info("Mở danh sách anime yêu thích")}
                     sx={{
                       color: "#B3B3B3",
                       backgroundColor: "#141414",
@@ -420,7 +455,7 @@ export default function Navbar() {
                       "&:hover": { color: "#FFFFFF", backgroundColor: "#1F1F1F" },
                     }}
                   >
-                    <MuiBadge badgeContent={5} color="error" max={99}>
+                    <MuiBadge badgeContent={bookmarkCount} color="error" max={99}>
                       <BookmarkBorderIcon sx={{ fontSize: "1.25rem" }} />
                     </MuiBadge>
                   </IconButton>
@@ -540,36 +575,58 @@ export default function Navbar() {
         </Box>
 
         <Stack spacing={1.25}>
-          {mockNotifications.map((notif) => (
+          <Typography sx={{ fontSize: "0.8125rem", color: "#8C8C8C", textAlign: "center", py: 2 }}>
+            Chưa có thông báo mới.
+          </Typography>
+        </Stack>
+      </Popover>
+
+      {/* Popover Menu Thể Loại */}
+      <Popover
+        open={Boolean(anchorElCategories)}
+        anchorEl={anchorElCategories}
+        onClose={() => setAnchorElCategories(null)}
+        anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
+        transformOrigin={{ vertical: "top", horizontal: "left" }}
+        slotProps={{
+          paper: {
+            sx: {
+              width: 380,
+              maxWidth: "92vw",
+              backgroundColor: "#141414",
+              border: "1px solid #2A2A2A",
+              borderRadius: "8px",
+              boxShadow: "0 12px 32px rgba(0, 0, 0, 0.7)",
+              p: 2,
+              mt: 1,
+            },
+          },
+        }}
+      >
+        <Typography sx={{ fontWeight: 700, fontSize: "0.875rem", color: "#FFFFFF", mb: 1.5 }}>
+          Danh mục Thể loại ({categories.length})
+        </Typography>
+        <Box sx={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 0.75 }}>
+          {categories.map((cat) => (
             <Box
-              key={notif.id}
+              key={cat.id}
+              component={Link}
+              href={`/genres?category=${encodeURIComponent(cat.title)}`}
+              onClick={() => setAnchorElCategories(null)}
               sx={{
-                p: 1.25,
+                px: 1.25,
+                py: 0.75,
                 borderRadius: "6px",
-                backgroundColor: notif.unread ? "rgba(229, 35, 47, 0.08)" : "#1F1F1F",
-                border: "1px solid",
-                borderColor: notif.unread ? "rgba(229, 35, 47, 0.25)" : "#2A2A2A",
-                cursor: "pointer",
-                transition: "background-color 150ms ease",
-                "&:hover": { backgroundColor: "#2A2A2A" },
-              }}
-              onClick={() => {
-                notify.info(`Mở thông báo: ${notif.title}`);
-                handleCloseNotifMenu();
+                color: "#CCCCCC",
+                fontSize: "0.8125rem",
+                textDecoration: "none",
+                "&:hover": { backgroundColor: "#1F1F1F", color: "#E5232F" },
               }}
             >
-              <Typography sx={{ fontWeight: 600, fontSize: "0.8125rem", color: "#FFFFFF", mb: 0.25 }}>
-                {notif.title}
-              </Typography>
-              <Typography sx={{ fontSize: "0.75rem", color: "#B3B3B3", lineHeight: 1.4, mb: 0.5 }}>
-                {notif.message}
-              </Typography>
-              <Typography sx={{ fontSize: "0.6875rem", color: "#6B6B6B" }}>
-                {notif.time}
-              </Typography>
+              {cat.title}
             </Box>
           ))}
-        </Stack>
+        </Box>
       </Popover>
 
       {/* Dropdown Menu Tài khoản Người dùng */}

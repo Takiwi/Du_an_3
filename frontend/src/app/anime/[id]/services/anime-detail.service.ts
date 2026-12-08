@@ -1,10 +1,11 @@
 import { AnimeDetailDto } from "@/contracts/anime.contract";
-import { getMockAnimeDetail } from "../data/animeDetail.mock";
+import { animeControllerDetail } from "@/generated/anime/anime/anime";
+import { mapAnimeDtoToDetail } from "@/libs/utils/anime-mapper.util";
 
 export const animeDetailService = {
-  getAnimeDetail: async (id: string): Promise<AnimeDetailDto> => {
-    // Tạm thời sử dụng mock data chuẩn bị sẵn theo docs/backend-api-todo.md
-    // Sau khi Backend hoàn thiện GET /api/v1/anime/:id, chuyển sang gọi axios/orval
-    return Promise.resolve(getMockAnimeDetail(id));
+  getAnimeDetail: async (id: string): Promise<AnimeDetailDto | null> => {
+    const res = await animeControllerDetail(id);
+    if (!res?.data) return null;
+    return mapAnimeDtoToDetail(res.data);
   },
 };

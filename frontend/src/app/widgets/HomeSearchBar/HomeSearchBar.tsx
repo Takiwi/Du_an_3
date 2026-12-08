@@ -21,39 +21,52 @@ import StarIcon from '@mui/icons-material/Star';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import WhatshotIcon from '@mui/icons-material/Whatshot';
 import { Button } from '@/components/ui';
-import { MOCK_CATALOG_ANIMES } from '@/app/data/anime-catalog.mock';
+import { useAnimeSearchControllerSearch } from '@/generated/search/search/search';
+import { useCategoryControllerGetCategories } from '@/generated/anime/category/category';
+import { mapAnimeDtoToDetail } from '@/libs/utils/anime-mapper.util';
 
-const QUICK_TRENDING_KEYWORDS = [
-  'Frieren',
-  'Dress-Up Darling',
-  'Solo Leveling',
-  'Chainsaw Man',
-  'Romance',
+const DEFAULT_TRENDING_KEYWORDS = [
   'Action',
+  'Romance',
+  'Fantasy',
+  'Comedy',
+  'Shounen',
   'Isekai',
-  'Top Anime',
 ];
 
 export default function HomeSearchBar() {
   const router = useRouter();
   const [searchTerm, setSearchTerm] = useState('');
+  const [debouncedTerm, setDebouncedTerm] = useState('');
   const [isOpenDropdown, setIsOpenDropdown] = useState(false);
   const searchContainerRef = useRef<HTMLDivElement>(null);
 
-  // Live matching results
-  const liveResults = useMemo(() => {
-    const q = searchTerm.trim().toLowerCase();
-    if (!q) return [];
-
-    return MOCK_CATALOG_ANIMES.filter((anime) => {
-      const matchTitle = anime.title.toLowerCase().includes(q);
-      const matchEn = anime.englishTitle?.toLowerCase().includes(q);
-      const matchJp = anime.japaneseTitle?.toLowerCase().includes(q);
-      const matchCategory = anime.categories.some((c) => c.toLowerCase().includes(q));
-      const matchStudio = anime.studios.some((s) => s.toLowerCase().includes(q));
-      return matchTitle || matchEn || matchJp || matchCategory || matchStudio;
-    }).slice(0, 5);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedTerm(searchTerm.trim());
+    }, 300);
+    return () => clearTimeout(timer);
   }, [searchTerm]);
+
+  const { data: searchRes } = useAnimeSearchControllerSearch(
+    { title: debouncedTerm, limit: 5, page: 1 },
+    { query: { enabled: debouncedTerm.length > 0 } }
+  );
+
+  const { data: categoriesRes } = useCategoryControllerGetCategories();
+
+  const quickKeywords = useMemo(() => {
+    const cats = categoriesRes?.data ?? [];
+    if (cats.length > 0) {
+      return cats.slice(0, 8).map((c) => c.title);
+    }
+    return DEFAULT_TRENDING_KEYWORDS;
+  }, [categoriesRes]);
+
+  const liveResults = useMemo(() => {
+    const items = searchRes?.data?.items ?? [];
+    return items.slice(0, 5).map(mapAnimeDtoToDetail);
+  }, [searchRes]);
 
   const handleSearchSubmit = (keyword?: string) => {
     const term = (keyword !== undefined ? keyword : searchTerm).trim();
@@ -350,7 +363,7 @@ export default function HomeSearchBar() {
             </Typography>
           </Stack>
 
-          {QUICK_TRENDING_KEYWORDS.map((tag) => (
+          {quickKeywords.map((tag) => (
             <Chip
               key={tag}
               label={tag}

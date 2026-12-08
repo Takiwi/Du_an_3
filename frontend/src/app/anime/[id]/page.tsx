@@ -1,12 +1,21 @@
 "use client";
 
 import React, { use } from "react";
-import { Box, Container, Grid, Tabs, Tab } from "@mui/material";
+import Link from "next/link";
+import {
+  Box,
+  CircularProgress,
+  Container,
+  Grid,
+  Tab,
+  Tabs,
+  Typography,
+} from "@mui/material";
 
 import Navbar from "@/app/widgets/Navbar/Navbar";
 import Footer from "@/app/widgets/Footer/Footer";
 import CommentSection from "@/app/widgets/CommentSection/CommentSection";
-import { mockComments } from "@/app/data/home.data";
+import { Button } from "@/components/ui";
 
 import AnimeDetailHero from "./widgets/AnimeDetailHero/AnimeDetailHero";
 import EpisodeSelector from "./widgets/EpisodeSelector/EpisodeSelector";
@@ -16,7 +25,6 @@ import RatingDialog from "./widgets/RatingDialog/RatingDialog";
 import RelatedAnime from "./widgets/RelatedAnime/RelatedAnime";
 
 import { useAnimeDetail } from "./hooks/useAnimeDetail";
-import { getMockAnimeDetail } from "./data/animeDetail.mock";
 
 export default function AnimeDetailPage({
   params,
@@ -25,10 +33,11 @@ export default function AnimeDetailPage({
 }) {
   const resolvedParams = use(params);
   const animeId = resolvedParams.id;
-  const initialAnimeData = getMockAnimeDetail(animeId);
 
   const {
     anime,
+    isLoading,
+    isError,
     isBookmarked,
     toggleBookmark,
     userRating,
@@ -39,11 +48,55 @@ export default function AnimeDetailPage({
     activeTab,
     setActiveTab,
     isAuthenticated,
-  } = useAnimeDetail(initialAnimeData);
+  } = useAnimeDetail(animeId);
+
+  if (isLoading) {
+    return (
+      <Box sx={{ minHeight: "100vh", backgroundColor: "#000000", color: "#FFFFFF" }}>
+        <Navbar />
+        <Box
+          sx={{
+            minHeight: "65vh",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 2,
+          }}
+        >
+          <CircularProgress sx={{ color: "#E5232F" }} />
+          <Typography sx={{ color: "#B3B3B3" }}>
+            Đang tải thông tin anime...
+          </Typography>
+        </Box>
+        <Footer />
+      </Box>
+    );
+  }
+
+  if (isError || !anime) {
+    return (
+      <Box sx={{ minHeight: "100vh", backgroundColor: "#000000", color: "#FFFFFF" }}>
+        <Navbar />
+        <Container maxWidth="md" sx={{ py: 10, textAlign: "center" }}>
+          <Typography variant="h4" sx={{ fontWeight: 700, mb: 2 }}>
+            Không tìm thấy thông tin Anime
+          </Typography>
+          <Typography sx={{ color: "#8C8C8C", mb: 4 }}>
+            Bộ phim có thể đã bị gỡ hoặc kết nối tới máy chủ đang gặp sự cố.
+          </Typography>
+          <Link href="/" style={{ textDecoration: "none" }}>
+            <Button variant="primary">Quay về trang chủ</Button>
+          </Link>
+        </Container>
+        <Footer />
+      </Box>
+    );
+  }
 
   return (
     <Box sx={{ minHeight: "100vh", backgroundColor: "#000000", color: "#FFFFFF" }}>
-      {/* 1. Header Navigation (Đồng bộ Guest & Authenticated) */}
+      {/* 1. Header Navigation */}
       <Navbar />
 
       {/* 2. Hero Banner & Poster chi tiết */}
@@ -122,7 +175,7 @@ export default function AnimeDetailPage({
             )}
 
             {activeTab === 2 && (
-              <CommentSection initialComments={mockComments} />
+              <CommentSection episodeId={anime.episodes[0]?.id} />
             )}
 
             {/* Phim đề xuất tương tự */}

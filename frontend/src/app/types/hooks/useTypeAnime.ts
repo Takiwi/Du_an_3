@@ -1,7 +1,11 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { MOCK_CATALOG_ANIMES } from '@/app/data/anime-catalog.mock';
+import { useAnimeControllerAnimeList } from '@/generated/anime/anime/anime';
+import {
+  mapAnimeDtoToDetail,
+  toApiAnimeStatus,
+} from '@/libs/utils/anime-mapper.util';
 import { AnimeFormatType, FORMATS_METADATA } from '../types/types.types';
 
 export function useTypeAnime() {
@@ -13,47 +17,38 @@ export function useTypeAnime() {
     return FORMATS_METADATA.find((f) => f.type === selectedFormat) || FORMATS_METADATA[0];
   }, [selectedFormat]);
 
+  const { data: animeRes, isLoading } = useAnimeControllerAnimeList({
+    page: 1,
+    limit: 50,
+    sort: sortBy,
+    status: statusFilter !== 'ALL' ? toApiAnimeStatus(statusFilter) : undefined,
+  });
+
+  const allFetchedAnimes = useMemo(
+    () => (animeRes?.data?.items ?? []).map(mapAnimeDtoToDetail),
+    [animeRes]
+  );
+
   const formatCounts = useMemo(() => {
     const counts: Record<string, number> = {
-      ALL: MOCK_CATALOG_ANIMES.length,
+      ALL: allFetchedAnimes.length,
       TV: 0,
       MOVIE: 0,
       OVA: 0,
       SPECIAL: 0,
     };
-    MOCK_CATALOG_ANIMES.forEach((a) => {
+    allFetchedAnimes.forEach((a) => {
       if (counts[a.type] !== undefined) {
         counts[a.type]++;
       }
     });
     return counts;
-  }, []);
+  }, [allFetchedAnimes]);
 
   const filteredAnimes = useMemo(() => {
-    let list = [...MOCK_CATALOG_ANIMES];
-
-    if (selectedFormat !== 'ALL') {
-      list = list.filter((a) => a.type === selectedFormat);
-    }
-
-    if (statusFilter !== 'ALL') {
-      list = list.filter((a) => a.status === statusFilter);
-    }
-
-    switch (sortBy) {
-      case 'rating':
-        list.sort((a, b) => b.rating - a.rating);
-        break;
-      case 'popular':
-        list.sort((a, b) => b.views - a.views);
-        break;
-      case 'latest':
-        list.sort((a, b) => b.year - a.year);
-        break;
-    }
-
-    return list;
-  }, [selectedFormat, statusFilter, sortBy]);
+    if (selectedFormat === 'ALL') return allFetchedAnimes;
+    return allFetchedAnimes.filter((a) => a.type === selectedFormat);
+  }, [allFetchedAnimes, selectedFormat]);
 
   return {
     selectedFormat,
@@ -66,5 +61,6 @@ export function useTypeAnime() {
     formatCounts,
     filteredAnimes,
     totalCount: filteredAnimes.length,
+    isLoading,
   };
 }

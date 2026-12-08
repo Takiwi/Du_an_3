@@ -1,9 +1,28 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useSnackbar } from 'notistack';
+import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/libs/context/auth.context';
+import {
+  getUserControllerUserInfoQueryKey,
+  useUserControllerUpdate,
+  useUserControllerUserInfo,
+} from '@/generated/user/user/user';
+import {
+  getBookmarkControllerGetBookmarksQueryKey,
+  useBookmarkControllerDelete,
+  useBookmarkControllerGetBookmarks,
+} from '@/generated/user/bookmark/bookmark';
+import {
+  getWatchHistoryControllerGetWatchHistoryQueryKey,
+  useWatchHistoryControllerDeleteAllHistory,
+  useWatchHistoryControllerGetWatchHistory,
+} from '@/generated/user/watch-history/watch-history';
+import { useAuthenticationControllerChangePassword } from '@/generated/auth/authentication/authentication';
+import { formatTimeAgo, resolveMediaUrl } from '@/libs/utils/anime-mapper.util';
+import { parseApiError } from '@/libs/utils/api-error.util';
 import {
   UserProfileData,
   UserStats,
@@ -13,21 +32,11 @@ import {
   UpdateProfileInput,
   ChangePasswordInput,
 } from '../types/profile.types';
-import {
-  MOCK_USER_PROFILE,
-  MOCK_USER_STATS,
-  MOCK_BOOKMARKS,
-  MOCK_WATCH_HISTORY,
-} from '../data/profile.mock';
-import {
-  fetchUserProfile,
-  updateUserProfile,
-  changeUserPassword,
-} from '../services/profile.service';
 
 export function useProfile() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const queryClient = useQueryClient();
   const { enqueueSnackbar } = useSnackbar();
   const { user, isAuthenticated, updateUser } = useAuth();
 
@@ -37,121 +46,224 @@ export function useProfile() {
       ? tabParam
       : 'overview'
   );
-
-  const [profile, setProfile] = useState<UserProfileData>({
-    ...MOCK_USER_PROFILE,
-    ...(user
-      ? {
-          username: user.username,
-          email: user.email,
-          avatarUrl: user.avatarUrl || MOCK_USER_PROFILE.avatarUrl,
-        }
-      : {}),
-  });
-
-  const [stats, setStats] = useState<UserStats>(MOCK_USER_STATS);
-  const [bookmarks, setBookmarks] = useState<ProfileBookmarkItem[]>(MOCK_BOOKMARKS);
-  const [history, setHistory] = useState<ProfileHistoryItem[]>(MOCK_WATCH_HISTORY);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isAvatarModalOpen, setIsAvatarModalOpen] = useState<boolean>(false);
 
-  // Sync tab with URL
   useEffect(() => {
     if (tabParam && tabParam !== activeTab) {
       setActiveTab(tabParam);
     }
-  }, [tabParam]);
+  }, [tabParam, activeTab]);
 
   const handleTabChange = (newTab: ProfileTabType) => {
     setActiveTab(newTab);
     router.push(`/profile?tab=${newTab}`, { scroll: false });
   };
 
-  // Load profile data
-  const loadProfile = useCallback(async () => {
-    setIsLoading(true);
-    try {
-      const data = await fetchUserProfile();
-      if (user) {
-        data.username = user.username;
-        data.email = user.email;
-        if (user.avatarUrl) data.avatarUrl = user.avatarUrl;
-      }
-      setProfile(data);
-    } catch (err) {
-      console.error('[useProfile] Failed to load profile:', err);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [user]);
+  const {
+    data: userInfoRes,
+    isLoading: isLoadingUser,
+    refetch: refetchUser,
+  } = useUserControllerUserInfo({
+    query: { enabled: isAuthenticated },
+  });
 
-  useEffect(() => {
-    loadProfile();
-  }, [loadProfile]);
+  const { data: bookmarksRes, isLoading: isLoadingBookmarks } =
+    useBookmarkControllerGetBookmarks(
+      { page: 1, limit: 100 },
+      { query: { enabled: isAuthenticated } }
+    );
 
-  // Update profile handler
+  const { data: historyRes, isLoading: isLoadingHistory } =
+    useWatchHistoryControllerGetWatchHistory(
+      { page: 1, limit: 100 },
+      { query: { enabled: isAuthenticated } }
+    );
+
+  const profile = useMemo<UserProfileData>(() => {
+    const apiUser = userInfoRes?.data;
+    const statusUpper = (apiUser?.status || 'VERIFIED').toUpperCase();
+    const status: UserProfileData['status'] =
+      statusUpper === 'SUSPENDED'
+        ? 'SUSPENDED'
+        : statusUpper === 'UNVERIFIED'
+          ? 'UNVERIFIED'
+          : 'VERIFIED';
+
+    return {
+      id: apiUser?.id || user?.id || 'guest',
+      username: apiUser?.username || user?.username || 'Khách',
+      email: apiUser?.email || user?.email || '',
+      avatarUrl: resolveMediaUrl(
+        apiUser?.avatar ?? user?.avatarUrl,
+        'avatar',
+        '/Marin_Kitagawa.jpg'
+      ),
+      bannerUrl: '/banner.jpg',
+      bio: '',
+      status,
+      role: user?.role === 'ADMIN' ? 'ADMIN' : 'USER',
+      joinedAt: '',
+    };
+  }, [userInfoRes, user]);
+
+  const bookmarks = useMemo<ProfileBookmarkItem[]>(() => {
+    return (bookmarksRes?.data?.items ?? []).map((b) => ({
+      id: b.id,
+      animeId: b.id,
+      slug: b.id,
+      title: b.title,
+      posterUrl: resolveMediaUrl(b.poster, 'poster', '/Marin_Kitagawa.jpg'),
+      rating: 0,
+      genres: [],
+      status: 'Đang theo dõi',
+      totalEpisodes: 0,
+      currentEpisode: 1,
+      savedAt: formatTimeAgo(
+        typeof b.updateAt === 'string' ? b.updateAt : undefined
+      ),
+    }));
+  }, [bookmarksRes]);
+
+  const history = useMemo<ProfileHistoryItem[]>(() => {
+    return (historyRes?.data?.items ?? []).map((h) => ({
+      id: h.episodeId,
+      animeId: h.episodeId,
+      animeSlug: h.episodeId,
+      animeTitle: h.episodeTitle || `Tập ${h.episodeNumber}`,
+      episodeId: h.episodeId,
+      episodeNumber: h.episodeNumber,
+      episodeTitle: h.episodeTitle || `Tập ${h.episodeNumber}`,
+      thumbnailUrl: resolveMediaUrl(h.thumbnail, 'thumbnail', '/banner.jpg'),
+      progressSeconds: h.progressSeconds ?? 0,
+      durationSeconds: h.duration > 0 ? h.duration : 1440,
+      watchedAt: formatTimeAgo(h.lastWatchAt),
+    }));
+  }, [historyRes]);
+
+  const stats = useMemo<UserStats>(() => {
+    const totalSeconds = history.reduce(
+      (sum, item) => sum + (item.progressSeconds || 0),
+      0
+    );
+    return {
+      bookmarksCount: bookmarksRes?.data?.pagination?.total ?? bookmarks.length,
+      episodesWatched: historyRes?.data?.pagination?.total ?? history.length,
+      totalWatchHours: Number((totalSeconds / 3600).toFixed(1)),
+      avgRating: 0,
+    };
+  }, [bookmarks, bookmarksRes, history, historyRes]);
+
+  const { mutateAsync: updateProfileMutate } = useUserControllerUpdate({
+    mutation: {
+      onSuccess: () => {
+        queryClient.invalidateQueries({
+          queryKey: getUserControllerUserInfoQueryKey(),
+        });
+      },
+    },
+  });
+
+  const { mutateAsync: changePasswordMutate } =
+    useAuthenticationControllerChangePassword();
+
+  const { mutate: deleteBookmarkMutate } = useBookmarkControllerDelete({
+    mutation: {
+      onSuccess: () => {
+        queryClient.invalidateQueries({
+          queryKey: getBookmarkControllerGetBookmarksQueryKey(),
+        });
+        enqueueSnackbar('Đã xóa anime khỏi danh sách theo dõi', {
+          variant: 'info',
+        });
+      },
+      onError: (err) => {
+        enqueueSnackbar(parseApiError(err, 'Không thể xóa bookmark.'), {
+          variant: 'error',
+        });
+      },
+    },
+  });
+
+  const { mutate: clearHistoryMutate } =
+    useWatchHistoryControllerDeleteAllHistory({
+      mutation: {
+        onSuccess: () => {
+          queryClient.invalidateQueries({
+            queryKey: getWatchHistoryControllerGetWatchHistoryQueryKey(),
+          });
+          enqueueSnackbar('Đã xóa toàn bộ lịch sử xem phim', {
+            variant: 'info',
+          });
+        },
+        onError: (err) => {
+          enqueueSnackbar(parseApiError(err, 'Không thể xóa lịch sử xem.'), {
+            variant: 'error',
+          });
+        },
+      },
+    });
+
   const handleUpdateProfile = async (input: UpdateProfileInput) => {
     try {
-      const updated = await updateUserProfile(input);
-      setProfile((prev) => ({
-        ...prev,
-        username: input.username,
-        bio: input.bio ?? prev.bio,
-        avatarUrl: input.avatarUrl ?? prev.avatarUrl,
-      }));
+      await updateProfileMutate({
+        data: { username: input.username },
+      });
 
-      // Sync with global auth context
       updateUser({
         username: input.username,
         avatarUrl: input.avatarUrl,
       });
 
-      enqueueSnackbar('Cập nhật thông tin hồ sơ thành công!', { variant: 'success' });
+      enqueueSnackbar('Cập nhật thông tin hồ sơ thành công!', {
+        variant: 'success',
+      });
       return true;
-    } catch {
-      enqueueSnackbar('Không thể cập nhật hồ sơ. Vui lòng thử lại!', { variant: 'error' });
+    } catch (err) {
+      enqueueSnackbar(
+        parseApiError(err, 'Không thể cập nhật hồ sơ. Vui lòng thử lại!'),
+        { variant: 'error' }
+      );
       return false;
     }
   };
 
-  // Change avatar handler
   const handleSelectAvatar = async (avatarUrl: string) => {
-    try {
-      await handleUpdateProfile({
-        username: profile.username,
-        avatarUrl,
-      });
-      setIsAvatarModalOpen(false);
-    } catch {
-      enqueueSnackbar('Đổi ảnh đại diện thất bại', { variant: 'error' });
-    }
+    updateUser({ avatarUrl });
+    setIsAvatarModalOpen(false);
+    enqueueSnackbar('Đã cập nhật ảnh đại diện trên giao diện!', {
+      variant: 'success',
+    });
   };
 
-  // Change password handler
   const handleChangePassword = async (input: ChangePasswordInput) => {
-    try {
-      const res = await changeUserPassword(input);
-      if (res.success) {
-        enqueueSnackbar('Đổi mật khẩu thành công!', { variant: 'success' });
-        return true;
-      }
-    } catch {
-      enqueueSnackbar('Đổi mật khẩu thất bại. Vui lòng thử lại!', { variant: 'error' });
+    if (!profile.id || profile.id === 'guest') {
+      enqueueSnackbar('Vui lòng đăng nhập để đổi mật khẩu!', {
+        variant: 'warning',
+      });
+      return false;
     }
-    return false;
+    try {
+      await changePasswordMutate({
+        id: profile.id,
+        data: { newPassword: input.newPassword },
+      });
+      enqueueSnackbar('Đổi mật khẩu thành công!', { variant: 'success' });
+      return true;
+    } catch (err) {
+      enqueueSnackbar(
+        parseApiError(err, 'Đổi mật khẩu thất bại. Vui lòng thử lại!'),
+        { variant: 'error' }
+      );
+      return false;
+    }
   };
 
-  // Remove bookmark handler
   const handleRemoveBookmark = (animeId: string) => {
-    setBookmarks((prev) => prev.filter((b) => b.animeId !== animeId));
-    setStats((prev) => ({ ...prev, bookmarksCount: Math.max(0, prev.bookmarksCount - 1) }));
-    enqueueSnackbar('Đã xóa anime khỏi danh sách theo dõi', { variant: 'info' });
+    deleteBookmarkMutate({ id: animeId });
   };
 
-  // Clear history handler
   const handleClearHistory = () => {
-    setHistory([]);
-    enqueueSnackbar('Đã xóa toàn bộ lịch sử xem phim', { variant: 'info' });
+    clearHistoryMutate();
   };
 
   return {
@@ -159,7 +271,9 @@ export function useProfile() {
     stats,
     bookmarks,
     history,
-    isLoading,
+    isLoading:
+      isAuthenticated &&
+      (isLoadingUser || isLoadingBookmarks || isLoadingHistory),
     activeTab,
     isAvatarModalOpen,
     setIsAvatarModalOpen,
@@ -169,7 +283,9 @@ export function useProfile() {
     handleChangePassword,
     handleRemoveBookmark,
     handleClearHistory,
-    refetch: loadProfile,
+    refetch: () => {
+      refetchUser();
+    },
     isAuthenticated,
   };
 }

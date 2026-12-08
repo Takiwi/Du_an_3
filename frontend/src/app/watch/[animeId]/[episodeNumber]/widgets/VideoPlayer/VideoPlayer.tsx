@@ -29,6 +29,8 @@ interface VideoPlayerProps {
   episodeTitle: string;
   isTheaterMode: boolean;
   onToggleTheaterMode: () => void;
+  initialProgressSeconds?: number;
+  onProgressSave?: (seconds: number) => void;
 }
 
 export const VideoPlayer: React.FC<VideoPlayerProps> = ({
@@ -39,10 +41,14 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   episodeTitle,
   isTheaterMode,
   onToggleTheaterMode,
+  initialProgressSeconds = 0,
+  onProgressSave,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const hlsRef = useRef<Hls | null>(null);
+  const hasRestoredProgressRef = useRef<boolean>(false);
+  const lastSavedSecondRef = useRef<number>(0);
 
   // Player state
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
@@ -216,6 +222,11 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     };
   }, [initHls]);
 
+  useEffect(() => {
+    hasRestoredProgressRef.current = false;
+    lastSavedSecondRef.current = 0;
+  }, [mediaAssetId]);
+
   // Video event handlers
   useEffect(() => {
     const video = videoRef.current;
@@ -223,18 +234,38 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
     const handleTimeUpdate = () => {
       setCurrentTime(video.currentTime);
-      // update buffered
       if (video.buffered.length > 0) {
         setBufferedTime(video.buffered.end(video.buffered.length - 1));
+      }
+      if (
+        onProgressSave &&
+        Math.abs(video.currentTime - lastSavedSecondRef.current) >= 10
+      ) {
+        lastSavedSecondRef.current = Math.floor(video.currentTime);
+        onProgressSave(Math.floor(video.currentTime));
       }
     };
 
     const handleLoadedMetadata = () => {
       setDuration(video.duration);
+      if (
+        !hasRestoredProgressRef.current &&
+        initialProgressSeconds > 5 &&
+        (!video.duration || initialProgressSeconds < video.duration - 10)
+      ) {
+        video.currentTime = initialProgressSeconds;
+        hasRestoredProgressRef.current = true;
+      }
     };
 
     const handlePlay = () => setIsPlaying(true);
-    const handlePause = () => setIsPlaying(false);
+    const handlePause = () => {
+      setIsPlaying(false);
+      if (onProgressSave && video.currentTime > 0) {
+        lastSavedSecondRef.current = Math.floor(video.currentTime);
+        onProgressSave(Math.floor(video.currentTime));
+      }
+    };
     const handleWaiting = () => setIsBuffering(true);
     const handlePlaying = () => setIsBuffering(false);
 
@@ -253,7 +284,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       video.removeEventListener('waiting', handleWaiting);
       video.removeEventListener('playing', handlePlaying);
     };
-  }, []);
+  }, [initialProgressSeconds, onProgressSave]);
 
   // Fullscreen change listener
   useEffect(() => {

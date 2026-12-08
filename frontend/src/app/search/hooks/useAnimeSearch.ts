@@ -2,8 +2,14 @@
 
 import { useState, useMemo, useEffect } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { MOCK_CATALOG_ANIMES, MOCK_GENRES } from '@/app/data/anime-catalog.mock';
-import { AnimeDetailDto } from '@/contracts/anime.contract';
+import { useAnimeSearchControllerSearch } from '@/generated/search/search/search';
+import { useCategoryControllerGetCategories } from '@/generated/anime/category/category';
+import {
+  mapAnimeDtoToDetail,
+  mapCategoryDto,
+  toApiAnimeStatus,
+  toApiSearchType,
+} from '@/libs/utils/anime-mapper.util';
 import { SearchViewMode } from '../types/search.types';
 
 export function useAnimeSearch() {
@@ -21,7 +27,6 @@ export function useAnimeSearch() {
   const [sortBy, setSortBy] = useState<'relevance' | 'rating' | 'popular' | 'latest'>('relevance');
   const [viewMode, setViewMode] = useState<SearchViewMode>('grid');
 
-  // Sync with URL query parameter changes
   useEffect(() => {
     const q = searchParams.get('q') || '';
     setQuery(q);
@@ -36,75 +41,37 @@ export function useAnimeSearch() {
     router.push(`/search?${params.toString()}`);
   };
 
-  const results = useMemo(() => {
-    let list = [...MOCK_CATALOG_ANIMES];
-    const q = query.trim().toLowerCase();
+  const apiSort =
+    sortBy === 'rating'
+      ? 'rating'
+      : sortBy === 'popular'
+        ? 'popular'
+        : sortBy === 'latest'
+          ? 'newest'
+          : undefined;
 
-    // 1. Text Search matching title, english, japanese, studio, author, categories, description
-    if (q) {
-      list = list.filter((anime) => {
-        const titleMatch = anime.title.toLowerCase().includes(q);
-        const enMatch = anime.englishTitle?.toLowerCase().includes(q);
-        const jpMatch = anime.japaneseTitle?.toLowerCase().includes(q);
-        const studioMatch = anime.studios.some((s) => s.toLowerCase().includes(q));
-        const authorMatch = anime.authors.some((a) => a.toLowerCase().includes(q));
-        const categoryMatch = anime.categories.some((c) => c.toLowerCase().includes(q));
-        const descMatch = anime.description.toLowerCase().includes(q);
+  const { data: searchRes, isLoading } = useAnimeSearchControllerSearch({
+    title: query.trim() || undefined,
+    categories: selectedGenre !== 'ALL' ? [selectedGenre] : undefined,
+    type: selectedType !== 'ALL' ? toApiSearchType(selectedType) : undefined,
+    status:
+      selectedStatus !== 'ALL' ? toApiAnimeStatus(selectedStatus) : undefined,
+    sort: apiSort,
+    page: 1,
+    limit: 50,
+  });
 
-        return (
-          titleMatch ||
-          enMatch ||
-          jpMatch ||
-          studioMatch ||
-          authorMatch ||
-          categoryMatch ||
-          descMatch
-        );
-      });
-    }
+  const { data: categoriesRes } = useCategoryControllerGetCategories();
 
-    // 2. Genre filter
-    if (selectedGenre !== 'ALL') {
-      list = list.filter((anime) =>
-        anime.categories.some((c) => c.toLowerCase() === selectedGenre.toLowerCase())
-      );
-    }
+  const genres = useMemo(
+    () => (categoriesRes?.data ?? []).map(mapCategoryDto),
+    [categoriesRes]
+  );
 
-    // 3. Format type filter
-    if (selectedType !== 'ALL') {
-      list = list.filter((anime) => anime.type === selectedType);
-    }
-
-    // 4. Status filter
-    if (selectedStatus !== 'ALL') {
-      list = list.filter((anime) => anime.status === selectedStatus);
-    }
-
-    // 5. Sort
-    switch (sortBy) {
-      case 'rating':
-        list.sort((a, b) => b.rating - a.rating);
-        break;
-      case 'popular':
-        list.sort((a, b) => b.views - a.views);
-        break;
-      case 'latest':
-        list.sort((a, b) => b.year - a.year);
-        break;
-      case 'relevance':
-      default:
-        if (q) {
-          list.sort((a, b) => {
-            const aStartsWith = a.title.toLowerCase().startsWith(q) ? 1 : 0;
-            const bStartsWith = b.title.toLowerCase().startsWith(q) ? 1 : 0;
-            return bStartsWith - aStartsWith || b.rating - a.rating;
-          });
-        }
-        break;
-    }
-
-    return list;
-  }, [query, selectedGenre, selectedType, selectedStatus, sortBy]);
+  const results = useMemo(
+    () => (searchRes?.data?.items ?? []).map(mapAnimeDtoToDetail),
+    [searchRes]
+  );
 
   return {
     query,
@@ -121,7 +88,8 @@ export function useAnimeSearch() {
     setViewMode,
     handleSearchSubmit,
     results,
-    totalCount: results.length,
-    genres: MOCK_GENRES,
+    totalCount: searchRes?.data?.pagination?.total ?? results.length,
+    genres,
+    isLoading,
   };
 }

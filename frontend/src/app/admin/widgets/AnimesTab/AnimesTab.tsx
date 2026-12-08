@@ -30,11 +30,13 @@ import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import StarIcon from '@mui/icons-material/Star';
+import { CircularProgress } from '@mui/material';
 import { AdminAnimeItem } from '../../types/admin.types';
 
 interface AnimesTabProps {
   animes: AdminAnimeItem[];
   totalCount: number;
+  isLoading?: boolean;
   searchQuery: string;
   onSearchChange: (q: string) => void;
   formatFilter: string;
@@ -47,6 +49,7 @@ interface AnimesTabProps {
 export function AnimesTab({
   animes,
   totalCount,
+  isLoading = false,
   searchQuery,
   onSearchChange,
   formatFilter,
@@ -182,7 +185,20 @@ export function AnimesTab({
             </TableRow>
           </TableHead>
           <TableBody>
-            {animes.map((anime) => (
+            {isLoading ? (
+              <TableRow>
+                <TableCell colSpan={8} sx={{ py: 6, textAlign: 'center' }}>
+                  <CircularProgress size={28} sx={{ color: '#E5232F' }} />
+                </TableCell>
+              </TableRow>
+            ) : animes.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={8} sx={{ py: 5, textAlign: 'center', color: '#8C8C8C' }}>
+                  Chưa có bộ anime nào khớp với bộ lọc.
+                </TableCell>
+              </TableRow>
+            ) : (
+              animes.map((anime) => (
               <TableRow
                 key={anime.id}
                 sx={{
@@ -212,7 +228,7 @@ export function AnimesTab({
                     {anime.title}
                   </Typography>
                   <Typography sx={{ fontSize: '0.75rem', color: '#6B6B6B' }}>
-                    {anime.japaneseTitle} • Studio: {anime.studios[0]}
+                    {anime.categories.slice(0, 2).join(', ') || 'Chưa phân loại'} • Studio: {anime.studios[0] || 'Chưa rõ'}
                   </Typography>
                 </TableCell>
 
@@ -308,7 +324,8 @@ export function AnimesTab({
                   </Stack>
                 </TableCell>
               </TableRow>
-            ))}
+            ))
+            )}
           </TableBody>
         </Table>
       </TableContainer>

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Dialog,
   DialogTitle,
@@ -15,38 +15,63 @@ import {
   Button as MuiButton,
   Box,
   Typography,
+  Stack,
 } from '@mui/material';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
-import { AdminAnimeItem } from '../../types/admin.types';
+import { AdminAnimeItem, AdminEpisodeItem } from '../../types/admin.types';
 
 interface EpisodeModalProps {
   open: boolean;
   animes: AdminAnimeItem[];
+  defaultAnimeId: string;
+  episode: AdminEpisodeItem | null;
+  isSaving?: boolean;
+  isUploading?: boolean;
   onClose: () => void;
   onSave: (data: {
     animeId: string;
-    episodeNumber: number;
     title: string;
-    videoMediaId: string;
-    duration: number;
-  }) => void;
+    videoFile?: File | null;
+    thumbnailFile?: File | null;
+  }) => void | Promise<void>;
 }
 
-export function EpisodeModal({ open, animes, onClose, onSave }: EpisodeModalProps) {
-  const [selectedAnimeId, setSelectedAnimeId] = useState(animes[0]?.id || 'a1');
-  const [episodeNumber, setEpisodeNumber] = useState<number>(3);
-  const [title, setTitle] = useState('Tập 3: Cuộc hẹn hò cosplay đầu tiên');
-  const [videoMediaId, setVideoMediaId] = useState('e6d5aa83-53c7-4290-b327-d7aa676a9696');
-  const [duration, setDuration] = useState<number>(1440);
+export function EpisodeModal({
+  open,
+  animes,
+  defaultAnimeId,
+  episode,
+  isSaving = false,
+  isUploading = false,
+  onClose,
+  onSave,
+}: EpisodeModalProps) {
+  const [selectedAnimeId, setSelectedAnimeId] = useState(defaultAnimeId || '');
+  const [title, setTitle] = useState('');
+  const [videoFile, setVideoFile] = useState<File | null>(null);
+  const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  useEffect(() => {
+    if (episode) {
+      setSelectedAnimeId(episode.animeId);
+      setTitle(episode.title);
+    } else {
+      setSelectedAnimeId(defaultAnimeId || animes[0]?.id || '');
+      setTitle('');
+    }
+    setVideoFile(null);
+    setThumbnailFile(null);
+  }, [episode, defaultAnimeId, animes, open]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    onSave({
+    if (!selectedAnimeId || !title.trim()) return;
+
+    await onSave({
       animeId: selectedAnimeId,
-      episodeNumber: Number(episodeNumber),
       title: title.trim(),
-      videoMediaId: videoMediaId.trim(),
-      duration: Number(duration),
+      videoFile,
+      thumbnailFile,
     });
   };
 
@@ -69,13 +94,15 @@ export function EpisodeModal({ open, animes, onClose, onSave }: EpisodeModalProp
     >
       <form onSubmit={handleSubmit}>
         <DialogTitle sx={{ borderBottom: '1px solid #1F1F1F', pb: 1.5, fontWeight: 800 }}>
-          Upload & Cấu Hình Tập Phim Mới
+          {episode
+            ? `Chỉnh Sửa Tập ${episode.episodeNumber}`
+            : 'Tạo Tập Phim & Upload Media Lên S3'}
         </DialogTitle>
 
         <DialogContent sx={{ py: 3 }}>
-          <Grid container spacing={2.5}>
+          <Grid container spacing={2.5} sx={{ pt: 1 }}>
             <Grid size={{ xs: 12 }}>
-              <FormControl fullWidth size="small">
+              <FormControl fullWidth size="small" disabled={Boolean(episode)}>
                 <InputLabel sx={{ color: '#8C8C8C' }}>Chọn bộ anime</InputLabel>
                 <Select
                   value={selectedAnimeId}
@@ -92,68 +119,14 @@ export function EpisodeModal({ open, animes, onClose, onSave }: EpisodeModalProp
               </FormControl>
             </Grid>
 
-            <Grid size={{ xs: 12, sm: 4 }}>
-              <TextField
-                fullWidth
-                label="Số tập"
-                type="number"
-                value={episodeNumber}
-                onChange={(e) => setEpisodeNumber(Number(e.target.value))}
-                required
-                size="small"
-                sx={{
-                  '& .MuiOutlinedInput-root': {
-                    backgroundColor: '#1F1F1F',
-                    border: '1px solid #2A2A2A',
-                  },
-                }}
-              />
-            </Grid>
-
-            <Grid size={{ xs: 12, sm: 8 }}>
+            <Grid size={{ xs: 12 }}>
               <TextField
                 fullWidth
                 label="Tiêu đề tập phim"
+                placeholder="Ví dụ: Tập 1: Khởi đầu hành trình"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 required
-                size="small"
-                sx={{
-                  '& .MuiOutlinedInput-root': {
-                    backgroundColor: '#1F1F1F',
-                    border: '1px solid #2A2A2A',
-                  },
-                }}
-              />
-            </Grid>
-
-            <Grid size={{ xs: 12 }}>
-              <TextField
-                fullWidth
-                label="Video Media Asset ID (AWS S3 UUID)"
-                value={videoMediaId}
-                onChange={(e) => setVideoMediaId(e.target.value)}
-                required
-                helperText="Mã Media Asset đã được transcode HLS thành master.m3u8 trên S3"
-                size="small"
-                sx={{
-                  '& .MuiOutlinedInput-root': {
-                    backgroundColor: '#1F1F1F',
-                    border: '1px solid #2A2A2A',
-                    fontFamily: 'monospace',
-                  },
-                  '& .MuiFormHelperText-root': { color: '#8C8C8C' },
-                }}
-              />
-            </Grid>
-
-            <Grid size={{ xs: 12 }}>
-              <TextField
-                fullWidth
-                label="Thời lượng video (giây)"
-                type="number"
-                value={duration}
-                onChange={(e) => setDuration(Number(e.target.value))}
                 size="small"
                 sx={{
                   '& .MuiOutlinedInput-root': {
@@ -169,16 +142,74 @@ export function EpisodeModal({ open, animes, onClose, onSave }: EpisodeModalProp
                 sx={{
                   p: 2,
                   borderRadius: '8px',
+                  backgroundColor: '#1A1A1A',
+                  border: '1px solid #2A2A2A',
+                }}
+              >
+                <Typography sx={{ fontSize: '0.8125rem', fontWeight: 700, mb: 1.25 }}>
+                  Upload File Lên S3 (Tùy chọn)
+                </Typography>
+
+                <Stack spacing={1.5}>
+                  <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
+                    <MuiButton
+                      component="label"
+                      variant="outlined"
+                      size="small"
+                      startIcon={<CloudUploadIcon />}
+                      sx={{ color: '#fff', borderColor: '#3A3A3A' }}
+                    >
+                      Chọn Video Tập Phim (MP4)
+                      <input
+                        type="file"
+                        hidden
+                        accept="video/*"
+                        onChange={(e) => setVideoFile(e.target.files?.[0] || null)}
+                      />
+                    </MuiButton>
+                    <Typography sx={{ fontSize: '0.75rem', color: '#8C8C8C' }} noWrap>
+                      {videoFile ? videoFile.name : 'Chưa chọn video'}
+                    </Typography>
+                  </Stack>
+
+                  <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
+                    <MuiButton
+                      component="label"
+                      variant="outlined"
+                      size="small"
+                      startIcon={<CloudUploadIcon />}
+                      sx={{ color: '#fff', borderColor: '#3A3A3A' }}
+                    >
+                      Chọn Ảnh Thumbnail
+                      <input
+                        type="file"
+                        hidden
+                        accept="image/*"
+                        onChange={(e) => setThumbnailFile(e.target.files?.[0] || null)}
+                      />
+                    </MuiButton>
+                    <Typography sx={{ fontSize: '0.75rem', color: '#8C8C8C' }} noWrap>
+                      {thumbnailFile ? thumbnailFile.name : 'Chưa chọn thumbnail'}
+                    </Typography>
+                  </Stack>
+                </Stack>
+              </Box>
+            </Grid>
+
+            <Grid size={{ xs: 12 }}>
+              <Box
+                sx={{
+                  p: 2,
+                  borderRadius: '8px',
                   backgroundColor: 'rgba(52, 152, 219, 0.08)',
                   border: '1px solid rgba(52, 152, 219, 0.25)',
                 }}
               >
                 <Typography sx={{ fontSize: '0.8125rem', color: '#3498DB', fontWeight: 600, mb: 0.5 }}>
-                  🌐 Phân Phối Trực Tiếp Qua CloudFront CDN
+                  Pipeline Tự Động Sau Upload (`media-service` → `stream-service` → `anime-service`)
                 </Typography>
                 <Typography sx={{ fontSize: '0.75rem', color: '#B3B3B3', lineHeight: 1.5 }}>
-                  Stream Endpoint: <code>d31hqr84vlcjuz.cloudfront.net/hls/{videoMediaId}/master.m3u8</code><br />
-                  Chế độ mã hóa: Multi-bitrate HLS (1080p FHD, 720p HD, 480p SD).
+                  Sau khi upload video lên S3, `stream-service` tự động chuyển mã HLS (`master.m3u8`) và cập nhật trạng thái tập sang `READY`.
                 </Typography>
               </Box>
             </Grid>
@@ -186,12 +217,13 @@ export function EpisodeModal({ open, animes, onClose, onSave }: EpisodeModalProp
         </DialogContent>
 
         <DialogActions sx={{ borderTop: '1px solid #1F1F1F', px: 3, py: 2 }}>
-          <MuiButton onClick={onClose} sx={{ color: '#8C8C8C' }}>
+          <MuiButton onClick={onClose} sx={{ color: '#8C8C8C' }} disabled={isSaving || isUploading}>
             Hủy
           </MuiButton>
           <MuiButton
             type="submit"
             variant="contained"
+            disabled={isSaving || isUploading || !selectedAnimeId}
             startIcon={<CloudUploadIcon />}
             sx={{
               backgroundColor: '#E5232F',
@@ -200,7 +232,13 @@ export function EpisodeModal({ open, animes, onClose, onSave }: EpisodeModalProp
               '&:hover': { backgroundColor: '#C41D27' },
             }}
           >
-            Lưu Tập Phim
+            {isUploading
+              ? 'Đang upload S3...'
+              : isSaving
+                ? 'Đang lưu...'
+                : episode
+                  ? 'Cập Nhật Tập'
+                  : 'Tạo Tập Phim'}
           </MuiButton>
         </DialogActions>
       </form>

@@ -27,6 +27,10 @@ export class jwtGuard implements CanActivate {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const req = context.switchToHttp().getRequest<Request>();
 
+    if (req.method === 'OPTIONS') {
+      return true;
+    }
+
     delete req.headers['x-user-id'];
     delete req.headers['x-user-roles'];
     delete req.headers['x-user-permissions'];

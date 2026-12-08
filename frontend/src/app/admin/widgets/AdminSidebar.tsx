@@ -14,7 +14,9 @@ import {
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import MovieIcon from '@mui/icons-material/Movie';
 import VideoLibraryIcon from '@mui/icons-material/VideoLibrary';
-import PeopleIcon from '@mui/icons-material/People';
+import CategoryIcon from '@mui/icons-material/Category';
+import AccountTreeIcon from '@mui/icons-material/AccountTree';
+import ShieldIcon from '@mui/icons-material/Shield';
 import DnsIcon from '@mui/icons-material/Dns';
 import { AdminTabType } from '../types/admin.types';
 
@@ -23,7 +25,8 @@ interface AdminSidebarProps {
   onSelectTab: (tab: AdminTabType) => void;
   animeCount: number;
   episodeCount: number;
-  userCount: number;
+  categoryCount: number;
+  roleCount: number;
 }
 
 export function AdminSidebar({
@@ -31,7 +34,8 @@ export function AdminSidebar({
   onSelectTab,
   animeCount,
   episodeCount,
-  userCount,
+  categoryCount,
+  roleCount,
 }: AdminSidebarProps) {
   const menuItems = [
     {
@@ -47,19 +51,30 @@ export function AdminSidebar({
     },
     {
       id: 'episodes' as AdminTabType,
-      label: 'Tập phim & Media',
+      label: 'Tập phim & Media S3',
       icon: <VideoLibraryIcon sx={{ fontSize: 20 }} />,
       count: episodeCount,
     },
     {
-      id: 'users' as AdminTabType,
-      label: 'Người dùng & RBAC',
-      icon: <PeopleIcon sx={{ fontSize: 20 }} />,
-      count: userCount,
+      id: 'categories' as AdminTabType,
+      label: 'Thể loại (Categories)',
+      icon: <CategoryIcon sx={{ fontSize: 20 }} />,
+      count: categoryCount,
+    },
+    {
+      id: 'franchises' as AdminTabType,
+      label: 'Franchise (Phần phim)',
+      icon: <AccountTreeIcon sx={{ fontSize: 20 }} />,
+    },
+    {
+      id: 'rbac' as AdminTabType,
+      label: 'Phân quyền RBAC',
+      icon: <ShieldIcon sx={{ fontSize: 20 }} />,
+      count: roleCount,
     },
     {
       id: 'system' as AdminTabType,
-      label: 'Hạ tầng & Microservices',
+      label: 'API Gateway & Hạ tầng',
       icon: <DnsIcon sx={{ fontSize: 20 }} />,
     },
   ];

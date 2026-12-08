@@ -1,6 +1,9 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from "react";
+import { userControllerUserInfo } from "@/generated/user/user/user";
+import { authenticationControllerLogout } from "@/generated/auth/authentication/authentication";
+import { resolveMediaUrl } from "@/libs/utils/anime-mapper.util";
 
 export interface AuthUser {
   id: string;
@@ -16,37 +19,68 @@ interface AuthContextType {
   isLoading: boolean;
   login: (token: string, user: AuthUser) => void;
   logout: () => void;
-  toggleDemoAuth: () => void;
   updateUser: (updated: Partial<AuthUser>) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
-
-const DEMO_USER: AuthUser = {
-  id: "u-luffy-2026",
-  username: "Luffy2026",
-  email: "luffy@animewaifu.vn",
-  avatarUrl: "/Marin_Kitagawa.jpg",
-  role: "USER",
-};
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Check saved session in localStorage
-    try {
-      const savedUser = localStorage.getItem("animewaifu_user");
-      const savedToken = localStorage.getItem("animewaifu_token");
-      if (savedUser && savedToken) {
-        setUser(JSON.parse(savedUser));
+    let active = true;
+
+    async function hydrateAuth() {
+      try {
+        const savedUser = localStorage.getItem("animewaifu_user");
+        const savedToken = localStorage.getItem("animewaifu_token");
+
+        if (!savedUser || !savedToken) {
+          return;
+        }
+
+        if (active) {
+          setUser(JSON.parse(savedUser));
+        }
+
+        const pathname =
+          typeof window !== "undefined" ? window.location.pathname : "";
+        if (pathname.startsWith("/login") || pathname.startsWith("/register")) {
+          return;
+        }
+
+        // Thử đồng bộ thông tin user thực từ user-service (qua HttpOnly cookie)
+        const res = await userControllerUserInfo();
+        const profile = (res as any)?.data;
+        if (profile && active) {
+          const syncedUser: AuthUser = {
+            id: profile.id,
+            username: profile.username,
+            email: profile.email,
+            avatarUrl: resolveMediaUrl(profile.avatar, "avatar", "/Marin_Kitagawa.jpg"),
+            role: "USER",
+          };
+          setUser(syncedUser);
+          localStorage.setItem("animewaifu_user", JSON.stringify(syncedUser));
+          localStorage.setItem("animewaifu_token", "cookie-session");
+        }
+      } catch (err: any) {
+        const status = err?.response?.status;
+        if (status === 401 && active) {
+          setUser(null);
+          localStorage.removeItem("animewaifu_user");
+          localStorage.removeItem("animewaifu_token");
+        }
+      } finally {
+        if (active) setIsLoading(false);
       }
-    } catch {
-      // ignore
-    } finally {
-      setIsLoading(false);
     }
+
+    hydrateAuth();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const login = (token: string, userData: AuthUser) => {
@@ -54,7 +88,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       localStorage.setItem("animewaifu_token", token);
       localStorage.setItem("animewaifu_user", JSON.stringify(userData));
-      document.cookie = `accessToken=${token}; path=/; max-age=604800; SameSite=Lax`;
+      if (token && !token.startsWith("mock-") && token !== "cookie-session") {
+        document.cookie = `accessToken=${token}; path=/; max-age=604800; SameSite=Lax`;
+      }
     } catch {
       // ignore
     }
@@ -66,16 +102,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       localStorage.removeItem("animewaifu_token");
       localStorage.removeItem("animewaifu_user");
       document.cookie = "accessToken=; path=/; max-age=0";
+      authenticationControllerLogout().catch(() => {});
     } catch {
       // ignore
-    }
-  };
-
-  const toggleDemoAuth = () => {
-    if (user) {
-      logout();
-    } else {
-      login("mock-jwt-token-anime-waifu-2026", DEMO_USER);
     }
   };
 
@@ -100,7 +129,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isLoading,
         login,
         logout,
-        toggleDemoAuth,
         updateUser,
       }}
     >

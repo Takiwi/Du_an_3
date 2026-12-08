@@ -1,7 +1,12 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { MOCK_CATALOG_ANIMES } from '@/app/data/anime-catalog.mock';
+import { useAnimeControllerAnimeList } from '@/generated/anime/anime/anime';
+import {
+  mapAnimeDtoToDetail,
+  toApiAnimeStatus,
+  toApiSeason,
+} from '@/libs/utils/anime-mapper.util';
 import { SeasonName, SeasonStatusFilter, SEASONS_METADATA } from '../types/seasons.types';
 
 export function useSeasonAnime() {
@@ -13,14 +18,17 @@ export function useSeasonAnime() {
     return SEASONS_METADATA.find((s) => s.name === selectedSeason) || SEASONS_METADATA[1];
   }, [selectedSeason]);
 
+  const { data: animeRes, isLoading } = useAnimeControllerAnimeList({
+    page: 1,
+    limit: 50,
+    year: selectedYear,
+    season: toApiSeason(selectedSeason),
+    status: statusFilter !== 'ALL' ? toApiAnimeStatus(statusFilter) : undefined,
+  });
+
   const seasonalAnimes = useMemo(() => {
-    return MOCK_CATALOG_ANIMES.filter((anime) => {
-      const matchYear = anime.year === selectedYear;
-      const matchSeason = anime.season === selectedSeason;
-      const matchStatus = statusFilter === 'ALL' || anime.status === statusFilter;
-      return matchYear && matchSeason && matchStatus;
-    });
-  }, [selectedYear, selectedSeason, statusFilter]);
+    return (animeRes?.data?.items ?? []).map(mapAnimeDtoToDetail);
+  }, [animeRes]);
 
   return {
     selectedYear,
@@ -32,5 +40,6 @@ export function useSeasonAnime() {
     currentSeasonMeta,
     seasonalAnimes,
     totalCount: seasonalAnimes.length,
+    isLoading,
   };
 }

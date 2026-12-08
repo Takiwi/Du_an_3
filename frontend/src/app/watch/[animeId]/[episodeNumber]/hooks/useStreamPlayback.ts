@@ -1,40 +1,48 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useMemo } from 'react';
+import { useStreamControllerCreateUrl } from '@/generated/stream/stream/stream';
+import { parseApiError } from '@/libs/utils/api-error.util';
 import { StreamPlayResponse } from '../types/watch.types';
-import { fetchStreamInfo } from '../services/stream.service';
 
 export function useStreamPlayback(mediaAssetId: string) {
-  const [streamData, setStreamData] = useState<StreamPlayResponse | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
+  const {
+    data: streamRes,
+    isLoading,
+    error: rawError,
+    refetch,
+  } = useStreamControllerCreateUrl(mediaAssetId, {
+    query: {
+      enabled: Boolean(mediaAssetId),
+      retry: 1,
+    },
+  });
 
-  const loadStream = useCallback(async () => {
-    if (!mediaAssetId) return;
+  const streamData = useMemo<StreamPlayResponse | null>(() => {
+    const payload = streamRes?.data;
+    if (!payload?.manifestUrl) return null;
 
-    setIsLoading(true);
-    setError(null);
+    return {
+      manifestUrl: payload.manifestUrl,
+      signedParams: {
+        policy: payload.signedParams?.policy ?? '',
+        signature: payload.signedParams?.signature ?? '',
+        keyPairId: payload.signedParams?.keyPairId ?? '',
+      },
+      expiresAt: payload.expiresAt ?? 0,
+    };
+  }, [streamRes]);
 
-    try {
-      const data = await fetchStreamInfo(mediaAssetId);
-      setStreamData(data);
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      setError(msg);
-      console.error('[useStreamPlayback] Error:', msg);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [mediaAssetId]);
-
-  useEffect(() => {
-    loadStream();
-  }, [loadStream]);
+  const error = rawError
+    ? parseApiError(rawError, 'Không thể tải luồng phát video.')
+    : null;
 
   return {
     streamData,
-    isLoading,
+    isLoading: Boolean(mediaAssetId) && isLoading,
     error,
-    refetch: loadStream,
+    refetch: () => {
+      refetch();
+    },
   };
 }

@@ -7,10 +7,10 @@ import ArrowBackIosNewIcon from "@mui/icons-material/ArrowBackIosNew";
 import ArrowForwardIosIcon from "@mui/icons-material/ArrowForwardIos";
 import useEmblaCarousel from "embla-carousel-react";
 import { PosterCard, SectionHeader } from "@/components/ui";
-import { AnimeItem } from "../../data/home.data";
+import { UIAnimeCardItem } from "@/libs/utils/anime-mapper.util";
 
 interface NewUpdatedCarouselProps {
-  items: AnimeItem[];
+  items: UIAnimeCardItem[];
 }
 
 export default function NewUpdatedCarousel({ items }: NewUpdatedCarouselProps) {

@@ -13,71 +13,122 @@ import {
   Select,
   MenuItem,
   Button as MuiButton,
-  Stack,
+  FormControlLabel,
+  Switch,
+  Box,
+  Chip,
+  OutlinedInput,
   Typography,
+  Stack,
 } from '@mui/material';
-import { AdminAnimeItem } from '../../types/admin.types';
+import CloudUploadIcon from '@mui/icons-material/CloudUpload';
+import { AdminAnimeItem, AdminCategoryItem } from '../../types/admin.types';
 
 interface AnimeModalProps {
   open: boolean;
   anime: AdminAnimeItem | null;
+  availableCategories: AdminCategoryItem[];
+  isSaving?: boolean;
+  isUploading?: boolean;
   onClose: () => void;
-  onSave: (data: Partial<AdminAnimeItem>) => void;
+  onSave: (data: Partial<AdminAnimeItem>) => void | Promise<void>;
+  onUploadMedia?: (
+    file: File,
+    mediaType: 'IMAGE' | 'VIDEO',
+    purpose: 'POSTER' | 'BANNER',
+    ownerId: string
+  ) => Promise<boolean>;
 }
 
-export function AnimeModal({ open, anime, onClose, onSave }: AnimeModalProps) {
+const fieldSx = {
+  '& .MuiOutlinedInput-root': {
+    backgroundColor: '#1F1F1F',
+    border: '1px solid #2A2A2A',
+  },
+};
+
+export function AnimeModal({
+  open,
+  anime,
+  availableCategories,
+  isSaving = false,
+  isUploading = false,
+  onClose,
+  onSave,
+  onUploadMedia,
+}: AnimeModalProps) {
   const [title, setTitle] = useState('');
-  const [japaneseTitle, setJapaneseTitle] = useState('');
+  const [description, setDescription] = useState('');
   const [type, setType] = useState<AdminAnimeItem['type']>('TV');
   const [season, setSeason] = useState<AdminAnimeItem['season']>('SPRING');
   const [year, setYear] = useState<number>(2026);
   const [status, setStatus] = useState<AdminAnimeItem['status']>('ONGOING');
   const [totalEpisodes, setTotalEpisodes] = useState<number>(12);
-  const [categoriesStr, setCategoriesStr] = useState('Romance, Comedy');
+  const [isPublished, setIsPublished] = useState<boolean>(true);
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [studiosStr, setStudiosStr] = useState('CloverWorks');
-  const [posterUrl, setPosterUrl] = useState('/Marin_Kitagawa.jpg');
+  const [authorsStr, setAuthorsStr] = useState('Unknown');
+  const [franchiseName, setFranchiseName] = useState('');
+  const [franchiseDescription, setFranchiseDescription] = useState('');
 
   useEffect(() => {
     if (anime) {
       setTitle(anime.title);
-      setJapaneseTitle(anime.japaneseTitle || '');
+      setDescription(anime.description || '');
       setType(anime.type);
       setSeason(anime.season);
       setYear(anime.year);
       setStatus(anime.status);
       setTotalEpisodes(anime.totalEpisodes || 12);
-      setCategoriesStr(anime.categories.join(', '));
-      setStudiosStr(anime.studios.join(', '));
-      setPosterUrl(anime.posterUrl);
+      setIsPublished(anime.isPublished);
+      setSelectedCategories(anime.categories || []);
+      setStudiosStr(anime.studios.join(', ') || 'Unknown');
+      setAuthorsStr(anime.authors.join(', ') || 'Unknown');
+      setFranchiseName(anime.franchiseName || '');
+      setFranchiseDescription(anime.franchiseDescription || '');
     } else {
       setTitle('');
-      setJapaneseTitle('');
+      setDescription('');
       setType('TV');
       setSeason('SPRING');
       setYear(2026);
       setStatus('ONGOING');
       setTotalEpisodes(12);
-      setCategoriesStr('Action, Adventure');
+      setIsPublished(true);
+      setSelectedCategories(
+        availableCategories.length > 0 ? [availableCategories[0].title] : []
+      );
       setStudiosStr('MAPPA');
-      setPosterUrl('/banner.jpg');
+      setAuthorsStr('Unknown');
+      setFranchiseName('');
+      setFranchiseDescription('');
     }
-  }, [anime, open]);
+  }, [anime, open, availableCategories]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
 
-    onSave({
+    await onSave({
       title: title.trim(),
-      japaneseTitle: japaneseTitle.trim(),
+      description: description.trim(),
       type,
       season,
       year: Number(year),
       status,
-      totalEpisodes: Number(totalEpisodes),
-      categories: categoriesStr.split(',').map((c) => c.trim()).filter(Boolean),
-      studios: studiosStr.split(',').map((s) => s.trim()).filter(Boolean),
-      posterUrl,
+      isPublished,
+      totalEpisodes: totalEpisodes > 0 ? Number(totalEpisodes) : null,
+      categories: selectedCategories,
+      studios: studiosStr
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean),
+      authors: authorsStr
+        .split(',')
+        .map((a) => a.trim())
+        .filter(Boolean),
+      franchiseName: franchiseName.trim() || undefined,
+      franchiseDescription: franchiseDescription.trim() || undefined,
     });
   };
 
@@ -104,86 +155,62 @@ export function AnimeModal({ open, anime, onClose, onSave }: AnimeModalProps) {
         </DialogTitle>
 
         <DialogContent sx={{ py: 3 }}>
-          <Grid container spacing={2.5}>
+          <Grid container spacing={2.5} sx={{ pt: 1 }}>
             <Grid size={{ xs: 12, md: 8 }}>
               <TextField
                 fullWidth
-                label="Tên Anime (Tiêu đề chính)"
+                label="Tên Anime"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 required
                 size="small"
-                sx={{
-                  '& .MuiOutlinedInput-root': {
-                    backgroundColor: '#1F1F1F',
-                    border: '1px solid #2A2A2A',
-                  },
-                }}
+                sx={fieldSx}
               />
             </Grid>
 
             <Grid size={{ xs: 12, md: 4 }}>
               <FormControl fullWidth size="small">
-                <InputLabel sx={{ color: '#8C8C8C' }}>Định dạng (Type)</InputLabel>
+                <InputLabel sx={{ color: '#8C8C8C' }}>Định dạng</InputLabel>
                 <Select
                   value={type}
-                  label="Định dạng (Type)"
+                  label="Định dạng"
                   onChange={(e) => setType(e.target.value as AdminAnimeItem['type'])}
                   sx={{ backgroundColor: '#1F1F1F', border: '1px solid #2A2A2A' }}
                 >
-                  <MenuItem value="TV">TV Series (Phim bộ)</MenuItem>
-                  <MenuItem value="MOVIE">Movie (Chiếu rạp)</MenuItem>
-                  <MenuItem value="OVA">OVA</MenuItem>
-                  <MenuItem value="SPECIAL">Special</MenuItem>
+                  <MenuItem value="TV">TV Series (TV_SHOW)</MenuItem>
+                  <MenuItem value="MOVIE">Movie (MOVIE)</MenuItem>
+                  <MenuItem value="OVA">OVA (OVE)</MenuItem>
+                  <MenuItem value="SPECIAL">Special (SPECIAL)</MenuItem>
                 </Select>
               </FormControl>
             </Grid>
 
-            <Grid size={{ xs: 12, md: 6 }}>
+            <Grid size={{ xs: 12 }}>
               <TextField
                 fullWidth
-                label="Tên Tiếng Nhật (Kanji/Romaji)"
-                value={japaneseTitle}
-                onChange={(e) => setJapaneseTitle(e.target.value)}
+                multiline
+                rows={3}
+                label="Mô tả nội dung (Description)"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
                 size="small"
-                sx={{
-                  '& .MuiOutlinedInput-root': {
-                    backgroundColor: '#1F1F1F',
-                    border: '1px solid #2A2A2A',
-                  },
-                }}
-              />
-            </Grid>
-
-            <Grid size={{ xs: 12, md: 6 }}>
-              <TextField
-                fullWidth
-                label="Studio Sản Xuất (phẩy để phân tách)"
-                value={studiosStr}
-                onChange={(e) => setStudiosStr(e.target.value)}
-                size="small"
-                sx={{
-                  '& .MuiOutlinedInput-root': {
-                    backgroundColor: '#1F1F1F',
-                    border: '1px solid #2A2A2A',
-                  },
-                }}
+                sx={fieldSx}
               />
             </Grid>
 
             <Grid size={{ xs: 6, md: 3 }}>
               <FormControl fullWidth size="small">
-                <InputLabel sx={{ color: '#8C8C8C' }}>Mùa</InputLabel>
+                <InputLabel sx={{ color: '#8C8C8C' }}>Mùa phát sóng</InputLabel>
                 <Select
                   value={season}
-                  label="Mùa"
+                  label="Mùa phát sóng"
                   onChange={(e) => setSeason(e.target.value as AdminAnimeItem['season'])}
                   sx={{ backgroundColor: '#1F1F1F', border: '1px solid #2A2A2A' }}
                 >
-                  <MenuItem value="SPRING">Mùa Xuân</MenuItem>
-                  <MenuItem value="SUMMER">Mùa Hạ</MenuItem>
-                  <MenuItem value="FALL">Mùa Thu</MenuItem>
-                  <MenuItem value="WINTER">Mùa Đông</MenuItem>
+                  <MenuItem value="WINTER">Mùa Đông (Winter)</MenuItem>
+                  <MenuItem value="SPRING">Mùa Xuân (Spring)</MenuItem>
+                  <MenuItem value="SUMMER">Mùa Hạ (Summer)</MenuItem>
+                  <MenuItem value="FALL">Mùa Thu (Fall)</MenuItem>
                 </Select>
               </FormControl>
             </Grid>
@@ -191,17 +218,12 @@ export function AnimeModal({ open, anime, onClose, onSave }: AnimeModalProps) {
             <Grid size={{ xs: 6, md: 3 }}>
               <TextField
                 fullWidth
-                label="Năm phát sóng"
+                label="Năm phát hành"
                 type="number"
                 value={year}
                 onChange={(e) => setYear(Number(e.target.value))}
                 size="small"
-                sx={{
-                  '& .MuiOutlinedInput-root': {
-                    backgroundColor: '#1F1F1F',
-                    border: '1px solid #2A2A2A',
-                  },
-                }}
+                sx={fieldSx}
               />
             </Grid>
 
@@ -214,9 +236,9 @@ export function AnimeModal({ open, anime, onClose, onSave }: AnimeModalProps) {
                   onChange={(e) => setStatus(e.target.value as AdminAnimeItem['status'])}
                   sx={{ backgroundColor: '#1F1F1F', border: '1px solid #2A2A2A' }}
                 >
-                  <MenuItem value="ONGOING">Đang chiếu</MenuItem>
-                  <MenuItem value="COMPLETED">Trọn bộ</MenuItem>
-                  <MenuItem value="UPCOMING">Sắp chiếu</MenuItem>
+                  <MenuItem value="ONGOING">Đang chiếu (CURRENT_SHOWING)</MenuItem>
+                  <MenuItem value="COMPLETED">Trọn bộ (COMPLETED)</MenuItem>
+                  <MenuItem value="UPCOMING">Sắp chiếu (COMING_SOON)</MenuItem>
                 </Select>
               </FormControl>
             </Grid>
@@ -229,56 +251,174 @@ export function AnimeModal({ open, anime, onClose, onSave }: AnimeModalProps) {
                 value={totalEpisodes}
                 onChange={(e) => setTotalEpisodes(Number(e.target.value))}
                 size="small"
-                sx={{
-                  '& .MuiOutlinedInput-root': {
-                    backgroundColor: '#1F1F1F',
-                    border: '1px solid #2A2A2A',
-                  },
-                }}
+                sx={fieldSx}
+              />
+            </Grid>
+
+            <Grid size={{ xs: 12, md: 6 }}>
+              <TextField
+                fullWidth
+                label="Tác giả (phân cách dấu phẩy)"
+                value={authorsStr}
+                onChange={(e) => setAuthorsStr(e.target.value)}
+                size="small"
+                sx={fieldSx}
+              />
+            </Grid>
+
+            <Grid size={{ xs: 12, md: 6 }}>
+              <TextField
+                fullWidth
+                label="Studio sản xuất (phân cách dấu phẩy)"
+                value={studiosStr}
+                onChange={(e) => setStudiosStr(e.target.value)}
+                size="small"
+                sx={fieldSx}
               />
             </Grid>
 
             <Grid size={{ xs: 12 }}>
-              <TextField
-                fullWidth
-                label="Thể loại (phân cách bằng dấu phẩy: Romance, Action,...)"
-                value={categoriesStr}
-                onChange={(e) => setCategoriesStr(e.target.value)}
-                size="small"
-                sx={{
-                  '& .MuiOutlinedInput-root': {
-                    backgroundColor: '#1F1F1F',
-                    border: '1px solid #2A2A2A',
-                  },
-                }}
+              <FormControl fullWidth size="small">
+                <InputLabel sx={{ color: '#8C8C8C' }}>Thể loại (Categories)</InputLabel>
+                <Select
+                  multiple
+                  value={selectedCategories}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setSelectedCategories(typeof val === 'string' ? val.split(',') : val);
+                  }}
+                  input={<OutlinedInput label="Thể loại (Categories)" />}
+                  renderValue={(selected) => (
+                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                      {selected.map((val) => (
+                        <Chip
+                          key={val}
+                          label={val}
+                          size="small"
+                          sx={{ bgcolor: '#E5232F', color: '#fff', height: 22 }}
+                        />
+                      ))}
+                    </Box>
+                  )}
+                  sx={{ backgroundColor: '#1F1F1F', border: '1px solid #2A2A2A' }}
+                >
+                  {availableCategories.map((cat) => (
+                    <MenuItem key={cat.id} value={cat.title}>
+                      {cat.title}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            </Grid>
+
+            {!anime && (
+              <>
+                <Grid size={{ xs: 12, md: 6 }}>
+                  <TextField
+                    fullWidth
+                    label="Tên Franchise (tùy chọn)"
+                    value={franchiseName}
+                    onChange={(e) => setFranchiseName(e.target.value)}
+                    size="small"
+                    sx={fieldSx}
+                  />
+                </Grid>
+                <Grid size={{ xs: 12, md: 6 }}>
+                  <TextField
+                    fullWidth
+                    label="Mô tả Franchise (tùy chọn)"
+                    value={franchiseDescription}
+                    onChange={(e) => setFranchiseDescription(e.target.value)}
+                    size="small"
+                    sx={fieldSx}
+                  />
+                </Grid>
+              </>
+            )}
+
+            <Grid size={{ xs: 12 }}>
+              <FormControlLabel
+                control={
+                  <Switch
+                    checked={isPublished}
+                    onChange={(e) => setIsPublished(e.target.checked)}
+                    color="error"
+                  />
+                }
+                label="Công khai bộ phim (isPublished)"
               />
             </Grid>
 
-            <Grid size={{ xs: 12 }}>
-              <TextField
-                fullWidth
-                label="Đường dẫn Poster (URL / CloudFront S3 key)"
-                value={posterUrl}
-                onChange={(e) => setPosterUrl(e.target.value)}
-                size="small"
-                sx={{
-                  '& .MuiOutlinedInput-root': {
-                    backgroundColor: '#1F1F1F',
+            {anime && onUploadMedia && (
+              <Grid size={{ xs: 12 }}>
+                <Box
+                  sx={{
+                    p: 2,
+                    borderRadius: '8px',
+                    backgroundColor: '#1A1A1A',
                     border: '1px solid #2A2A2A',
-                  },
-                }}
-              />
-            </Grid>
+                  }}
+                >
+                  <Typography sx={{ fontSize: '0.8125rem', fontWeight: 700, mb: 1.5 }}>
+                    Upload Ảnh Lên AWS S3 (Presigned POST)
+                  </Typography>
+                  <Stack direction="row" spacing={2} sx={{ flexWrap: 'wrap', gap: 1 }}>
+                    <MuiButton
+                      component="label"
+                      variant="outlined"
+                      size="small"
+                      disabled={isUploading}
+                      startIcon={<CloudUploadIcon />}
+                      sx={{ color: '#fff', borderColor: '#3A3A3A' }}
+                    >
+                      Upload Poster (2:3)
+                      <input
+                        type="file"
+                        hidden
+                        accept="image/*"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) onUploadMedia(file, 'IMAGE', 'POSTER', anime.id);
+                          e.target.value = '';
+                        }}
+                      />
+                    </MuiButton>
+
+                    <MuiButton
+                      component="label"
+                      variant="outlined"
+                      size="small"
+                      disabled={isUploading}
+                      startIcon={<CloudUploadIcon />}
+                      sx={{ color: '#fff', borderColor: '#3A3A3A' }}
+                    >
+                      Upload Banner (16:9)
+                      <input
+                        type="file"
+                        hidden
+                        accept="image/*"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) onUploadMedia(file, 'IMAGE', 'BANNER', anime.id);
+                          e.target.value = '';
+                        }}
+                      />
+                    </MuiButton>
+                  </Stack>
+                </Box>
+              </Grid>
+            )}
           </Grid>
         </DialogContent>
 
         <DialogActions sx={{ borderTop: '1px solid #1F1F1F', px: 3, py: 2 }}>
-          <MuiButton onClick={onClose} sx={{ color: '#8C8C8C' }}>
+          <MuiButton onClick={onClose} sx={{ color: '#8C8C8C' }} disabled={isSaving || isUploading}>
             Hủy
           </MuiButton>
           <MuiButton
             type="submit"
             variant="contained"
+            disabled={isSaving || isUploading}
             sx={{
               backgroundColor: '#E5232F',
               color: '#FFFFFF',
@@ -286,7 +426,7 @@ export function AnimeModal({ open, anime, onClose, onSave }: AnimeModalProps) {
               '&:hover': { backgroundColor: '#C41D27' },
             }}
           >
-            Lưu Thông Tin
+            {isSaving ? 'Đang lưu...' : 'Lưu Thông Tin'}
           </MuiButton>
         </DialogActions>
       </form>

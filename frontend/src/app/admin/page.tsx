@@ -1,10 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import {
-  Box,
-  Drawer,
-} from '@mui/material';
+import { Box, Drawer } from '@mui/material';
 import { useAdminDashboard } from './hooks/useAdminDashboard';
 import { AdminHeader } from './widgets/AdminHeader';
 import { AdminSidebar } from './widgets/AdminSidebar';
@@ -13,7 +10,9 @@ import { AnimesTab } from './widgets/AnimesTab/AnimesTab';
 import { AnimeModal } from './widgets/AnimesTab/AnimeModal';
 import { EpisodesTab } from './widgets/EpisodesTab/EpisodesTab';
 import { EpisodeModal } from './widgets/EpisodesTab/EpisodeModal';
-import { UsersTab } from './widgets/UsersTab/UsersTab';
+import { CategoriesTab } from './widgets/CategoriesTab/CategoriesTab';
+import { FranchisesTab } from './widgets/FranchisesTab/FranchisesTab';
+import { RbacTab } from './widgets/RbacTab/RbacTab';
 import { SystemTab } from './widgets/SystemTab/SystemTab';
 
 export default function AdminDashboardPage() {
@@ -21,10 +20,12 @@ export default function AdminDashboardPage() {
     activeTab,
     setActiveTab,
     stats,
-    microservices,
     // Animes
     animes,
+    allAnimes,
     totalAnimeCount,
+    isLoadingAnimes,
+    isSavingAnime,
     animeSearch,
     setAnimeSearch,
     animeFormatFilter,
@@ -36,23 +37,52 @@ export default function AdminDashboardPage() {
     handleOpenEditAnime,
     handleSaveAnime,
     handleDeleteAnime,
+    handleUploadMediaFile,
+    isUploadingMedia,
     // Episodes
     episodes,
     totalEpisodeCount,
+    isLoadingEpisodes,
+    isSavingEpisode,
+    selectedEpisodeAnimeId,
+    setSelectedEpisodeAnimeId,
     episodeSearch,
     setEpisodeSearch,
     isEpisodeModalOpen,
     setIsEpisodeModalOpen,
+    editingEpisode,
     handleOpenAddEpisode,
+    handleOpenEditEpisode,
     handleSaveEpisode,
     handleDeleteEpisode,
-    // Users
-    users,
-    totalUserCount,
-    userSearch,
-    setUserSearch,
-    handleToggleUserBan,
-    handleChangeUserRole,
+    // Categories
+    categories,
+    isLoadingCategories,
+    handleCreateCategory,
+    handleUpdateCategory,
+    handleDeleteCategory,
+    // Franchises
+    franchises,
+    isSearchingFranchise,
+    handleLookupFranchise,
+    handleCreateFranchise,
+    handleUpdateFranchise,
+    handleDeleteFranchise,
+    // RBAC
+    roles,
+    permissions,
+    isLoadingRbac,
+    rbacError,
+    handleCreateRole,
+    handleUpdateRole,
+    handleDeleteRole,
+    handleCreatePermission,
+    handleUpdatePermission,
+    handleDeletePermission,
+    // System Health
+    gatewayHealth,
+    isCheckingHealth,
+    checkGatewayHealth,
   } = useAdminDashboard();
 
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
@@ -80,7 +110,8 @@ export default function AdminDashboardPage() {
             onSelectTab={setActiveTab}
             animeCount={totalAnimeCount}
             episodeCount={totalEpisodeCount}
-            userCount={totalUserCount}
+            categoryCount={categories.length}
+            roleCount={roles.length}
           />
         </Box>
 
@@ -104,7 +135,8 @@ export default function AdminDashboardPage() {
             onSelectTab={handleSelectTabAndCloseMobile}
             animeCount={totalAnimeCount}
             episodeCount={totalEpisodeCount}
-            userCount={totalUserCount}
+            categoryCount={categories.length}
+            roleCount={roles.length}
           />
         </Drawer>
 
@@ -132,6 +164,7 @@ export default function AdminDashboardPage() {
             <AnimesTab
               animes={animes}
               totalCount={totalAnimeCount}
+              isLoading={isLoadingAnimes}
               searchQuery={animeSearch}
               onSearchChange={setAnimeSearch}
               formatFilter={animeFormatFilter}
@@ -144,28 +177,63 @@ export default function AdminDashboardPage() {
 
           {activeTab === 'episodes' && (
             <EpisodesTab
+              animes={allAnimes}
+              selectedAnimeId={selectedEpisodeAnimeId}
+              onSelectAnimeId={setSelectedEpisodeAnimeId}
               episodes={episodes}
               totalCount={totalEpisodeCount}
+              isLoading={isLoadingEpisodes}
               searchQuery={episodeSearch}
               onSearchChange={setEpisodeSearch}
               onOpenAddModal={handleOpenAddEpisode}
+              onOpenEditModal={handleOpenEditEpisode}
               onDeleteEpisode={handleDeleteEpisode}
             />
           )}
 
-          {activeTab === 'users' && (
-            <UsersTab
-              users={users}
-              totalCount={totalUserCount}
-              searchQuery={userSearch}
-              onSearchChange={setUserSearch}
-              onToggleUserBan={handleToggleUserBan}
-              onChangeUserRole={handleChangeUserRole}
+          {activeTab === 'categories' && (
+            <CategoriesTab
+              categories={categories}
+              isLoading={isLoadingCategories}
+              onCreateCategory={handleCreateCategory}
+              onUpdateCategory={handleUpdateCategory}
+              onDeleteCategory={handleDeleteCategory}
+            />
+          )}
+
+          {activeTab === 'franchises' && (
+            <FranchisesTab
+              franchises={franchises}
+              animes={allAnimes}
+              isSearching={isSearchingFranchise}
+              onLookupFranchise={handleLookupFranchise}
+              onCreateFranchise={handleCreateFranchise}
+              onUpdateFranchise={handleUpdateFranchise}
+              onDeleteFranchise={handleDeleteFranchise}
+            />
+          )}
+
+          {activeTab === 'rbac' && (
+            <RbacTab
+              roles={roles}
+              permissions={permissions}
+              isLoading={isLoadingRbac}
+              error={rbacError}
+              onCreateRole={handleCreateRole}
+              onUpdateRole={handleUpdateRole}
+              onDeleteRole={handleDeleteRole}
+              onCreatePermission={handleCreatePermission}
+              onUpdatePermission={handleUpdatePermission}
+              onDeletePermission={handleDeletePermission}
             />
           )}
 
           {activeTab === 'system' && (
-            <SystemTab microservices={microservices} />
+            <SystemTab
+              gatewayHealth={gatewayHealth}
+              isCheckingHealth={isCheckingHealth}
+              onRefreshHealth={checkGatewayHealth}
+            />
           )}
         </Box>
       </Box>
@@ -174,13 +242,21 @@ export default function AdminDashboardPage() {
       <AnimeModal
         open={isAnimeModalOpen}
         anime={editingAnime}
+        availableCategories={categories}
+        isSaving={isSavingAnime}
+        isUploading={isUploadingMedia}
         onClose={() => setIsAnimeModalOpen(false)}
         onSave={handleSaveAnime}
+        onUploadMedia={handleUploadMediaFile}
       />
 
       <EpisodeModal
         open={isEpisodeModalOpen}
-        animes={animes}
+        animes={allAnimes}
+        defaultAnimeId={selectedEpisodeAnimeId}
+        episode={editingEpisode}
+        isSaving={isSavingEpisode}
+        isUploading={isUploadingMedia}
         onClose={() => setIsEpisodeModalOpen(false)}
         onSave={handleSaveEpisode}
       />

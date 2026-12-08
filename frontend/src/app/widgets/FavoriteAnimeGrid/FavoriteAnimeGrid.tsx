@@ -4,21 +4,23 @@ import React from "react";
 import Link from "next/link";
 import { Grid } from "@mui/material";
 import { Button, PosterCard, SectionHeader } from "@/components/ui";
-import { AnimeItem } from "../../data/home.data";
+import { UIAnimeCardItem } from "@/libs/utils/anime-mapper.util";
 
 interface FavoriteAnimeGridProps {
-  items: AnimeItem[];
+  items: UIAnimeCardItem[];
 }
 
 export default function FavoriteAnimeGrid({ items }: FavoriteAnimeGridProps) {
   return (
     <section>
       <SectionHeader
-        title="Anime Được Yêu Thích Nhất (Layout 4x3 — 12 Phim)"
+        title="Anime Được Yêu Thích Nhất"
         action={
-          <Button variant="ghost" size="small" sx={{ color: "#E5232F" }}>
-            Xem tất cả →
-          </Button>
+          <Link href="/top" style={{ textDecoration: "none" }}>
+            <Button variant="ghost" size="small" sx={{ color: "#E5232F" }}>
+              Xem tất cả →
+            </Button>
+          </Link>
         }
       />
 

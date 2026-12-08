@@ -21,6 +21,15 @@ import {
   Visibility as ViewsIcon,
   InfoOutlined as InfoIcon,
 } from '@mui/icons-material';
+import { useQueryClient } from '@tanstack/react-query';
+import { useAuth } from '@/libs/context/auth.context';
+import {
+  getBookmarkControllerGetBookmarksQueryKey,
+  useBookmarkControllerCreate,
+  useBookmarkControllerDelete,
+  useBookmarkControllerGetBookmarks,
+} from '@/generated/user/bookmark/bookmark';
+import { parseApiError } from '@/libs/utils/api-error.util';
 import { AnimeWatchDetail, EpisodeInfo } from '../../types/watch.types';
 
 interface WatchInfoProps {
@@ -29,12 +38,54 @@ interface WatchInfoProps {
 }
 
 export const WatchInfo: React.FC<WatchInfoProps> = ({ anime, currentEpisode }) => {
+  const { isAuthenticated } = useAuth();
+  const queryClient = useQueryClient();
   const [isLiked, setIsLiked] = useState<boolean>(false);
-  const [likeCount, setLikeCount] = useState<number>(3420);
-  const [isBookmarked, setIsBookmarked] = useState<boolean>(false);
+  const [likeCount, setLikeCount] = useState<number>(anime.views || 0);
   const [snackbarOpen, setSnackbarOpen] = useState<boolean>(false);
   const [snackbarMsg, setSnackbarMsg] = useState<string>('');
   const [showFullSynopsis, setShowFullSynopsis] = useState<boolean>(false);
+
+  const { data: bookmarksRes } = useBookmarkControllerGetBookmarks(
+    { page: 1, limit: 100 },
+    { query: { enabled: isAuthenticated } }
+  );
+
+  const isBookmarked = Boolean(
+    bookmarksRes?.data?.items?.some((b) => b.id === anime.id)
+  );
+
+  const { mutate: createBookmark } = useBookmarkControllerCreate({
+    mutation: {
+      onSuccess: () => {
+        queryClient.invalidateQueries({
+          queryKey: getBookmarkControllerGetBookmarksQueryKey(),
+        });
+        setSnackbarMsg('Đã thêm anime vào danh sách yêu thích!');
+        setSnackbarOpen(true);
+      },
+      onError: (err) => {
+        setSnackbarMsg(parseApiError(err, 'Không thể lưu vào danh sách.'));
+        setSnackbarOpen(true);
+      },
+    },
+  });
+
+  const { mutate: deleteBookmark } = useBookmarkControllerDelete({
+    mutation: {
+      onSuccess: () => {
+        queryClient.invalidateQueries({
+          queryKey: getBookmarkControllerGetBookmarksQueryKey(),
+        });
+        setSnackbarMsg('Đã xóa anime khỏi danh sách yêu thích');
+        setSnackbarOpen(true);
+      },
+      onError: (err) => {
+        setSnackbarMsg(parseApiError(err, 'Không thể bỏ lưu khỏi danh sách.'));
+        setSnackbarOpen(true);
+      },
+    },
+  });
 
   const handleToggleLike = () => {
     setIsLiked(!isLiked);
@@ -42,13 +93,16 @@ export const WatchInfo: React.FC<WatchInfoProps> = ({ anime, currentEpisode }) =
   };
 
   const handleToggleBookmark = () => {
-    setIsBookmarked(!isBookmarked);
-    setSnackbarMsg(
-      !isBookmarked
-        ? 'Đã thêm anime vào danh sách yêu thích!'
-        : 'Đã xóa anime khỏi danh sách yêu thích'
-    );
-    setSnackbarOpen(true);
+    if (!isAuthenticated) {
+      setSnackbarMsg('Vui lòng đăng nhập để lưu anime vào danh sách yêu thích!');
+      setSnackbarOpen(true);
+      return;
+    }
+    if (isBookmarked) {
+      deleteBookmark({ id: anime.id });
+    } else {
+      createBookmark({ id: anime.id });
+    }
   };
 
   const handleShare = () => {
