@@ -39,7 +39,9 @@ export class Username extends ValueObject<{ value: string }> {
     }
 
     if (RESERVED_USERNAMES.has(trimmedUsername.toLowerCase())) {
-      return err(new AppError('USERNAME_RESERVED', 'Username is not available'));
+      return err(
+        new AppError('USERNAME_RESERVED', 'Username is not available'),
+      );
     }
 
     return ok(new Username({ value: trimmedUsername }));

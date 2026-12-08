@@ -22,6 +22,20 @@ export class PermissionRepository implements IPermissionRepository {
     return results.map((result) => Permission.reconstitute(result));
   }
 
+  async findManyById(permissionIds: PermissionId[]): Promise<Permission[]> {
+    if (permissionIds.length === 0) return [];
+
+    const results = await this.prismaService.permission.findMany({
+      where: {
+        id: {
+          in: permissionIds.map((id) => id.toString()),
+        },
+      },
+    });
+
+    return results.map((result) => Permission.reconstitute(result));
+  }
+
   async updatePermission(permission: Permission): Promise<void> {
     await this.client.permission.update({
       where: {

@@ -55,7 +55,7 @@ export class LoginUseCase {
   ) {}
 
   async execute(dto: LoginInput): Promise<Result<LoginOutput, AppError>> {
-    // check email or username
+    // 1. check email or username
     const account = await this.accountRepository.findByEmailOrUsername(
       dto.email,
     );
@@ -64,21 +64,21 @@ export class LoginUseCase {
       return err(new AppError('EMAIL_NOT_FOUND', `Not found ${dto.email}`));
     }
 
-    // check status
+    // 2. check status
     if (account.getStatus().isLocked()) {
       return err(
         new AppError('ACCOUNT_LOCKED', 'The account has been clocked'),
       );
     }
 
-    // check password
+    // 3. check password
     const isMatch = await this.passwordHasher.compare(
       dto.password,
       account.getPassword().toString(),
     );
 
     if (!isMatch) {
-      // check login count
+      // 3.1. check login count
       const attempts = await this.failedLoginTracker.incrementAndGet(
         account.getId(),
       );
@@ -89,7 +89,7 @@ export class LoginUseCase {
 
       const newStatus = account.getStatus().recordFailedLogin(attempts);
 
-      // Check whether you have exceeded the login limit.
+      // 3.2. Check whether you have exceeded the login limit.
       if (!account.getStatus().equals(newStatus)) {
         account.updateStatus(newStatus);
 
@@ -113,14 +113,12 @@ export class LoginUseCase {
       );
     }
 
-    // clear the failed login attempt counter in redis
+    // 4.  clear the failed login attempt counter in redis
     await this.failedLoginTracker.resetCounter(account.getId());
 
-    // get account role and permission
-    console.log(`ROLE::::::`);
-    account.getRole().map((item) => console.log(item));
-    const roles = await this.roleRepository.findManyRoleAndPermissionByName(
-      account.getRole(),
+    // 5. get account role and permission
+    const roles = await this.roleRepository.findManyRoleAndPermissionByIds(
+      account.getRoleIds(),
     );
 
     if (roles.length === 0)

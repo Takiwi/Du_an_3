@@ -13,20 +13,77 @@ export class RoleRepository implements IRoleRepository {
     private readonly prismaTransaction: PrismaTransaction,
   ) {}
 
+  async findManyRoleAndPermissionByIds(roleIds: RoleId[]): Promise<Role[]> {
+    if (roleIds.length === 0) return [];
+
+    const results = await this.client.role.findMany({
+      where: { id: { in: roleIds.map((id) => id.getRoleId()) } },
+      include: {
+        role_permission: {
+          select: {
+            permission: {
+              select: { id: true, action: true, resource: true },
+            },
+          },
+        },
+      },
+    });
+
+    return results.map((result) =>
+      Role.reconstitute({
+        id: result.id,
+        name: result.name,
+        permissions: result.role_permission.map(({ permission }) => permission),
+      }),
+    );
+  }
+
+  async countAdminRole(): Promise<number> {
+    return await this.client.role.count({ where: { name: 'ADMIN' } });
+  }
+
   async findByName(name: string): Promise<Role | null> {
     const result = await this.prismaService.role.findUnique({
       where: {
         name,
       },
+      include: {
+        role_permission: {
+          select: {
+            permission: { select: { id: true, action: true, resource: true } },
+          },
+        },
+      },
     });
 
-    return result ? Role.reconstitute(result) : null;
+    return result
+      ? Role.reconstitute({
+          ...result,
+          permissions: result.role_permission.map(
+            ({ permission }) => permission,
+          ),
+        })
+      : null;
   }
 
   async findAll(): Promise<Role[]> {
-    const result = await this.prismaService.role.findMany();
+    const results = await this.prismaService.role.findMany({
+      include: {
+        role_permission: {
+          select: {
+            permission: { select: { id: true, action: true, resource: true } },
+          },
+        },
+      },
+    });
 
-    return result.map((role) => Role.reconstitute(role));
+    return results.map((result) =>
+      Role.reconstitute({
+        id: result.id,
+        name: result.name,
+        permissions: result.role_permission.map(({ permission }) => permission),
+      }),
+    );
   }
 
   async findById(roleId: RoleId): Promise<Role | null> {
@@ -34,9 +91,23 @@ export class RoleRepository implements IRoleRepository {
       where: {
         id: roleId.toString(),
       },
+      include: {
+        role_permission: {
+          select: {
+            permission: { select: { id: true, action: true, resource: true } },
+          },
+        },
+      },
     });
 
-    return result ? Role.reconstitute(result) : null;
+    return result
+      ? Role.reconstitute({
+          ...result,
+          permissions: result.role_permission.map(
+            ({ permission }) => permission,
+          ),
+        })
+      : null;
   }
 
   async updateRoleInfo(role: Role): Promise<void> {
@@ -44,26 +115,42 @@ export class RoleRepository implements IRoleRepository {
       where: {
         id: role.getRoleId().toString(),
       },
-      data: { name: role.getRoleName(), max_members: role.getMax_members() },
+      data: {
+        name: role.getRoleName(),
+        role_permission: {
+          deleteMany: {},
+          create: role.getPermission().map((perm) => ({
+            permission: { connect: { id: perm.getId().toString() } },
+          })),
+        },
+      },
     });
   }
 
-  async deleteRoleById(roleId: RoleId): Promise<void> {
-    await this.client.role.delete({
+  async deleteRoleById(roleId: RoleId): Promise<number> {
+    const result = await this.client.role.deleteMany({
       where: {
         id: roleId.toString(),
       },
     });
+
+    return result.count;
   }
 
-  async insertRoleById(role: Role): Promise<void> {
+  async insertRoleAndPermissions(role: Role): Promise<number> {
     await this.client.role.create({
       data: {
         id: role.getRoleId().toString(),
         name: role.getRoleName(),
-        max_members: role.getMax_members(),
+        role_permission: {
+          create: role
+            .getPermission()
+            .map((perm) => ({ permissionId: perm.getId().toString() })),
+        },
       },
     });
+
+    return 1;
   }
 
   async findManyRoleAndPermissionByName(names: ROLE[]): Promise<Role[]> {
@@ -75,14 +162,22 @@ export class RoleRepository implements IRoleRepository {
       },
       include: {
         role_permission: {
-          include: {
-            permission: true,
+          select: {
+            permission: {
+              select: { id: true, action: true, resource: true },
+            },
           },
         },
       },
     });
 
-    return results.map((role) => Role.reconstitute(role));
+    return results.map((role) =>
+      Role.reconstitute({
+        id: role.id,
+        name: role.name,
+        permissions: role.role_permission.map(({ permission }) => permission),
+      }),
+    );
   }
 
   private get client() {

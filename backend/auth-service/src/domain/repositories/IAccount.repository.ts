@@ -16,4 +16,6 @@ export interface IAccountRepository {
   updatePasswordById(id: AccountId, password: Password): Promise<void>;
   insertAccount(account: Account): Promise<Account>;
   deleteAccount(accountId: AccountId): Promise<void>;
+
+  updateAccount(account: Account): Promise<void>;
 }

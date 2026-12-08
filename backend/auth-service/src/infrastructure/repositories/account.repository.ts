@@ -14,6 +14,22 @@ export class AccountRepository implements IAccountRepository {
     private readonly prismaTransaction: PrismaTransaction,
   ) {}
 
+  async updateAccount(account: Account): Promise<void> {
+    await this.client.account.update({
+      where: { id: account.getId().toString() },
+      data: {
+        username: account.getUsername().toString(),
+        password: account.getPassword().toString(),
+        status: account.getStatus().currentStatus(),
+        account_role: {
+          create: account.getRoleIds().map((id) => ({
+            role: { connect: { id: id.toString() } },
+          })),
+        },
+      },
+    });
+  }
+
   async deleteAccount(accountId: AccountId): Promise<void> {
     await this.client.account.delete({
       where: { id: accountId.toString() },
@@ -23,31 +39,27 @@ export class AccountRepository implements IAccountRepository {
   async findByEmail(email: string): Promise<Account | null> {
     const user = await this.prismaService.account.findUnique({
       where: { email },
-      include: {
-        account_role: { include: { role: { select: { name: true } } } },
-      },
+      include: { account_role: { select: { roleId: true } } },
     });
 
     if (!user) return null;
 
-    const roles = user.account_role.map((role) => role.role.name);
+    const roleIds = user.account_role.map((role) => role.roleId);
 
-    return Account.reconstitute({ ...user, roles });
+    return Account.reconstitute({ ...user, roleIds });
   }
 
   async findByUsername(username: string): Promise<Account | null> {
     const user = await this.prismaService.account.findUnique({
       where: { username },
-      include: {
-        account_role: { include: { role: { select: { name: true } } } },
-      },
+      include: { account_role: { select: { roleId: true } } },
     });
 
     if (!user) return null;
 
-    const roles = user.account_role.map((role) => role.role.name);
+    const roleIds = user.account_role.map((role) => role.roleId);
 
-    return Account.reconstitute({ ...user, roles });
+    return Account.reconstitute({ ...user, roleIds });
   }
 
   async findByEmailOrUsername(identifier: string): Promise<Account | null> {
@@ -55,31 +67,27 @@ export class AccountRepository implements IAccountRepository {
       where: {
         OR: [{ email: identifier }, { username: identifier }],
       },
-      include: {
-        account_role: { include: { role: { select: { name: true } } } },
-      },
+      include: { account_role: { select: { roleId: true } } },
     });
 
     if (!user) return null;
 
-    const roles = user.account_role.map((role) => role.role.name);
+    const roleIds = user.account_role.map((role) => role.roleId);
 
-    return Account.reconstitute({ ...user, roles });
+    return Account.reconstitute({ ...user, roleIds });
   }
 
   async findById(id: AccountId): Promise<Account | null> {
     const user = await this.prismaService.account.findUnique({
       where: { id: id.toString() },
-      include: {
-        account_role: { include: { role: { select: { name: true } } } },
-      },
+      include: { account_role: { select: { roleId: true } } },
     });
 
     if (!user) return null;
 
-    const roles = user.account_role.map((role) => role.role.name);
+    const roleIds = user.account_role.map((role) => role.roleId);
 
-    return Account.reconstitute({ ...user, roles });
+    return Account.reconstitute({ ...user, roleIds });
   }
 
   async existsByEmail(email: string): Promise<boolean> {
@@ -123,21 +131,17 @@ export class AccountRepository implements IAccountRepository {
         password: account.getPassword().toString(),
         status: account.getStatus().currentStatus(),
         account_role: {
-          create: account.getRole().map((role) => ({
-            role: {
-              connect: { name: role.toString() },
-            },
+          create: account.getRoleIds().map((id) => ({
+            role: { connect: { id: id.toString() } },
           })),
         },
       },
-      include: {
-        account_role: { include: { role: { select: { name: true } } } },
-      },
+      include: { account_role: { select: { roleId: true } } },
     });
 
-    const roles = result.account_role.map((role) => role.role.name);
+    const roleIds = result.account_role.map((role) => role.roleId);
 
-    return Account.reconstitute({ roles: roles, ...result });
+    return Account.reconstitute({ ...result, roleIds });
   }
 
   private get client() {

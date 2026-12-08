@@ -1,9 +1,8 @@
-import { AccountStatus } from '../../value-objects/accountStatus.vo';
-
 export interface BaseAccount {
   email: string;
   username: string;
   password: string;
+  defaultRoleIds: string[];
 }
 
 export interface PureAccount {
@@ -12,7 +11,7 @@ export interface PureAccount {
   username: string;
   password: string;
   status: string;
-  roles: string[];
+  roleIds: string[];
 }
 
 export interface FullAccount {
@@ -20,6 +19,13 @@ export interface FullAccount {
   email: string;
   username: string;
   password: string;
-  status: AccountStatus;
-  roles: string[];
+  status: string;
+  roleIds: string[];
+}
+
+export interface AccountUpdateInput {
+  username?: string;
+  password?: string;
+  status?: string;
+  roleIds?: string[];
 }

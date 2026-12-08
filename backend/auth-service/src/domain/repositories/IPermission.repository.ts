@@ -17,4 +17,6 @@ export interface IPermissionRepository {
   deleteById(permissionId: PermissionId): Promise<void>;
   updatePermission(permission: Permission): Promise<void>;
   findAll(): Promise<Permission[]>;
+
+  findManyById(permissionIds: PermissionId[]): Promise<Permission[]>;
 }

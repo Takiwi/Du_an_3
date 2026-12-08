@@ -4,18 +4,12 @@ import {
   HttpCode,
   HttpStatus,
   Inject,
-  Param,
-  Patch,
   Post,
   Req,
   Res,
   UseGuards,
 } from '@nestjs/common';
-import {
-  Roles,
-  Permissions,
-  RoleAndPermissionGuard,
-} from '@packages/authorization';
+import { Roles, RoleAndPermissionGuard } from '@packages/authorization';
 import { CreateUserDto } from '../dto/requests/createUser.dto';
 import {
   ApiSuccessResponse,
@@ -32,8 +26,6 @@ import { ConfigService } from '@nestjs/config';
 import { type ILogger, LOGGER_TOKEN } from '@packages/logging';
 import { LoginDto } from '../dto/requests/login.dto';
 import { LoginUseCase } from '@application/useCases/login/login.usecase';
-import { ChangePasswordUseCase } from '@application/useCases/changePassword/changePassword.usecase';
-import { ChangePasswordDto } from '../dto/requests/changePassword.dto';
 import { ERROR_DEFINITIONS } from '@presentation/configs/error.config';
 import { RegisterUseCase } from '@application/useCases/register/register.usecase';
 
@@ -45,7 +37,6 @@ export class AuthenticationController {
     private readonly logoutUseCase: LogoutUseCase,
     private readonly loginUseCase: LoginUseCase,
     private readonly refreshTokenUseCase: RefreshTokenUseCase,
-    private readonly changePasswordUseCase: ChangePasswordUseCase,
     private readonly configService: ConfigService,
     @Inject(LOGGER_TOKEN)
     private readonly logger: ILogger,
@@ -184,34 +175,5 @@ export class AuthenticationController {
       maxAge: result.value.refreshTokenExpiresAt.getTime() - Date.now(),
       path: 'auth/',
     });
-  }
-
-  @ApiSuccessResponse({
-    status: 200,
-    model: AuthResponseDto,
-    message: 'Change password successfully',
-  })
-  @ApplyApiErrorsResponse(ERROR_DEFINITIONS, [
-    'INVALID_UUID',
-    'USER_NOT_FOUND',
-    'VALIDATION_TOKEN_FALSE',
-    'INVALID_PASSWORD',
-    'PASSWORD_FORMAT',
-    'SAME_CURRENT_PASSWORD',
-  ])
-  @Roles('ADMIN', 'USER')
-  @Permissions('USER_DATA:WRITE')
-  @UseGuards(RoleAndPermissionGuard)
-  @Patch('change-password/:id')
-  async changePassword(
-    @Param('id') userId: string,
-    @Body() changePasswordDto: ChangePasswordDto,
-  ) {
-    const result = await this.changePasswordUseCase.execute(
-      userId,
-      changePasswordDto.newPassword,
-    );
-
-    if (result.isErr()) throw result.error;
   }
 }

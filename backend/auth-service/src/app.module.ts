@@ -64,6 +64,7 @@ import { EVENT_FACTORY } from '@application/ports/IEventFactory.port';
 import { EventMapper } from '@infrastructure/mappers/eventMapper.mapper';
 import { EventMessage } from '@infrastructure/messaging/event.message';
 import { OutboxPublisher } from '@infrastructure/schedulers/outbox-relay.scheduler';
+import { UpdateAccountUseCase } from '@application/useCases/account/updateAccount.usecase';
 @Module({
   imports: [
     ClsModule,
@@ -168,6 +169,7 @@ import { OutboxPublisher } from '@infrastructure/schedulers/outbox-relay.schedul
     DeleteAccountUseCase,
     EventMessage,
     OutboxPublisher,
+    UpdateAccountUseCase,
   ],
 })
 export class AppModule implements NestModule {

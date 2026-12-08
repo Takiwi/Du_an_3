@@ -6,17 +6,11 @@ export class RoleMapper {
     return {
       id: role.getRoleId().toString(),
       name: role.getRoleName(),
-      max_members: role.getMax_members(),
+      permissions: role.getPermission().map((p) => p.getId().toString()),
     };
   }
 
   static toArrayResponseDto(roles: Role[]): RoleResponseDto[] {
-    return roles.map((role) => {
-      return {
-        id: role.getRoleId().toString(),
-        name: role.getRoleName(),
-        max_members: role.getMax_members(),
-      };
-    });
+    return roles.map((role) => RoleMapper.toResponseDto(role));
   }
 }

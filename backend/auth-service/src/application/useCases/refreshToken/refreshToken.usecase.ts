@@ -87,8 +87,8 @@ export class RefreshTokenUseCase {
     }
 
     // 6. get account role and permission
-    const roles = await this.roleRepository.findManyRoleAndPermissionByName(
-      account.getRole(),
+    const roles = await this.roleRepository.findManyRoleAndPermissionByIds(
+      account.getRoleIds(),
     );
 
     if (roles.length === 0)

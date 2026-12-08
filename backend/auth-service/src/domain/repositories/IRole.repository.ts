@@ -10,9 +10,13 @@ export interface IRoleRepository {
   findByName(name: string): Promise<Role | null>;
   findManyRoleAndPermissionByName(names: ROLE[]): Promise<Role[]>;
 
-  insertRoleById(role: Role): Promise<void>;
-
-  deleteRoleById(roleId: RoleId): Promise<void>;
+  deleteRoleById(roleId: RoleId): Promise<number>;
 
   updateRoleInfo(role: Role): Promise<void>;
+
+  insertRoleAndPermissions(role: Role): Promise<number>;
+
+  countAdminRole(): Promise<number>;
+
+  findManyRoleAndPermissionByIds(roleIds: RoleId[]): Promise<Role[]>;
 }

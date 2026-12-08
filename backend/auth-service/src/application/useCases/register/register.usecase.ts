@@ -86,11 +86,21 @@ export class RegisterUseCase {
       );
     }
 
-    // 2. Create Account entity
+    // 2. Load default USER role
+    const defaultRole = await this.roleRepository.findByName('USER');
+
+    if (!defaultRole) {
+      return err(
+        new AppError('ROLE_NOT_FOUND', "Default role 'USER' not found"),
+      );
+    }
+
+    // 3. Create Account entity
     const accountResult = Account.baseEntity({
       email: dto.email,
       username: dto.username,
       password: dto.password,
+      defaultRoleIds: [defaultRole.getRoleId().toString()],
     });
 
     if (accountResult.isErr()) {
@@ -118,8 +128,8 @@ export class RegisterUseCase {
         const insertedAccount =
           await this.accountRepository.insertAccount(account);
 
-        const roles = await this.roleRepository.findManyRoleAndPermissionByName(
-          insertedAccount.getRole(),
+        const roles = await this.roleRepository.findManyRoleAndPermissionByIds(
+          insertedAccount.getRoleIds(),
         );
 
         if (roles.length === 0) {

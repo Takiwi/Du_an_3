@@ -12,7 +12,7 @@ enum Resource {
 
 
 model Permission {
-    id String @id @default(uuid())
+    id String @id 
     action Action
     resource Resource
 

@@ -26,6 +26,7 @@ export const ErrorCode = {
   USERNAME_ALREADY_EXISTS: 'USERNAME_ALREADY_EXISTS',
 
   // Presentation errors
+  HEADER_MISSING: 'HEADER_MISSING',
   VALIDATION_ERROR: 'VALIDATION_ERROR',
   VALIDATION_TOKEN_FALSE: 'VALIDATION_TOKEN_FALSE',
   INTERNAL_SERVER_ERROR: 'INTERNAL_SERVER_ERROR',
@@ -37,6 +38,12 @@ export const ERROR_DEFINITIONS: Record<
   ErrorKeys,
   ErrorDefinition<ErrorKeys>
 > = {
+  HEADER_MISSING: {
+    code: ErrorCode.HEADER_MISSING,
+    status: HttpStatus.UNAUTHORIZED,
+    message: 'Authentication header missing',
+    description: 'User ID or required headers are missing from request',
+  },
   USERNAME_ALREADY_EXISTS: {
     code: ErrorCode.USERNAME_ALREADY_EXISTS,
     status: HttpStatus.BAD_REQUEST,
