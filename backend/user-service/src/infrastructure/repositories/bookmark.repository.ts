@@ -98,6 +98,14 @@ export class BookmarkRepository implements IBookmarkRepository {
     });
   }
 
+  async countBookmarkByUserId(userId: UserId): Promise<number> {
+    return await this.client.bookmark.count({
+      where: {
+        userId: userId.toString(),
+      },
+    });
+  }
+
   private get client() {
     return this.prismaTransaction.getPrismaClient(this.prismaService);
   }

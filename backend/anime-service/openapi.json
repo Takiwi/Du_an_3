@@ -3956,6 +3956,125 @@
         ]
       }
     },
+    "/api/v1/rating/summary": {
+      "get": {
+        "description": "Tính điểm đánh giá trung bình từ tất cả anime mà người dùng hiện tại đã chấm điểm",
+        "operationId": "RatingController_userRatingStats",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/UserRatingStatsResponseDto"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "Get user rating summary successfully"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The identifier has an invalid UUID format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "INVALID_UUID"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Invalid identifier"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "INTERNAL_SERVER_ERROR"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Thống kê điểm đánh giá trung bình của người dùng",
+        "tags": [
+          "Rating"
+        ]
+      }
+    },
     "/api/v1/health": {
       "get": {
         "description": "Trả về trạng thái hoạt động tổng quan của anime-service",
@@ -4369,6 +4488,11 @@
             "example": 24,
             "nullable": true,
             "description": "Tổng số tập dự kiến của bộ phim"
+          },
+          "isPublished": {
+            "type": "boolean",
+            "example": true,
+            "description": "Trạng thái hiển thị của Anime"
           }
         },
         "required": [
@@ -4386,7 +4510,8 @@
           "id",
           "poster",
           "banner",
-          "totalEpisodes"
+          "totalEpisodes",
+          "isPublished"
         ]
       },
       "CreateAnimeDto": {
@@ -4946,6 +5071,19 @@
         },
         "required": [
           "animeId"
+        ]
+      },
+      "UserRatingStatsResponseDto": {
+        "type": "object",
+        "properties": {
+          "averageRating": {
+            "type": "number",
+            "example": 8.5,
+            "description": "Điểm đánh giá trung bình của người dùng"
+          }
+        },
+        "required": [
+          "averageRating"
         ]
       },
       "HealthResponseDto": {

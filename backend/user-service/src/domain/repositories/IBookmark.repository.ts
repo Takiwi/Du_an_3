@@ -20,4 +20,6 @@ export interface IBookmarkRepository {
   insertBookmark(userId: UserId, animeId: AnimeId): Promise<void>;
 
   deleteBookmark(userId: UserId, animeId: AnimeId): Promise<void>;
+
+  countBookmarkByUserId(userId: UserId): Promise<number>;
 }

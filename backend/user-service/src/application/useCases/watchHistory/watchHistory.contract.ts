@@ -26,3 +26,7 @@ export interface GetWatchHistoryInput {
   page?: number;
   limit?: number;
 }
+export interface WatchedStatOutput {
+  watched: number;
+  timeWatched: number;
+}

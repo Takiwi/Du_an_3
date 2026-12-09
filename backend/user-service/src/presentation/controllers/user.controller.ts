@@ -25,6 +25,7 @@ import {
 import { ClsService } from '@packages/request-context';
 import { GetProfileUseCase } from '@application/useCases/profile/getProfile.usecase';
 import { UpdateProfileUseCase } from '@application/useCases/profile/updateProfile.usecase';
+import { AppError } from '@packages/pattern';
 
 @ApiTags('User')
 @ApiBearerAuth()
@@ -57,7 +58,11 @@ export class UserController {
   @Permissions('USER_DATA:READ')
   @Get('me')
   async userInfo() {
-    const userId = this.clsService.get('userId') as string;
+    const userId = this.clsService.get('userId');
+
+    if (!userId) {
+      throw new AppError('HEADER_MISSING', 'User ID is missing from request');
+    }
 
     const result = await this.getProfileUseCase.execute(userId);
 
@@ -92,7 +97,11 @@ export class UserController {
   @Permissions('USER_DATA:WRITE')
   @Patch('update/')
   async update(@Body() updateUserDto: UpdateUserDto) {
-    const userId = this.clsService.get('userId') as string;
+    const userId = this.clsService.get('userId');
+
+    if (!userId) {
+      throw new AppError('HEADER_MISSING', 'User ID is missing from request');
+    }
 
     const result = await this.updateProfileUseCase.execute({
       id: userId,

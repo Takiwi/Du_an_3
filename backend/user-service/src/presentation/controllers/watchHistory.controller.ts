@@ -1,6 +1,7 @@
 import { DeleteAllHistoryUseCase } from '@application/useCases/watchHistory/deleteAllHistory.usecase';
 import { DeleteHistoryUseCase } from '@application/useCases/watchHistory/deleteHistory.usecase';
 import { GetWatchHistoryUseCase } from '@application/useCases/watchHistory/getWatchHistory.usecase';
+import { WatchStatisticsUseCase } from '@application/useCases/watchHistory/watchStatistics.usecase';
 import { WatchProgressCache } from '@application/useCases/watchHistory/watchProgressCache.usecase';
 import {
   Body,
@@ -17,6 +18,7 @@ import {
   ApiBearerAuth,
   ApiOperation,
   ApiParam,
+  ApiProperty,
   ApiTags,
 } from '@nestjs/swagger';
 import {
@@ -33,6 +35,14 @@ import { GetWatchHistoryDto } from '@presentation/dto/requests/getWatchHistory.d
 import { WatchHistoryListResponseDto } from '@presentation/dto/responses/watchHistoryResponse.dto';
 import { WatchHistoryMapper } from '@presentation/mappers/watchHistory.mapper';
 
+export class WatchStatsResponseDto {
+  @ApiProperty({ example: 24, description: 'Tổng số tập phim đã xem' })
+  watched!: number;
+
+  @ApiProperty({ example: 34560, description: 'Tổng thời gian xem (giây)' })
+  timeWatched!: number;
+}
+
 @ApiTags('Watch History')
 @ApiBearerAuth()
 @ApiCommonErrors()
@@ -45,6 +55,7 @@ export class WatchHistoryController {
     private readonly deleteHistoryUseCase: DeleteHistoryUseCase,
     private readonly deleteAllHistoryUseCase: DeleteAllHistoryUseCase,
     private readonly getWatchHistoryUseCase: GetWatchHistoryUseCase,
+    private readonly watchStatisticsUseCase: WatchStatisticsUseCase,
   ) {}
 
   @ApiOperation({
@@ -186,5 +197,35 @@ export class WatchHistoryController {
     if (result.isErr()) throw result.error;
 
     return WatchHistoryMapper.toPaginationDto(result.value);
+  }
+
+  @ApiOperation({
+    summary: 'Thống kê số tập và tổng thời gian đã xem',
+    description: 'Trả về tổng số tập phim đã xem và tổng thời lượng (giây) của người dùng hiện tại',
+  })
+  @ApiSuccessResponse({
+    status: HttpStatus.OK,
+    model: WatchStatsResponseDto,
+    message: 'Get watched stats successfully',
+  })
+  @ApplyApiErrorsResponse(ERROR_DEFINITIONS, [
+    'HEADER_MISSING',
+    'INVALID_UUID',
+    'USER_NOT_FOUND',
+  ])
+  @Roles('USER', 'ADMIN')
+  @Get('stats')
+  async watchedStats(): Promise<WatchStatsResponseDto> {
+    const userId = this.clsService.get('userId');
+
+    if (!userId) {
+      throw new AppError('HEADER_MISSING', 'User ID is missing from request');
+    }
+
+    const result = await this.watchStatisticsUseCase.execute(userId);
+
+    if (result.isErr()) throw result.error;
+
+    return result.value;
   }
 }

@@ -20,9 +20,18 @@ export class UserProfileResponseDto extends IntersectionType(
   })
   bio: string | null;
 
-  constructor(avatar: string | null, bio: string | null) {
+  @ApiProperty({
+    type: String,
+    format: 'date-time',
+    example: '2026-10-01T08:00:00.000Z',
+    description: 'Thời điểm tài khoản tham gia hệ thống',
+  })
+  createdAt: Date;
+
+  constructor(avatar: string | null, bio: string | null, createdAt: Date) {
     super();
     this.avatar = avatar;
     this.bio = bio;
+    this.createdAt = createdAt;
   }
 }

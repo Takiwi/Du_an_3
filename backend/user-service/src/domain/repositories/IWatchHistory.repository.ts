@@ -42,4 +42,6 @@ export interface IWatchHistoryRepository {
   ): Promise<GetWatchHistory>;
 
   deleteByEpisodeId(episodeId: EpisodeId): Promise<number>;
+
+  findManyEpisodeIdByUserId(userId: UserId): Promise<string[]>;
 }

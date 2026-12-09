@@ -9,6 +9,7 @@ export class UserProfileMapper {
       username: profile.getUsername().toString(),
       avatar: profile.getAvatar(),
       bio: profile.getBio()?.getValue() ?? null,
+      createdAt: profile.getCreatedAt(),
     };
   }
 }

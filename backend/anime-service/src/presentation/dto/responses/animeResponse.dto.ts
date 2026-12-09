@@ -33,15 +33,24 @@ export class AnimeResponseDto extends IntersectionType(
   })
   totalEpisodes: number | null;
 
+  @ApiProperty({
+    type: Boolean,
+    example: true,
+    description: 'Trạng thái hiển thị của Anime',
+  })
+  isPublished: boolean;
+
   constructor(
     poster: string | null,
     banner: string | null,
     totalEpisodes: number | null,
+    isPublished: boolean,
   ) {
     super();
     this.poster = poster;
     this.banner = banner;
     this.totalEpisodes = totalEpisodes;
+    this.isPublished = isPublished;
   }
 }
 

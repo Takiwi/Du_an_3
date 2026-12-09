@@ -11,15 +11,20 @@ import {
   useUserControllerUserInfo,
 } from '@/generated/user/user/user';
 import {
+  getBookmarkControllerBookmarkCountQueryKey,
   getBookmarkControllerGetBookmarksQueryKey,
+  useBookmarkControllerBookmarkCount,
   useBookmarkControllerDelete,
   useBookmarkControllerGetBookmarks,
 } from '@/generated/user/bookmark/bookmark';
 import {
   getWatchHistoryControllerGetWatchHistoryQueryKey,
+  getWatchHistoryControllerWatchedStatsQueryKey,
   useWatchHistoryControllerDeleteAllHistory,
   useWatchHistoryControllerGetWatchHistory,
+  useWatchHistoryControllerWatchedStats,
 } from '@/generated/user/watch-history/watch-history';
+import { useRatingControllerUserRatingStats } from '@/generated/anime/rating/rating';
 import { useAccountControllerChangePassword } from '@/generated/auth/account/account';
 import type { UpdateUserDtoBio } from '@/generated/user/model';
 import { formatTimeAgo, resolveMediaUrl, extractNullableString } from '@/libs/utils/anime-mapper.util';
@@ -80,6 +85,18 @@ export function useProfile() {
       { query: { enabled: isAuthenticated } }
     );
 
+  const { data: bookmarkCountRes } = useBookmarkControllerBookmarkCount({
+    query: { enabled: isAuthenticated },
+  });
+
+  const { data: watchedStatsRes } = useWatchHistoryControllerWatchedStats({
+    query: { enabled: isAuthenticated },
+  });
+
+  const { data: ratingStatsRes } = useRatingControllerUserRatingStats({
+    query: { enabled: isAuthenticated },
+  });
+
   const profile = useMemo<UserProfileData>(() => {
     const apiUser = userInfoRes?.data;
 
@@ -96,7 +113,9 @@ export function useProfile() {
       bio: extractNullableString(apiUser?.bio) ?? '',
       status: 'VERIFIED',
       role: user?.role === 'ADMIN' ? 'ADMIN' : 'USER',
-      joinedAt: '',
+      joinedAt: apiUser?.createdAt
+        ? new Date(apiUser.createdAt).toLocaleDateString('vi-VN')
+        : '',
     };
   }, [userInfoRes, user]);
 
@@ -135,17 +154,30 @@ export function useProfile() {
   }, [historyRes]);
 
   const stats = useMemo<UserStats>(() => {
-    const totalSeconds = history.reduce(
-      (sum, item) => sum + (item.progressSeconds || 0),
-      0
-    );
+    const totalSeconds =
+      watchedStatsRes?.data?.timeWatched ??
+      history.reduce((sum, item) => sum + (item.progressSeconds || 0), 0);
     return {
-      bookmarksCount: bookmarksRes?.data?.pagination?.total ?? bookmarks.length,
-      episodesWatched: historyRes?.data?.pagination?.total ?? history.length,
+      bookmarksCount:
+        bookmarkCountRes?.data?.count ??
+        bookmarksRes?.data?.pagination?.total ??
+        bookmarks.length,
+      episodesWatched:
+        watchedStatsRes?.data?.watched ??
+        historyRes?.data?.pagination?.total ??
+        history.length,
       totalWatchHours: Number((totalSeconds / 3600).toFixed(1)),
-      avgRating: 0,
+      avgRating: ratingStatsRes?.data?.averageRating ?? 0,
     };
-  }, [bookmarks, bookmarksRes, history, historyRes]);
+  }, [
+    bookmarks,
+    bookmarksRes,
+    bookmarkCountRes,
+    history,
+    historyRes,
+    watchedStatsRes,
+    ratingStatsRes,
+  ]);
 
   const { mutateAsync: updateProfileMutate } = useUserControllerUpdate({
     mutation: {
@@ -166,6 +198,9 @@ export function useProfile() {
         queryClient.invalidateQueries({
           queryKey: getBookmarkControllerGetBookmarksQueryKey(),
         });
+        queryClient.invalidateQueries({
+          queryKey: getBookmarkControllerBookmarkCountQueryKey(),
+        });
         enqueueSnackbar('Đã xóa anime khỏi danh sách theo dõi', {
           variant: 'info',
         });
@@ -184,6 +219,9 @@ export function useProfile() {
         onSuccess: () => {
           queryClient.invalidateQueries({
             queryKey: getWatchHistoryControllerGetWatchHistoryQueryKey(),
+          });
+          queryClient.invalidateQueries({
+            queryKey: getWatchHistoryControllerWatchedStatsQueryKey(),
           });
           enqueueSnackbar('Đã xóa toàn bộ lịch sử xem phim', {
             variant: 'info',

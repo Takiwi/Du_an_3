@@ -76,6 +76,7 @@ import { GetFranchiseListUseCase } from '@application/usecase/franchise/getFranc
 import { AnimeConfirmUseCase } from '@application/usecase/anime/animeConfirm.usecase';
 import { EpisodeConfirmUseCase } from '@application/usecase/episode/episodeConfirm.usecase';
 import { GRpcExceptionFilter } from '@presentation/filters/gRpcException.filter';
+import { RatingStatisticsUseCase } from '@application/usecase/rating/ratingStatistics.usecase';
 
 @Module({
   imports: [
@@ -153,6 +154,7 @@ import { GRpcExceptionFilter } from '@presentation/filters/gRpcException.filter'
     AnimeConfirmUseCase,
     EpisodeConfirmUseCase,
     GRpcExceptionFilter,
+    RatingStatisticsUseCase,
   ],
 })
 export class AppModule implements NestModule {

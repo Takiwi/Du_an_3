@@ -76,6 +76,8 @@ import { AnimeEventController } from '@presentation/controllers/animeEvent.contr
 import { MediaEventController } from '@presentation/controllers/mediaEvent.controller';
 import { HealthCheckController } from '@presentation/controllers/healthCheck.controller';
 import { UpdateAvatarUseCase } from '@application/useCases/profile/updateAvatar.usecase';
+import { BookmarkCountUseCase } from '@application/useCases/bookmark/bookmarkCount.usecase';
+import { WatchStatisticsUseCase } from '@application/useCases/watchHistory/watchStatistics.usecase';
 
 @Module({
   imports: [
@@ -164,6 +166,8 @@ import { UpdateAvatarUseCase } from '@application/useCases/profile/updateAvatar.
     AnimeUpdateEventUseCase,
     DeleteCacheDataUseCase,
     UpdateAvatarUseCase,
+    BookmarkCountUseCase,
+    WatchStatisticsUseCase,
   ],
 })
 export class AppModule implements NestModule {

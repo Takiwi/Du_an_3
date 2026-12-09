@@ -11,7 +11,7 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiProperty, ApiTags } from '@nestjs/swagger';
 import {
   ApiCommonErrors,
   ApiSuccessResponse,
@@ -24,6 +24,12 @@ import { GetBookmarksDto } from '@presentation/dto/requests/getBookmarks.dto';
 import { BookmarkListResponseDto } from '@presentation/dto/responses/bookmarkResponse.dto';
 import { BookmarkMapper } from '@presentation/mappers/bookmark.mapper';
 import { ERROR_DEFINITIONS } from '../configs/error.config';
+import { BookmarkCountUseCase } from '@application/useCases/bookmark/bookmarkCount.usecase';
+
+export class BookmarkCountResponseDto {
+  @ApiProperty({ example: 12, description: 'Tổng số anime đã lưu' })
+  count!: number;
+}
 
 @ApiTags('Bookmark')
 @ApiBearerAuth()
@@ -36,6 +42,7 @@ export class BookmarkController {
     private readonly createBookmarkUsecase: CreateBookmarkUsecase,
     private readonly deleteBookmarkUseCase: DeleteBookmarkUseCase,
     private readonly getBookmarksUseCase: GetBookmarksUseCase,
+    private readonly bookmarkCountUseCase: BookmarkCountUseCase,
   ) {}
 
   @ApiOperation({
@@ -130,5 +137,35 @@ export class BookmarkController {
     if (result.isErr()) throw result.error;
 
     return result.value;
+  }
+
+  @ApiOperation({
+    summary: 'Đếm số lượng anime đã lưu của người dùng',
+    description: 'Trả về tổng số bookmark của người dùng hiện tại',
+  })
+  @ApiSuccessResponse({
+    status: HttpStatus.OK,
+    model: BookmarkCountResponseDto,
+    message: 'Get bookmark count successfully',
+  })
+  @ApplyApiErrorsResponse(ERROR_DEFINITIONS, [
+    'HEADER_MISSING',
+    'INVALID_UUID',
+    'USER_NOT_FOUND',
+  ])
+  @Roles('USER', 'ADMIN')
+  @Get('count')
+  async bookmarkCount(): Promise<BookmarkCountResponseDto> {
+    const userId = this.clsService.get('userId');
+
+    if (!userId) {
+      throw new AppError('HEADER_MISSING', 'User ID is missing from request');
+    }
+
+    const result = await this.bookmarkCountUseCase.execute(userId);
+
+    if (result.isErr()) throw result.error;
+
+    return { count: result.value };
   }
 }

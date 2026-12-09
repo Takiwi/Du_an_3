@@ -1,4 +1,8 @@
-import { IAnimeRatingRepository } from '@domain/repositories/IAnimeRating.repository';
+import {
+  AnimeRatingRecord,
+  IAnimeRatingRepository,
+} from '@domain/repositories/IAnimeRating.repository';
+import { UserId } from '@domain/value-objects/userId.vo';
 import { PrismaService } from '@infrastructure/database/prisma.service';
 import { PrismaTransaction } from '@infrastructure/services/prisma-transaction-context.service';
 import { Injectable } from '@nestjs/common';
@@ -49,6 +53,13 @@ export class AnimeRatingRepository implements IAnimeRatingRepository {
   async deleteAnimeRating(animeId: string, userId: string): Promise<void> {
     await this.client.animeRating.delete({
       where: { animeId_userId: { animeId, userId } },
+    });
+  }
+
+  async findManyByUserId(userId: UserId): Promise<AnimeRatingRecord[]> {
+    return await this.client.animeRating.findMany({
+      where: { userId: userId.toString() },
+      select: { animeId: true, userId: true, score: true },
     });
   }
 

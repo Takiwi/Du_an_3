@@ -23,6 +23,7 @@ export class AnimeResponse {
       categories: anime.getCategories().map((cate) => cate.toString()),
       releaseDate: anime.getReleaseSchedule().getReleaseDate(),
       description: anime.getDescription()?.getValue() ?? null,
+      isPublished: anime.getIsPublic(),
     };
   };
 

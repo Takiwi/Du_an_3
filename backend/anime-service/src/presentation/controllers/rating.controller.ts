@@ -8,12 +8,7 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import {
-  ApiBearerAuth,
-  ApiOperation,
-  ApiQuery,
-  ApiTags,
-} from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiProperty, ApiQuery, ApiTags } from '@nestjs/swagger';
 import {
   ApiCommonErrors,
   ApiSuccessResponse,
@@ -35,6 +30,12 @@ import { RatingIncreaseUseCase } from '@application/usecase/rating/ratingIncreas
 import { UpdateRatingUseCase } from '@application/usecase/rating/updateRating.usecase';
 import { DeleteRatingUseCase } from '@application/usecase/rating/deleteRating.usecase';
 import { AnimeListResponseDto } from '@presentation/dto/responses/animeResponse.dto';
+import { RatingStatisticsUseCase } from '@application/usecase/rating/ratingStatistics.usecase';
+
+export class UserRatingStatsResponseDto {
+  @ApiProperty({ example: 8.5, description: 'Điểm đánh giá trung bình của người dùng' })
+  averageRating!: number;
+}
 
 @ApiTags('Rating')
 @ApiCommonErrors()
@@ -42,11 +43,12 @@ import { AnimeListResponseDto } from '@presentation/dto/responses/animeResponse.
 @Controller('rating')
 export class RatingController {
   constructor(
+    private readonly clsService: ClsService,
     private readonly ratingIncreaseUseCase: RatingIncreaseUseCase,
     private readonly updateRatingUseCase: UpdateRatingUseCase,
     private readonly deleteRatingUseCase: DeleteRatingUseCase,
     private readonly getAnimeListUseCase: GetAnimeListUseCase,
-    private readonly clsService: ClsService,
+    private readonly ratingStatisticsUseCase: RatingStatisticsUseCase,
   ) {}
 
   @ApiOperation({
@@ -185,5 +187,32 @@ export class RatingController {
     if (result.isErr()) throw result.error;
 
     return { message: 'Delete anime rating successfully' };
+  }
+
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Thống kê điểm đánh giá trung bình của người dùng',
+    description:
+      'Tính điểm đánh giá trung bình từ tất cả anime mà người dùng hiện tại đã chấm điểm',
+  })
+  @ApiSuccessResponse({
+    status: 200,
+    model: UserRatingStatsResponseDto,
+    message: 'Get user rating summary successfully',
+  })
+  @ApplyApiErrorsResponse(ERROR_DEFINITIONS, ['INVALID_UUID'])
+  @Roles('ADMIN', 'USER')
+  @Get('summary')
+  async userRatingStats(): Promise<UserRatingStatsResponseDto> {
+    const userId = this.clsService.get('userId') as string;
+    if (!userId) {
+      throw new AppError('HEADER_MISSING', 'User ID is missing from request');
+    }
+
+    const result = await this.ratingStatisticsUseCase.execute(userId);
+
+    if (result.isErr()) throw result.error;
+
+    return { averageRating: result.value };
   }
 }

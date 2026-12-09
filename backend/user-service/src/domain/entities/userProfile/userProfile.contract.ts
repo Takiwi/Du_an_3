@@ -5,6 +5,7 @@ export interface BaseUserProfile {
   lastUsernameChangedAt: Date | null;
   avatar: string | null;
   bio: string | null;
+  createdAt: Date;
 }
 
 export interface PureUserProfile extends BaseUserProfile {

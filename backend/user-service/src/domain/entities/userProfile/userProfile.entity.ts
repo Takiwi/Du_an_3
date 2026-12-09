@@ -16,6 +16,7 @@ export class UserProfile {
   private email: string;
   private avatar: string | null;
   private bio: Bio | null;
+  private createdAt: Date;
 
   private constructor(
     id: UserId,
@@ -23,12 +24,14 @@ export class UserProfile {
     email: string,
     avatar: string | null,
     bio: Bio | null,
+    createdAt: Date,
   ) {
     this.id = id;
     this.username = username;
     this.email = email;
     this.avatar = avatar;
     this.bio = bio;
+    this.createdAt = createdAt;
   }
 
   static create(props: BaseUserProfile): Result<UserProfile, AppError> {
@@ -49,6 +52,10 @@ export class UserProfile {
       bio = bioResult.value;
     }
 
+    if (props.createdAt.getTime() >= Date.now()) {
+      return err(new AppError('INVALID_CREATED_AT', `Created at must be low`));
+    }
+
     if (id instanceof UserId) {
       return ok(
         new UserProfile(
@@ -57,6 +64,7 @@ export class UserProfile {
           props.email,
           props.avatar,
           bio,
+          props.createdAt,
         ),
       );
     }
@@ -70,6 +78,7 @@ export class UserProfile {
         props.email,
         props.avatar,
         bio,
+        props.createdAt,
       ),
     );
   }
@@ -77,8 +86,16 @@ export class UserProfile {
   static defaultProfile(props: DefaultUserProfile): UserProfile {
     const defaultUsername = Username.defaultUsername(props.username);
     const userId = UserId.reconstitute(props.id);
+    const createdAt = new Date();
 
-    return new UserProfile(userId, defaultUsername, props.email, null, null);
+    return new UserProfile(
+      userId,
+      defaultUsername,
+      props.email,
+      null,
+      null,
+      createdAt,
+    );
   }
 
   static reconstitute(props: PureUserProfile): UserProfile {
@@ -89,13 +106,19 @@ export class UserProfile {
     );
     const bio = props.bio ? Bio.reconstitute(props.bio) : null;
 
-    return new UserProfile(id, username, props.email, props.avatar, bio);
+    return new UserProfile(
+      id,
+      username,
+      props.email,
+      props.avatar,
+      bio,
+      props.createdAt,
+    );
   }
 
   update(props: UpdateUserProfile): Result<UserProfile, AppError> {
     if (props.username) {
       const username = this.username.changeUsername(props.username, new Date());
-
       if (username.isErr()) return err(username.error);
       this.changeUsername(username.value);
     }
@@ -111,6 +134,14 @@ export class UserProfile {
         const bioResult = Bio.create(props.bio);
         if (bioResult.isErr()) return err(bioResult.error);
         this.bio = bioResult.value;
+      }
+    }
+
+    if (props.createdAt) {
+      if (props.createdAt.getTime() >= Date.now()) {
+        return err(
+          new AppError('INVALID_CREATED_AT', `Created at must be low`),
+        );
       }
     }
 
@@ -143,5 +174,9 @@ export class UserProfile {
 
   getBio() {
     return this.bio;
+  }
+
+  getCreatedAt() {
+    return this.createdAt;
   }
 }

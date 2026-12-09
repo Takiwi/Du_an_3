@@ -1,3 +1,5 @@
+import { UserId } from '@domain/value-objects/userId.vo';
+
 export const ANIME_RATING_REPOSITORY = 'IAnimeRatingRepository';
 
 export interface AnimeRatingRecord {
@@ -25,4 +27,6 @@ export interface IAnimeRatingRepository {
   ): Promise<void>;
 
   deleteAnimeRating(animeId: string, userId: string): Promise<void>;
+
+  findManyByUserId(userId: UserId): Promise<AnimeRatingRecord[]>;
 }
