@@ -1,7 +1,17 @@
+import { BanAccountUseCase } from '@application/useCases/account/banAccount.usecase';
+import { GetAccountUseCase } from '@application/useCases/account/getAccounts.usecase';
 import { UpdateAccountUseCase } from '@application/useCases/account/updateAccount.usecase';
 import { ChangePasswordUseCase } from '@application/useCases/changePassword/changePassword.usecase';
 import { AssignRoleUseCase } from '@application/useCases/role/assignRole.usecase';
-import { Body, Controller, Param, Patch, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Patch,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiOperation,
@@ -23,8 +33,11 @@ import { ClsService } from '@packages/request-context';
 import { ERROR_DEFINITIONS } from '@presentation/configs/error.config';
 import { AssignRoleDto } from '@presentation/dto/requests/assignRole.dto';
 import { ChangePasswordDto } from '@presentation/dto/requests/changePassword.dto';
+import { GetList } from '@presentation/dto/requests/getList.dto';
 import { UpdateAccountDto } from '@presentation/dto/requests/updateAccount.dto';
+import { AccountListResponseDto } from '@presentation/dto/responses/accountResponse.dto';
 import { AuthResponseDto } from '@presentation/dto/responses/authResponse.dto';
+import { AccountMapper } from '@presentation/mappers/account.mapper';
 
 @ApiTags('Account')
 @ApiBearerAuth()
@@ -37,11 +50,14 @@ export class AccountController {
     private readonly changePasswordUseCase: ChangePasswordUseCase,
     private readonly updateAccountUseCase: UpdateAccountUseCase,
     private readonly assignRoleUseCase: AssignRoleUseCase,
+    private readonly banAccountUseCase: BanAccountUseCase,
+    private readonly getAccountUseCase: GetAccountUseCase,
   ) {}
 
   @ApiOperation({
     summary: 'Cập nhật thông tin tài khoản hiện tại',
-    description: 'Cho phép người dùng đang đăng nhập cập nhật thông tin tài khoản',
+    description:
+      'Cho phép người dùng đang đăng nhập cập nhật thông tin tài khoản',
   })
   @ApiSuccessResponse({
     status: 200,
@@ -144,5 +160,46 @@ export class AccountController {
     );
 
     if (result.isErr()) throw result.error;
+  }
+
+  @ApiOperation({
+    summary: 'Khóa (Ban) tài khoản (ADMIN)',
+    description:
+      'Admin khóa một tài khoản (chuyển trạng thái sang LOCKED) theo UUID',
+  })
+  @ApiParam({ name: 'id', description: 'UUID của tài khoản cần khóa' })
+  @ApiSuccessResponse({
+    status: 200,
+    message: 'Ban account successfully',
+  })
+  @ApplyApiErrorsResponse(ERROR_DEFINITIONS, [
+    'INVALID_UUID',
+    'ACCOUNT_NOT_FOUND',
+  ])
+  @Roles('ADMIN')
+  @Patch('ban/:id')
+  async banAccount(@Param('id') userId: string) {
+    const result = await this.banAccountUseCase.execute(userId);
+
+    if (result.isErr()) throw result.error;
+  }
+
+  @ApiOperation({
+    summary: 'Lấy danh sách tài khoản bị khóa / theo trạng thái (ADMIN)',
+    description:
+      'Admin lấy danh sách tài khoản phân trang (mặc định lọc trạng thái LOCKED)',
+  })
+  @ApiSuccessResponse({
+    status: 200,
+    model: AccountListResponseDto,
+    message: 'Get banned accounts successfully',
+  })
+  @ApplyApiErrorsResponse(ERROR_DEFINITIONS, ['VALIDATION_ERROR'])
+  @Roles('ADMIN')
+  @Get('bans')
+  async getAccounts(@Query() getList: GetList) {
+    const result = await this.getAccountUseCase.execute(getList);
+
+    return AccountMapper.toListResponseDto(result);
   }
 }

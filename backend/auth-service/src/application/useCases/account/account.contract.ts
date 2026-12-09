@@ -4,3 +4,10 @@ export interface UpdateAccountInput {
   password?: string;
   role?: 'ADMIN' | 'USER';
 }
+
+export interface GetAccountListInput {
+  page?: number;
+  limit?: number;
+  status?: 'LOCKED' | 'EMAIL_UNVERIFIED' | 'VERIFIED';
+  sort?: 'newest' | 'oldest';
+}

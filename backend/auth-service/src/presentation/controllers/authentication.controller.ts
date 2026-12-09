@@ -101,7 +101,7 @@ export class AuthenticationController {
       secure: false,
       sameSite: 'strict',
       maxAge: this.configService.getOrThrow<number>('cookie.refreshExpiresIn'),
-      path: 'auth/',
+      path: '/api/v1/auth',
     });
 
     return result.value.accountId;
@@ -128,7 +128,7 @@ export class AuthenticationController {
     if (result.isErr()) throw result.error;
 
     res.clearCookie('accessToken');
-    res.clearCookie('refreshToken');
+    res.clearCookie('refreshToken', { path: '/api/v1/auth' });
   }
 
   @ApiSuccessResponse({
@@ -156,7 +156,7 @@ export class AuthenticationController {
 
     if (result.isErr()) {
       res.clearCookie('accessToken');
-      res.clearCookie('refreshToken');
+      res.clearCookie('refreshToken', { path: '/api/v1/auth' });
 
       throw result.error;
     }
@@ -173,7 +173,7 @@ export class AuthenticationController {
       secure: false,
       sameSite: 'strict',
       maxAge: result.value.refreshTokenExpiresAt.getTime() - Date.now(),
-      path: 'auth/',
+      path: '/api/v1/auth',
     });
   }
 }

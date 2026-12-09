@@ -1,11 +1,15 @@
 import { Injectable } from '@nestjs/common';
 import { Account } from '@domain/entities/account/account.entity';
-import { IAccountRepository } from '@domain/repositories/IAccount.repository';
+import {
+  GetAccounts,
+  IAccountRepository,
+} from '@domain/repositories/IAccount.repository';
 import { AccountId } from '@domain/value-objects/accountId.vo';
 import { AccountStatus } from '@domain/value-objects/accountStatus.vo';
 import { Password } from '@domain/value-objects/password.vo';
 import { PrismaService } from '@infrastructure/database/prisma.service';
 import { PrismaTransaction } from '@infrastructure/services/prisma-transaction-context.service';
+import { Prisma } from '@generated/prisma/client';
 
 @Injectable()
 export class AccountRepository implements IAccountRepository {
@@ -13,6 +17,43 @@ export class AccountRepository implements IAccountRepository {
     private readonly prismaService: PrismaService,
     private readonly prismaTransaction: PrismaTransaction,
   ) {}
+
+  async getBanAccountList(
+    page: number,
+    limit: number,
+    status: 'LOCKED' | 'EMAIL_UNVERIFIED' | 'VERIFIED',
+    sort: 'newest' | 'oldest',
+  ): Promise<GetAccounts> {
+    const RESULT_SORT: Record<
+      'newest' | 'oldest',
+      Prisma.AccountOrderByWithRelationInput[]
+    > = {
+      newest: [{ createAt: 'desc' }, { id: 'desc' }],
+      oldest: [{ createAt: 'asc' }, { id: 'asc' }],
+    };
+
+    const where: Prisma.AccountWhereInput = { status };
+
+    const [items, total] = await Promise.all([
+      this.client.account.findMany({
+        where,
+        include: { account_role: { select: { roleId: true } } },
+        orderBy: RESULT_SORT[sort],
+        take: limit,
+        skip: (page - 1) * limit,
+      }),
+      this.client.account.count({ where }),
+    ]);
+
+    return {
+      items: items.map((item) => {
+        const roleIds = item.account_role.map((role) => role.roleId);
+
+        return Account.reconstitute({ ...item, roleIds });
+      }),
+      total,
+    };
+  }
 
   async updateAccount(account: Account): Promise<void> {
     await this.client.account.update({

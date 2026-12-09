@@ -8,8 +8,9 @@ import {
 } from '@nestjs/common';
 import { type ILogger, LOGGER_TOKEN } from '@packages/logging';
 import { AppError } from '@packages/pattern';
+import { RedisService } from '@packages/redis';
 import { Request } from 'express';
-import { createRemoteJWKSet, jwtVerify } from 'jose';
+import { createRemoteJWKSet, JWTPayload, jwtVerify } from 'jose';
 
 function isRouteMatch(routePattern: string, targetPath: string): boolean {
   if (routePattern === targetPath) return true;
@@ -22,7 +23,38 @@ function isRouteMatch(routePattern: string, targetPath: string): boolean {
 export class jwtGuard implements CanActivate {
   private readonly jwks = createRemoteJWKSet(new URL(process.env.JWKS_URL!));
 
-  constructor(@Inject(LOGGER_TOKEN) private readonly logger: ILogger) {}
+  constructor(
+    @Inject(LOGGER_TOKEN) private readonly logger: ILogger,
+    private readonly redisService: RedisService,
+  ) {}
+
+  private async verifyAccessToken(accessToken: string): Promise<JWTPayload> {
+    const { payload } = await jwtVerify(accessToken, this.jwks, {
+      algorithms: ['RS256'],
+      issuer: process.env.JWT_ISSUER,
+      audience: process.env.JWT_AUDIENCE,
+    });
+    return payload;
+  }
+
+  private async checkBlockStatus(
+    userId: string,
+    jti?: string,
+  ): Promise<'BANNED' | 'REVOKED' | null> {
+    const isBanned = await this.redisService.exists(
+      `blacklist-account:${userId}`,
+    );
+    if (isBanned > 0) return 'BANNED';
+
+    if (jti) {
+      const isRevoked = await this.redisService.exists(
+        `blacklist-access-token:${jti}`,
+      );
+      if (isRevoked > 0) return 'REVOKED';
+    }
+
+    return null;
+  }
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const req = context.switchToHttp().getRequest<Request>();
@@ -48,17 +80,19 @@ export class jwtGuard implements CanActivate {
     if (isPublic) {
       if (accessToken) {
         try {
-          const { payload } = await jwtVerify(accessToken, this.jwks, {
-            algorithms: ['RS256'],
-            issuer: process.env.JWT_ISSUER,
-            audience: process.env.JWT_AUDIENCE,
-          });
+          const payload = await this.verifyAccessToken(accessToken);
+          const blockStatus = await this.checkBlockStatus(
+            String(payload.sub),
+            typeof payload.jti === 'string' ? payload.jti : undefined,
+          );
 
-          req.user = {
-            id: String(payload.sub),
-            roles: (payload['roles'] as string[]) ?? [],
-            permissions: (payload['permissions'] as string[]) ?? [],
-          };
+          if (!blockStatus) {
+            req.user = {
+              id: String(payload.sub),
+              roles: (payload['roles'] as string[]) ?? [],
+              permissions: (payload['permissions'] as string[]) ?? [],
+            };
+          }
         } catch {
           // Token is optional on public routes; ignore expired or invalid token
         }
@@ -70,21 +104,9 @@ export class jwtGuard implements CanActivate {
     if (!accessToken)
       throw new AppError('TOKEN_MISSING', 'Missing access token from cookies');
 
+    let payload: JWTPayload;
     try {
-      const { payload } = await jwtVerify(accessToken, this.jwks, {
-        algorithms: ['RS256'],
-        issuer: process.env.JWT_ISSUER,
-        audience: process.env.JWT_AUDIENCE,
-      });
-
-      // save user info into req
-      req.user = {
-        id: String(payload.sub),
-        roles: (payload['roles'] as string[]) ?? [],
-        permissions: (payload['permissions'] as string[]) ?? [],
-      };
-
-      return true;
+      payload = await this.verifyAccessToken(accessToken);
     } catch (error) {
       this.logger.error(
         'Auth error',
@@ -92,5 +114,33 @@ export class jwtGuard implements CanActivate {
       );
       throw new AppError(GatewayErrorCode.INVALID_TOKEN, 'Invalid token');
     }
+
+    const blockStatus = await this.checkBlockStatus(
+      String(payload.sub),
+      typeof payload.jti === 'string' ? payload.jti : undefined,
+    );
+
+    if (blockStatus === 'BANNED') {
+      throw new AppError(
+        GatewayErrorCode.USER_BANNED,
+        'The account has been banned',
+      );
+    }
+
+    if (blockStatus === 'REVOKED') {
+      throw new AppError(
+        GatewayErrorCode.INVALID_TOKEN,
+        'Token has been revoked',
+      );
+    }
+
+    // save user info into req
+    req.user = {
+      id: String(payload.sub),
+      roles: (payload['roles'] as string[]) ?? [],
+      permissions: (payload['permissions'] as string[]) ?? [],
+    };
+
+    return true;
   }
 }

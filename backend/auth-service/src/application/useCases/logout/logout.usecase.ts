@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { err, ok, Result } from 'neverthrow';
+import { ok, Result } from 'neverthrow';
 import { AppError } from '@packages/pattern';
 import {
   type IRefreshTokenRepository,

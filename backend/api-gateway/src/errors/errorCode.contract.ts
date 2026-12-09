@@ -9,6 +9,7 @@ export const ErrorCode = {
   GATEWAY_TIMEOUT: 'GATEWAY_TIMEOUT',
   SERVICE_UNAVAILABLE: 'SERVICE_UNAVAILABLE',
   INVALID_TOKEN: 'INVALID_TOKEN',
+  USER_BANNED: 'USER_BANNED',
   UNAUTHORIZED: 'UNAUTHORIZED',
   FORBIDDEN: 'FORBIDDEN',
   INTERNAL_SERVER_ERROR: 'INTERNAL_SERVER_ERROR',
@@ -70,6 +71,12 @@ export const ERROR_DEFINITIONS: Record<
     status: HttpStatus.UNAUTHORIZED,
     message: 'Invalid or expired token',
     description: 'The authentication token provided is invalid or has expired',
+  },
+  USER_BANNED: {
+    code: ErrorCode.USER_BANNED,
+    status: HttpStatus.FORBIDDEN,
+    message: 'Account has been banned',
+    description: 'The user account has been locked or banned',
   },
   UNAUTHORIZED: {
     code: ErrorCode.UNAUTHORIZED,

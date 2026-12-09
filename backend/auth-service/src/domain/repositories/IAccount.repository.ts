@@ -5,6 +5,11 @@ import { Password } from '../value-objects/password.vo';
 
 export const ACCOUNT_REPOSITORY_TOKEN = 'IAccountRepository';
 
+export interface GetAccounts {
+  items: Account[];
+  total: number;
+}
+
 export interface IAccountRepository {
   findById(id: AccountId): Promise<Account | null>;
   findByEmail(email: string): Promise<Account | null>;
@@ -18,4 +23,11 @@ export interface IAccountRepository {
   deleteAccount(accountId: AccountId): Promise<void>;
 
   updateAccount(account: Account): Promise<void>;
+
+  getBanAccountList(
+    page: number,
+    limit: number,
+    status: 'LOCKED' | 'EMAIL_UNVERIFIED' | 'VERIFIED',
+    sort: 'newest' | 'oldest',
+  ): Promise<GetAccounts>;
 }

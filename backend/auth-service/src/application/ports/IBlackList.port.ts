@@ -6,4 +6,6 @@ export interface IBlacklist {
     accessToken: string,
     ttlInSeconds: number,
   ): Promise<void>;
+
+  insertBanAccount(accountId: string): Promise<void>;
 }

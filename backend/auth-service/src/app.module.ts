@@ -61,6 +61,8 @@ import { OutboxPublisher } from '@infrastructure/schedulers/outbox-relay.schedul
 import { UpdateAccountUseCase } from '@application/useCases/account/updateAccount.usecase';
 import { AssignRoleUseCase } from '@application/useCases/role/assignRole.usecase';
 import { AccountController } from '@presentation/controllers/account.controller';
+import { BanAccountUseCase } from '@application/useCases/account/banAccount.usecase';
+import { GetAccountUseCase } from '@application/useCases/account/getAccounts.usecase';
 @Module({
   imports: [
     ClsModule,
@@ -162,6 +164,8 @@ import { AccountController } from '@presentation/controllers/account.controller'
     OutboxPublisher,
     UpdateAccountUseCase,
     AssignRoleUseCase,
+    BanAccountUseCase,
+    GetAccountUseCase,
   ],
 })
 export class AppModule implements NestModule {

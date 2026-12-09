@@ -72,6 +72,10 @@ docker compose -f docker-compose.db.yml up -d
 pnpm --filter auth-service exec prisma migrate dev
 pnpm --filter auth-service exec prisma generate
 
+# Khởi tạo permissions, roles và tài khoản admin (cần cấu hình ADMIN_EMAIL,
+# ADMIN_USERNAME, ADMIN_PASSWORD trong môi trường; không commit mật khẩu)
+pnpm --filter auth-service exec prisma db seed
+
 # Chạy dev / build / xuất OpenAPI
 pnpm --filter auth-service run start:dev
 pnpm --filter auth-service run build
@@ -79,3 +83,7 @@ pnpm --filter auth-service run openapi
 ```
 
 - **Swagger UI:** `http://localhost:3001/api`
+
+Seed yêu cầu `ADMIN_EMAIL`, `ADMIN_USERNAME` và `ADMIN_PASSWORD`. Mật khẩu phải
+đáp ứng cùng chính sách như đăng ký tài khoản. Nếu email đã tồn tại, seed chỉ
+gán thêm role `ADMIN`, không thay đổi username hoặc mật khẩu hiện tại.

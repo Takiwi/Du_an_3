@@ -9,4 +9,5 @@ include:
   - ./backend/search-service/docker/docker-compose.elasticsearch.yml
   - ./docker/docker-compose.rabbitmq.yml
   - ./backend/stream-service/docker/docker-compose.stream-service.yml
-  - ./backend/api-gateway/docker/docker-compose.redis.yml
+  # api-gateway dùng chung redis_auth (port 6379) với auth-service để check ban/blacklist
+  # - ./backend/api-gateway/docker/docker-compose.redis.yml

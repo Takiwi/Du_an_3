@@ -63,4 +63,5 @@ tsconfig.tsbuildinfo
 # seed data for PostgreSQL
 tsconfig.seed.json
 seed.ts
+!prisma/seed.ts
 dist-seed/
