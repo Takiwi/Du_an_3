@@ -43,20 +43,9 @@ import {
   useFranchiseControllerDelete,
   useFranchiseControllerUpdate,
 } from '@/generated/anime/franchise/franchise';
-import {
-  getRoleControllerRoleListQueryKey,
-  useRoleControllerCreate,
-  useRoleControllerDelete,
-  useRoleControllerRoleList,
-  useRoleControllerUpdate,
-} from '@/generated/auth/role/role';
-import {
-  getPermissionControllerGetPermissionListQueryKey,
-  usePermissionControllerCreate,
-  usePermissionControllerDelete,
-  usePermissionControllerGetPermissionList,
-  usePermissionControllerUpdate,
-} from '@/generated/auth/permission/permission';
+import { useRoleControllerRoleList } from '@/generated/auth/role/role';
+import { usePermissionControllerGetPermissionList } from '@/generated/auth/permission/permission';
+import { useAccountControllerUpdateRoleAccount } from '@/generated/auth/account/account';
 import { useS3ControllerUploadUrl } from '@/generated/media/files/files';
 import type {
   CreateAnimeDtoDescription,
@@ -70,10 +59,6 @@ import type {
   UpdateCategoryDtoDescription,
   UpdateFranchiseDtoDescription,
 } from '@/generated/anime/model';
-import type {
-  CreateRoleDtoMaxMembers,
-  UpdateRoleDtoMaxMembers,
-} from '@/generated/auth/model';
 import {
   AdminAnimeItem,
   AdminCategoryItem,
@@ -229,7 +214,7 @@ export function useAdminDashboard() {
     return raw.map((r: any) => ({
       id: String(r.id),
       name: String(r.name),
-      maxMembers: typeof r.max_members === 'number' ? r.max_members : null,
+      permissions: Array.isArray(r.permissions) ? r.permissions.map(String) : [],
     }));
   }, [rolesRes]);
 
@@ -747,147 +732,24 @@ export function useAdminDashboard() {
     deleteFranchiseMutate({ id });
   };
 
-  // 7. RBAC Roles & Permissions CRUD
-  const { mutateAsync: createRoleMutate } = useRoleControllerCreate({
-    mutation: {
-      onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: getRoleControllerRoleListQueryKey() });
-      },
-    },
-  });
+  // 7. RBAC: Roles/Permissions (seed/migrate) + Assign Multiple Roles to Account
+  const { mutateAsync: updateAccountRoleMutate, isPending: isAssigningRole } =
+    useAccountControllerUpdateRoleAccount();
 
-  const { mutateAsync: updateRoleMutate } = useRoleControllerUpdate({
-    mutation: {
-      onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: getRoleControllerRoleListQueryKey() });
-      },
-    },
-  });
-
-  const { mutate: deleteRoleMutate } = useRoleControllerDelete({
-    mutation: {
-      onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: getRoleControllerRoleListQueryKey() });
-        notify.info('Đã xóa Role.');
-      },
-      onError: (err) => notify.error(parseApiError(err, 'Không thể xóa Role.')),
-    },
-  });
-
-  const { mutateAsync: createPermissionMutate } = usePermissionControllerCreate({
-    mutation: {
-      onSuccess: () => {
-        queryClient.invalidateQueries({
-          queryKey: getPermissionControllerGetPermissionListQueryKey(),
-        });
-      },
-    },
-  });
-
-  const { mutateAsync: updatePermissionMutate } = usePermissionControllerUpdate({
-    mutation: {
-      onSuccess: () => {
-        queryClient.invalidateQueries({
-          queryKey: getPermissionControllerGetPermissionListQueryKey(),
-        });
-      },
-    },
-  });
-
-  const { mutate: deletePermissionMutate } = usePermissionControllerDelete({
-    mutation: {
-      onSuccess: () => {
-        queryClient.invalidateQueries({
-          queryKey: getPermissionControllerGetPermissionListQueryKey(),
-        });
-        notify.info('Đã xóa Permission.');
-      },
-      onError: (err) => notify.error(parseApiError(err, 'Không thể xóa Permission.')),
-    },
-  });
-
-  const handleCreateRole = async (name: string, maxMembers: number | null) => {
+  const handleAssignUserRole = async (userId: string, roleIds: string[]) => {
+    const trimmedUserId = userId.trim();
+    if (!trimmedUserId || roleIds.length === 0) return false;
     try {
-      await createRoleMutate({
-        data: {
-          name: name.trim().toUpperCase(),
-          max_members: maxMembers as unknown as CreateRoleDtoMaxMembers,
-        },
+      await updateAccountRoleMutate({
+        id: trimmedUserId,
+        data: { roleIds },
       });
-      notify.success(`Đã tạo Role "${name.toUpperCase()}"!`);
+      notify.success('Đã cập nhật danh sách vai trò cho tài khoản!');
       return true;
     } catch (err) {
-      notify.error(parseApiError(err, 'Không thể tạo Role.'));
+      notify.error(parseApiError(err, 'Không thể gán vai trò cho tài khoản.'));
       return false;
     }
-  };
-
-  const handleUpdateRole = async (
-    id: string,
-    name: string,
-    maxMembers: number | null,
-    permissionIds: string[]
-  ) => {
-    try {
-      await updateRoleMutate({
-        id,
-        data: {
-          name: name.trim().toUpperCase(),
-          max_members: maxMembers as unknown as UpdateRoleDtoMaxMembers,
-          permission: permissionIds,
-        },
-      });
-      notify.success(`Đã cập nhật Role "${name.toUpperCase()}"!`);
-      return true;
-    } catch (err) {
-      notify.error(parseApiError(err, 'Không thể cập nhật Role.'));
-      return false;
-    }
-  };
-
-  const handleDeleteRole = (id: string) => {
-    deleteRoleMutate({ id });
-  };
-
-  const handleCreatePermission = async (action: string, resource: string) => {
-    try {
-      await createPermissionMutate({
-        data: {
-          action: action.trim().toUpperCase(),
-          resource: resource.trim().toUpperCase(),
-        },
-      });
-      notify.success(`Đã tạo Permission "${resource}:${action}"!`);
-      return true;
-    } catch (err) {
-      notify.error(parseApiError(err, 'Không thể tạo Permission.'));
-      return false;
-    }
-  };
-
-  const handleUpdatePermission = async (
-    id: string,
-    action: string,
-    resource: string
-  ) => {
-    try {
-      await updatePermissionMutate({
-        id,
-        data: {
-          action: action.trim().toUpperCase(),
-          resource: resource.trim().toUpperCase(),
-        },
-      });
-      notify.success('Đã cập nhật Permission!');
-      return true;
-    } catch (err) {
-      notify.error(parseApiError(err, 'Không thể cập nhật Permission.'));
-      return false;
-    }
-  };
-
-  const handleDeletePermission = (id: string) => {
-    deletePermissionMutate({ id });
   };
 
   // 8. API Gateway Health Check
@@ -993,12 +855,8 @@ export function useAdminDashboard() {
     permissions,
     isLoadingRbac: isLoadingRoles || isLoadingPermissions,
     rbacError: rolesError || permissionsError ? parseApiError(rolesError || permissionsError) : null,
-    handleCreateRole,
-    handleUpdateRole,
-    handleDeleteRole,
-    handleCreatePermission,
-    handleUpdatePermission,
-    handleDeletePermission,
+    isAssigningRole,
+    handleAssignUserRole,
     // System Health
     gatewayHealth,
     isCheckingHealth,

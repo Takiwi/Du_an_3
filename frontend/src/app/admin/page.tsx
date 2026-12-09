@@ -73,12 +73,8 @@ export default function AdminDashboardPage() {
     permissions,
     isLoadingRbac,
     rbacError,
-    handleCreateRole,
-    handleUpdateRole,
-    handleDeleteRole,
-    handleCreatePermission,
-    handleUpdatePermission,
-    handleDeletePermission,
+    isAssigningRole,
+    handleAssignUserRole,
     // System Health
     gatewayHealth,
     isCheckingHealth,
@@ -219,12 +215,8 @@ export default function AdminDashboardPage() {
               permissions={permissions}
               isLoading={isLoadingRbac}
               error={rbacError}
-              onCreateRole={handleCreateRole}
-              onUpdateRole={handleUpdateRole}
-              onDeleteRole={handleDeleteRole}
-              onCreatePermission={handleCreatePermission}
-              onUpdatePermission={handleUpdatePermission}
-              onDeletePermission={handleDeletePermission}
+              isAssigningRole={isAssigningRole}
+              onAssignRole={handleAssignUserRole}
             />
           )}
 

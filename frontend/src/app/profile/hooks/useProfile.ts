@@ -20,7 +20,7 @@ import {
   useWatchHistoryControllerDeleteAllHistory,
   useWatchHistoryControllerGetWatchHistory,
 } from '@/generated/user/watch-history/watch-history';
-import { useAuthenticationControllerChangePassword } from '@/generated/auth/authentication/authentication';
+import { useAccountControllerChangePassword } from '@/generated/auth/account/account';
 import { formatTimeAgo, resolveMediaUrl } from '@/libs/utils/anime-mapper.util';
 import { parseApiError } from '@/libs/utils/api-error.util';
 import {
@@ -164,7 +164,7 @@ export function useProfile() {
   });
 
   const { mutateAsync: changePasswordMutate } =
-    useAuthenticationControllerChangePassword();
+    useAccountControllerChangePassword();
 
   const { mutate: deleteBookmarkMutate } = useBookmarkControllerDelete({
     mutation: {
@@ -244,7 +244,6 @@ export function useProfile() {
     }
     try {
       await changePasswordMutate({
-        id: profile.id,
         data: { newPassword: input.newPassword },
       });
       enqueueSnackbar('Đổi mật khẩu thành công!', { variant: 'success' });

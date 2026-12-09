@@ -65,7 +65,7 @@ export interface AdminFranchiseItem {
 export interface AdminRoleItem {
   id: string;
   name: string;
-  maxMembers: number | null;
+  permissions: string[];
 }
 
 export interface AdminPermissionItem {

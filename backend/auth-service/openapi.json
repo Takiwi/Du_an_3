@@ -639,25 +639,17 @@
         ]
       }
     },
-    "/api/v1/auth/change-password/{id}": {
+    "/api/v1/account/update": {
       "patch": {
-        "operationId": "AuthenticationController_changePassword",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
+        "description": "Cho phép người dùng đang đăng nhập cập nhật thông tin tài khoản",
+        "operationId": "AccountController_updateAccount",
+        "parameters": [],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ChangePasswordDto"
+                "$ref": "#/components/schemas/UpdateAccountDto"
               }
             }
           }
@@ -679,7 +671,7 @@
                         },
                         "message": {
                           "type": "string",
-                          "example": "Change password successfully"
+                          "example": "Update account successfully"
                         }
                       }
                     }
@@ -689,7 +681,7 @@
             }
           },
           "400": {
-            "description": "The user identifier has an invalid UUID format\n\nUser not found\n\nThe password cannot be empty\n\nThe password does not meet the required format\n\nThe new password must differ from the current password",
+            "description": "The user identifier has an invalid UUID format\n\nUser already exists\n\nThe username must be between 3 and 30 characters long\n\nThe username contains invalid characters\n\nThe username is reserved\n\nValidation failed",
             "content": {
               "application/json": {
                 "schema": {
@@ -705,11 +697,56 @@
                     },
                     "code": {
                       "type": "string",
-                      "example": "SAME_CURRENT_PASSWORD"
+                      "example": "VALIDATION_ERROR"
                     },
                     "message": {
                       "type": "string",
-                      "example": "Password was not changed"
+                      "example": "Information verification false"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ValidationDetailDto"
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta",
+                    "details"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "User ID or required headers are missing from request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "HEADER_MISSING"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Authentication header missing"
                     },
                     "meta": {
                       "$ref": "#/components/schemas/MetaDto"
@@ -726,8 +763,8 @@
               }
             }
           },
-          "401": {
-            "description": "Invalid or expired token",
+          "404": {
+            "description": "Account does not exist",
             "content": {
               "application/json": {
                 "schema": {
@@ -743,11 +780,11 @@
                     },
                     "code": {
                       "type": "string",
-                      "example": "VALIDATION_TOKEN_FALSE"
+                      "example": "ACCOUNT_NOT_FOUND"
                     },
                     "message": {
                       "type": "string",
-                      "example": "Validation false"
+                      "example": "Account not found"
                     },
                     "meta": {
                       "$ref": "#/components/schemas/MetaDto"
@@ -803,43 +840,196 @@
             }
           }
         },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cập nhật thông tin tài khoản hiện tại",
         "tags": [
-          "Authentication"
+          "Account"
         ]
       }
     },
-    "/api/v1/roles/create": {
-      "post": {
-        "operationId": "RoleController_create",
+    "/api/v1/account/change-password": {
+      "patch": {
+        "description": "Đổi mật khẩu cho tài khoản đang đăng nhập",
+        "operationId": "AccountController_changePassword",
         "parameters": [],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateRoleDto"
+                "$ref": "#/components/schemas/ChangePasswordDto"
               }
             }
           }
         },
         "responses": {
-          "201": {
-            "description": ""
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "type": "object",
+                          "nullable": true,
+                          "example": null
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "Change password successfully"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The user identifier has an invalid UUID format\n\nUser not found\n\nThe password cannot be empty\n\nThe password does not meet the required format\n\nThe new password must differ from the current password",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "SAME_CURRENT_PASSWORD"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Password was not changed"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or expired token\n\nUser ID or required headers are missing from request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "HEADER_MISSING"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Authentication header missing"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "INTERNAL_SERVER_ERROR"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
+            }
           }
         },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Đổi mật khẩu tài khoản hiện tại",
         "tags": [
-          "Role"
+          "Account"
         ]
       }
     },
-    "/api/v1/roles/update/{id}": {
+    "/api/v1/account/update-role/{id}": {
       "patch": {
-        "operationId": "RoleController_update",
+        "description": "Admin gán một hoặc nhiều vai trò (Roles) hiện có trong hệ thống cho một tài khoản theo UUID",
+        "operationId": "AccountController_updateRoleAccount",
         "parameters": [
           {
             "name": "id",
             "required": true,
             "in": "path",
+            "description": "UUID của tài khoản cần gán roles",
             "schema": {
               "type": "string"
             }
@@ -850,147 +1040,335 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateRoleDto"
+                "$ref": "#/components/schemas/AssignRoleDto"
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "Role"
-        ]
-      }
-    },
-    "/api/v1/roles/delete/{id}": {
-      "delete": {
-        "operationId": "RoleController_delete",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "type": "object",
+                          "nullable": true,
+                          "example": null
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "Assign role to account successfully"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The user identifier has an invalid UUID format\n\nValidation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "VALIDATION_ERROR"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Information verification false"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ValidationDetailDto"
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta",
+                    "details"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account does not exist\n\nRole does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "ROLE_NOT_FOUND"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Role not found"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "INTERNAL_SERVER_ERROR"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
             }
           }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
         },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Gán vai trò cho tài khoản (ADMIN)",
         "tags": [
-          "Role"
+          "Account"
         ]
       }
     },
     "/api/v1/roles": {
       "get": {
+        "description": "Trả về danh sách các vai trò (Roles) được cấu hình qua seed/migration kèm danh sách permission ID (ADMIN)",
         "operationId": "RoleController_roleList",
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/RoleResponseDto"
+                          }
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "Get role list successfully"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "INTERNAL_SERVER_ERROR"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
+            }
           }
         },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Lấy danh sách vai trò (Roles)",
         "tags": [
           "Role"
         ]
       }
     },
-    "/api/v1/permissions/create": {
-      "post": {
-        "operationId": "PermissionController_create",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreatePermissionDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "Permission"
-        ]
-      }
-    },
-    "/api/v1/permissions/delete/{id}": {
-      "delete": {
-        "operationId": "PermissionController_delete",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "Permission"
-        ]
-      }
-    },
-    "/api/v1/permissions/update/{id}": {
-      "patch": {
-        "operationId": "PermissionController_update",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdatePermissionDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "Permission"
-        ]
-      }
-    },
     "/api/v1/permissions": {
       "get": {
+        "description": "Trả về toàn bộ danh sách quyền (Permissions) được cấu hình qua seed/migration trong hệ thống (ADMIN)",
         "operationId": "PermissionController_getPermissionList",
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/PermissionResponseDto"
+                          }
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "Get permission list successfully"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "isOperational": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "INTERNAL_SERVER_ERROR"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetaDto"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "isOperational",
+                    "code",
+                    "message",
+                    "meta"
+                  ]
+                }
+              }
+            }
           }
         },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Lấy danh sách quyền (Permissions)",
         "tags": [
           "Permission"
         ]
@@ -1190,6 +1568,41 @@
           "password"
         ]
       },
+      "UpdateAccountDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "example@gmail.com"
+          },
+          "username": {
+            "type": "string",
+            "example": "tanhoang",
+            "minLength": 3,
+            "maxLength": 30
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "example": "AnimeWaifu@2026",
+            "description": "Password must be 8-64 characters, containing at least one uppercase letter, one lowercase letter, one digit, and one special character (@$!%*?&).",
+            "writeOnly": true,
+            "minLength": 8,
+            "maxLength": 64
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "LOCKED",
+              "EMAIL_UNVERIFIED",
+              "VERIFIED"
+            ],
+            "example": "VERIFIED",
+            "description": "Trạng thái tài khoản"
+          }
+        }
+      },
       "ChangePasswordDto": {
         "type": "object",
         "properties": {
@@ -1207,39 +1620,45 @@
           "newPassword"
         ]
       },
-      "CreateRoleDto": {
+      "AssignRoleDto": {
         "type": "object",
         "properties": {
-          "name": {
-            "type": "string",
-            "example": "USER"
-          },
-          "max_members": {
-            "type": "object",
-            "example": "10"
+          "roleIds": {
+            "example": [
+              "123e4567-e89b-12d3-a456-426614174000"
+            ],
+            "description": "Danh sách UUID các Role muốn gán cho tài khoản",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         },
         "required": [
-          "name",
-          "max_members"
+          "roleIds"
         ]
       },
-      "UpdateRoleDto": {
+      "RoleResponseDto": {
         "type": "object",
         "properties": {
+          "id": {
+            "type": "string",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
           "name": {
             "type": "string",
-            "example": "USER"
+            "example": "ADMIN",
+            "enum": [
+              "ADMIN",
+              "USER"
+            ]
           },
-          "max_members": {
-            "type": "object",
-            "example": "10"
-          },
-          "permission": {
+          "permissions": {
             "example": [
-              "nestjs",
-              "typescript"
+              "123e4567-e89b-12d3-a456-426614174001"
             ],
+            "description": "Danh sách UUID của các permission thuộc role",
             "type": "array",
             "items": {
               "type": "string"
@@ -1247,38 +1666,42 @@
           }
         },
         "required": [
-          "permission"
+          "id",
+          "name",
+          "permissions"
         ]
       },
-      "CreatePermissionDto": {
+      "PermissionResponseDto": {
         "type": "object",
         "properties": {
+          "id": {
+            "type": "string",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
           "action": {
             "type": "string",
+            "enum": [
+              "READ",
+              "WRITE",
+              "APPROVE"
+            ],
             "example": "READ"
           },
           "resource": {
             "type": "string",
-            "example": "USER_DATA"
+            "enum": [
+              "USER_DATA",
+              "ANIME_DATA",
+              "STREAM_DATA"
+            ],
+            "example": "ANIME_DATA"
           }
         },
         "required": [
+          "id",
           "action",
           "resource"
         ]
-      },
-      "UpdatePermissionDto": {
-        "type": "object",
-        "properties": {
-          "action": {
-            "type": "string",
-            "example": "READ"
-          },
-          "resource": {
-            "type": "string",
-            "example": "USER_DATA"
-          }
-        }
       }
     }
   }

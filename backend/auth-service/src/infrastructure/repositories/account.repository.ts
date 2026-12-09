@@ -22,6 +22,7 @@ export class AccountRepository implements IAccountRepository {
         password: account.getPassword().toString(),
         status: account.getStatus().currentStatus(),
         account_role: {
+          deleteMany: {},
           create: account.getRoleIds().map((id) => ({
             role: { connect: { id: id.toString() } },
           })),

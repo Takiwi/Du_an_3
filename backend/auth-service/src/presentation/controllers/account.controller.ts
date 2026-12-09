@@ -1,19 +1,34 @@
 import { UpdateAccountUseCase } from '@application/useCases/account/updateAccount.usecase';
 import { ChangePasswordUseCase } from '@application/useCases/changePassword/changePassword.usecase';
-import { Body, Controller, Patch, UseGuards } from '@nestjs/common';
-import { ApiSuccessResponse, ApplyApiErrorsResponse } from '@packages/api-docs';
+import { AssignRoleUseCase } from '@application/useCases/role/assignRole.usecase';
+import { Body, Controller, Param, Patch, UseGuards } from '@nestjs/common';
 import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiParam,
+  ApiTags,
+} from '@nestjs/swagger';
+import {
+  ApiCommonErrors,
+  ApiSuccessResponse,
+  ApplyApiErrorsResponse,
+} from '@packages/api-docs';
+import {
+  Permissions,
   RoleAndPermissionGuard,
   Roles,
-  Permissions,
 } from '@packages/authorization';
 import { AppError } from '@packages/pattern';
 import { ClsService } from '@packages/request-context';
 import { ERROR_DEFINITIONS } from '@presentation/configs/error.config';
+import { AssignRoleDto } from '@presentation/dto/requests/assignRole.dto';
 import { ChangePasswordDto } from '@presentation/dto/requests/changePassword.dto';
 import { UpdateAccountDto } from '@presentation/dto/requests/updateAccount.dto';
 import { AuthResponseDto } from '@presentation/dto/responses/authResponse.dto';
 
+@ApiTags('Account')
+@ApiBearerAuth()
+@ApiCommonErrors()
 @UseGuards(RoleAndPermissionGuard)
 @Controller('account')
 export class AccountController {
@@ -21,8 +36,29 @@ export class AccountController {
     private readonly clsService: ClsService,
     private readonly changePasswordUseCase: ChangePasswordUseCase,
     private readonly updateAccountUseCase: UpdateAccountUseCase,
+    private readonly assignRoleUseCase: AssignRoleUseCase,
   ) {}
 
+  @ApiOperation({
+    summary: 'Cập nhật thông tin tài khoản hiện tại',
+    description: 'Cho phép người dùng đang đăng nhập cập nhật thông tin tài khoản',
+  })
+  @ApiSuccessResponse({
+    status: 200,
+    model: AuthResponseDto,
+    message: 'Update account successfully',
+  })
+  @ApplyApiErrorsResponse(ERROR_DEFINITIONS, [
+    'INVALID_UUID',
+    'ACCOUNT_NOT_FOUND',
+    'USERNAME_ALREADY_EXISTS',
+    'USERNAME_INVALID_LENGTH',
+    'USERNAME_INVALID_CHARS',
+    'USERNAME_RESERVED',
+    'HEADER_MISSING',
+    'VALIDATION_ERROR',
+  ])
+  @Roles('ADMIN', 'USER')
   @Patch('update')
   async updateAccount(@Body() updateAccount: UpdateAccountDto) {
     const userId = this.clsService.get('userId');
@@ -38,12 +74,19 @@ export class AccountController {
 
     if (result.isErr()) throw result.error;
 
-    return result.value;
+    return {
+      id: result.value.getId().toString(),
+      email: result.value.getEmail(),
+      status: result.value.getStatus().toString(),
+    };
   }
 
+  @ApiOperation({
+    summary: 'Đổi mật khẩu tài khoản hiện tại',
+    description: 'Đổi mật khẩu cho tài khoản đang đăng nhập',
+  })
   @ApiSuccessResponse({
     status: 200,
-    model: AuthResponseDto,
     message: 'Change password successfully',
   })
   @ApplyApiErrorsResponse(ERROR_DEFINITIONS, [
@@ -68,6 +111,36 @@ export class AccountController {
     const result = await this.changePasswordUseCase.execute(
       userId,
       changePasswordDto.newPassword,
+    );
+
+    if (result.isErr()) throw result.error;
+  }
+
+  @ApiOperation({
+    summary: 'Gán vai trò cho tài khoản (ADMIN)',
+    description:
+      'Admin gán một hoặc nhiều vai trò (Roles) hiện có trong hệ thống cho một tài khoản theo UUID',
+  })
+  @ApiParam({ name: 'id', description: 'UUID của tài khoản cần gán roles' })
+  @ApiSuccessResponse({
+    status: 200,
+    message: 'Assign role to account successfully',
+  })
+  @ApplyApiErrorsResponse(ERROR_DEFINITIONS, [
+    'INVALID_UUID',
+    'ACCOUNT_NOT_FOUND',
+    'ROLE_NOT_FOUND',
+    'VALIDATION_ERROR',
+  ])
+  @Roles('ADMIN')
+  @Patch('update-role/:id')
+  async updateRoleAccount(
+    @Param('id') userId: string,
+    @Body() assignRoleDto: AssignRoleDto,
+  ) {
+    const result = await this.assignRoleUseCase.execute(
+      userId,
+      assignRoleDto.roleIds,
     );
 
     if (result.isErr()) throw result.error;

@@ -41,18 +41,12 @@ import { PrismaTransaction } from '@infrastructure/services/prisma-transaction-c
 import { TRANSACTION_ROLLBACK_ERROR } from './application/ports/IUnitOfWork.port';
 import { ROLE_REPOSITORY_TOKEN } from '@domain/repositories/IRole.repository';
 import { RoleRepository } from '@infrastructure/repositories/role.repository';
-import { CreateRoleUseCase } from '@application/useCases/role/createRole.usecase';
 import { GetRoleList } from '@application/useCases/role/getRoleList.usecase';
-import { UpdateRoleInfoUseCase } from '@application/useCases/role/updateRole.usecase';
-import { DeleteRoleUseCase } from '@application/useCases/role/deleteRole.usecase';
 import { RoleController } from '@presentation/controllers/role.controller';
 import { PermissionController } from '@presentation/controllers/permission.controller';
 import { PERMISSION_REPOSITORY_TOKEN } from '@domain/repositories/IPermission.repository';
 import { PermissionRepository } from '@infrastructure/repositories/permission.repository';
-import { UpdatePermissionUseCase } from '@application/useCases/permission/updatePermission.usecase';
-import { DeletePermissionUseCase } from '@application/useCases/permission/deletePermission.usecase';
 import { GetPermissionListUseCase } from '@application/useCases/permission/getPermissionList.usecase';
-import { CreatePermissionUseCase } from '@application/useCases/permission/createPermission.usecase';
 import { DeleteAccountUseCase } from '@application/useCases/account/deleteAccount.usecase';
 import { PrismaExceptionFilter } from '@presentation/filters/prismaException.filter';
 import rabbitMQConfig from './config/rabbitMQ.config';
@@ -65,6 +59,8 @@ import { EventMapper } from '@infrastructure/mappers/eventMapper.mapper';
 import { EventMessage } from '@infrastructure/messaging/event.message';
 import { OutboxPublisher } from '@infrastructure/schedulers/outbox-relay.scheduler';
 import { UpdateAccountUseCase } from '@application/useCases/account/updateAccount.usecase';
+import { AssignRoleUseCase } from '@application/useCases/role/assignRole.usecase';
+import { AccountController } from '@presentation/controllers/account.controller';
 @Module({
   imports: [
     ClsModule,
@@ -94,6 +90,7 @@ import { UpdateAccountUseCase } from '@application/useCases/account/updateAccoun
   ],
   controllers: [
     AuthenticationController,
+    AccountController,
     RoleController,
     PermissionController,
     JwksController,
@@ -158,18 +155,13 @@ import { UpdateAccountUseCase } from '@application/useCases/account/updateAccoun
     RefreshTokenUseCase,
     RegisterUseCase,
     ChangePasswordUseCase,
-    CreateRoleUseCase,
     GetRoleList,
-    UpdateRoleInfoUseCase,
-    DeleteRoleUseCase,
-    CreatePermissionUseCase,
-    UpdatePermissionUseCase,
-    DeletePermissionUseCase,
     GetPermissionListUseCase,
     DeleteAccountUseCase,
     EventMessage,
     OutboxPublisher,
     UpdateAccountUseCase,
+    AssignRoleUseCase,
   ],
 })
 export class AppModule implements NestModule {

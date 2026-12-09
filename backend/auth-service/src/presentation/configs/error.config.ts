@@ -15,6 +15,8 @@ export const ErrorCode = {
 
   // Application errors
   USER_NOT_FOUND: 'USER_NOT_FOUND',
+  ACCOUNT_NOT_FOUND: 'ACCOUNT_NOT_FOUND',
+  ROLE_NOT_FOUND: 'ROLE_NOT_FOUND',
   EMAIL_ALREADY_EXISTS: 'EMAIL_ALREADY_EXISTS',
   EMAIL_NOT_FOUND: 'EMAIL_NOT_FOUND',
   PASSWORD_DO_NOT_MATCH: 'PASSWORD_DO_NOT_MATCH',
@@ -140,6 +142,18 @@ export const ERROR_DEFINITIONS: Record<
     status: HttpStatus.BAD_REQUEST,
     message: 'User has not registered an account',
     description: 'User not found',
+  },
+  ACCOUNT_NOT_FOUND: {
+    code: ErrorCode.ACCOUNT_NOT_FOUND,
+    status: HttpStatus.NOT_FOUND,
+    message: 'Account not found',
+    description: 'Account does not exist',
+  },
+  ROLE_NOT_FOUND: {
+    code: ErrorCode.ROLE_NOT_FOUND,
+    status: HttpStatus.NOT_FOUND,
+    message: 'Role not found',
+    description: 'Role does not exist',
   },
   EMAIL_NOT_FOUND: {
     code: ErrorCode.EMAIL_NOT_FOUND,

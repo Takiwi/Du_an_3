@@ -8,8 +8,9 @@ export const SERVICES = {
 };
 
 export const ROUTE_MAP: Record<string, string> = {
-  // Auth Service sở hữu 4 prefix:
+  // Auth Service sở hữu 5 prefix:
   auth: SERVICES.AUTH,
+  account: SERVICES.AUTH,
   roles: SERVICES.AUTH,
   permissions: SERVICES.AUTH,
   '.well-known': SERVICES.AUTH,

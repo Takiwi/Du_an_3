@@ -101,21 +101,37 @@ export class Account {
     );
   }
 
-  update(props: AccountUpdateInput) {
-    const roleIds = props.roleIds ?? this.roleIds.map((id) => id.toString());
+  update(props: AccountUpdateInput): Result<Account, AppError> {
+    const usernameResult = props.username
+      ? Username.create(props.username)
+      : ok(this.username);
+    if (usernameResult.isErr()) return err(usernameResult.error);
 
-    const newAccount = Account.create({
-      id: this.id.toString(),
-      email: this.email,
-      username: props.username ?? this.username.toString(),
-      password: props.password ?? this.password.toString(),
-      status: props.status ?? this.status.toString(),
-      roleIds,
-    });
+    const statusResult = props.status
+      ? AccountStatus.create(props.status)
+      : ok(this.status);
+    if (statusResult.isErr()) return err(statusResult.error);
 
-    if (newAccount.isErr()) return err(newAccount.error);
+    const passwordResult = props.password
+      ? Password.create(props.password)
+      : ok(this.password);
+    if (passwordResult.isErr()) return err(passwordResult.error);
 
-    return ok(newAccount.value);
+    const roleIdsResult = props.roleIds
+      ? Result.combine(props.roleIds.map((id) => RoleId.create(id)))
+      : ok(this.roleIds);
+    if (roleIdsResult.isErr()) return err(roleIdsResult.error);
+
+    return ok(
+      new Account(
+        this.id,
+        this.email,
+        usernameResult.value,
+        passwordResult.value,
+        statusResult.value,
+        roleIdsResult.value,
+      ),
+    );
   }
 
   getId(): AccountId {
