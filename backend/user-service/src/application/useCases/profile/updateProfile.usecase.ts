@@ -43,7 +43,7 @@ export class UpdateProfileUseCase {
     if (userUpdate.isErr()) return err(userUpdate.error);
 
     const updatedProfile = await this.unitOfWork.runInTransaction(() =>
-      this.userProfileRepository.updateUsernameById(userUpdate.value),
+      this.userProfileRepository.updateUserProfile(userUpdate.value),
     );
 
     return ok(updatedProfile);

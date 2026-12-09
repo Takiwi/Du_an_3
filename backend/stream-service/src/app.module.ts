@@ -17,6 +17,7 @@ import { FormatResponse } from '@presentation/interceptors/formatResponse.interc
 import { StreamExceptionFilter } from '@presentation/filters/streamExceptions.filter';
 import { FanoutMessaging } from '@infrastructure/messaging/fanout.messaging';
 import { StreamController } from '@presentation/controllers/stream.controller';
+import { HealthCheckController } from '@presentation/controllers/healthCheck.controller';
 import { CreateStreamUrlUseCase } from '@application/usecases/createStreamUrl.usecase';
 import { ClsModule, RequestIdMiddleware } from '@packages/request-context';
 import {} from '@packages/messaging';
@@ -40,7 +41,7 @@ import {} from '@packages/messaging';
     TranscodeVideoUseCase,
     CreateStreamUrlUseCase,
   ],
-  controllers: [RabbitMqController, StreamController],
+  controllers: [RabbitMqController, StreamController, HealthCheckController],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {

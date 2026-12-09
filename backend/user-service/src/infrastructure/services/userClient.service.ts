@@ -13,6 +13,14 @@ export class UserClient implements IUserClient {
   ) {}
 
   async findManyByIds(userIds: string[]): Promise<UserSnapshot[]> {
-    return await this.userProfileRepository.findManyByIds(userIds);
+    const profiles = await this.userProfileRepository.findManyByIds(userIds);
+
+    return profiles.map((profile) => ({
+      id: profile.getId().toString(),
+      displayName: profile.getUsername().toString(),
+      username: profile.getUsername().toString(),
+      avatar: profile.getAvatar(),
+      updateAt: profile.getUsername().getLastUsernameChangedAt(),
+    }));
   }
 }

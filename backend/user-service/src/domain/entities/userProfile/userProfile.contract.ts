@@ -4,11 +4,11 @@ export interface BaseUserProfile {
   email: string;
   lastUsernameChangedAt: Date | null;
   avatar: string | null;
+  bio: string | null;
 }
 
 export interface PureUserProfile extends BaseUserProfile {
   id: string;
-  status: string;
 }
 
 export type UpdateUserProfile = Partial<

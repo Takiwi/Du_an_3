@@ -7,8 +7,8 @@ export class UserProfileMapper {
       id: profile.getId().toString(),
       email: profile.getEmail(),
       username: profile.getUsername().toString(),
-      status: profile.getStatus().getUserStatus(),
       avatar: profile.getAvatar(),
+      bio: profile.getBio()?.getValue() ?? null,
     };
   }
 }

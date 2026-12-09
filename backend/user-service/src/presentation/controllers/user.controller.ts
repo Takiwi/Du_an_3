@@ -84,6 +84,9 @@ export class UserController {
     'USERNAME_RESERVED',
     'USERNAME_CHANGE_COOLDOWN',
     'USERNAME_ALREADY_EXISTS',
+    'INVALID_CONTENT',
+    'CONTENT_TOO_LONG',
+    'VALIDATION_ERROR',
   ])
   @Roles('ADMIN', 'USER')
   @Permissions('USER_DATA:WRITE')

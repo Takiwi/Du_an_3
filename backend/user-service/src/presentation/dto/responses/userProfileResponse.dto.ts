@@ -1,16 +1,11 @@
 import { IdDto } from '@packages/api-docs';
 import { CreateProfileDto } from '../requests/createProfile.dto';
 import { ApiProperty, IntersectionType } from '@nestjs/swagger';
-import { IsString } from 'class-validator';
 
 export class UserProfileResponseDto extends IntersectionType(
   IdDto,
   CreateProfileDto,
 ) {
-  @ApiProperty({ example: 'VERIFIED' })
-  @IsString({ message: 'This is must be an string' })
-  status: string;
-
   @ApiProperty({
     example: 'https://d31hqr84vlcjuz.cloudfront.net/avatars/user-1.jpg',
     nullable: true,
@@ -18,9 +13,16 @@ export class UserProfileResponseDto extends IntersectionType(
   })
   avatar: string | null;
 
-  constructor(status: string, avatar: string | null) {
+  @ApiProperty({
+    example: 'Yêu thích anime thể loại hành động & phiêu lưu',
+    nullable: true,
+    description: 'Giới thiệu bản thân của user',
+  })
+  bio: string | null;
+
+  constructor(avatar: string | null, bio: string | null) {
     super();
-    this.status = status;
     this.avatar = avatar;
+    this.bio = bio;
   }
 }

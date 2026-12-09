@@ -1,6 +1,10 @@
 import { Franchise } from '@domain/entities/franchise/franchise.entity';
-import { IFranchiseRepository } from '@domain/repositories/IFranchise.repository';
+import {
+  FranchiseListOutput,
+  IFranchiseRepository,
+} from '@domain/repositories/IFranchise.repository';
 import { FranchiseId } from '@domain/value-objects/franchiseId.vo';
+import { Prisma } from '@generated/prisma/client';
 import { PrismaService } from '@infrastructure/database/prisma.service';
 import { PrismaTransaction } from '@infrastructure/services/prisma-transaction-context.service';
 import { Injectable } from '@nestjs/common';
@@ -11,6 +15,40 @@ export class FranchiseRepository implements IFranchiseRepository {
     private readonly prisma: PrismaService,
     private readonly prismaTransaction: PrismaTransaction,
   ) {}
+
+  async getFranchise(
+    page: number,
+    limit: number,
+    sort: 'newest' | 'oldest',
+  ): Promise<FranchiseListOutput> {
+    const RESULT_SORT: Record<
+      'newest' | 'oldest',
+      Prisma.FranchiseOrderByWithRelationInput[]
+    > = {
+      newest: [{ createdAt: 'desc' }, { id: 'desc' }],
+      oldest: [{ createdAt: 'asc' }, { id: 'asc' }],
+    };
+
+    const [items, total] = await Promise.all([
+      this.client.franchise.findMany({
+        orderBy: RESULT_SORT[sort],
+        take: limit,
+        skip: (page - 1) * limit,
+        include: { animes: { select: { animeId: true } } },
+      }),
+      this.client.franchise.count(),
+    ]);
+
+    return {
+      items: items.map((item) =>
+        Franchise.reconstitute({
+          ...item,
+          anime: item.animes.map((anime) => anime.animeId),
+        }),
+      ),
+      total,
+    };
+  }
 
   async deleteFranchise(franchiseId: FranchiseId): Promise<void> {
     await this.client.franchise.delete({

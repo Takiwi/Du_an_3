@@ -1,8 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import {
-  IUserProfileRepository,
-  UserProfileSummary,
-} from '@domain/repositories/IUserProfile.repository';
+import { IUserProfileRepository } from '@domain/repositories/IUserProfile.repository';
 import { UserId } from '@domain/value-objects/userId.vo';
 import { PrismaService } from '../database/prisma.service';
 import { Username } from '@domain/value-objects/username.vo';
@@ -43,29 +40,16 @@ export class UserProfileRepository implements IUserProfileRepository {
     });
   }
 
-  async findManyByIds(ids: string[]): Promise<UserProfileSummary[]> {
+  async findManyByIds(ids: string[]): Promise<UserProfile[]> {
     if (ids.length === 0) return [];
 
     const users = await this.client.user.findMany({
       where: {
         id: { in: ids },
       },
-      select: {
-        id: true,
-        displayName: true,
-        username: true,
-        avatar: true,
-        updatedAt: true,
-      },
     });
 
-    return users.map((user) => ({
-      id: user.id,
-      displayName: user.displayName,
-      username: user.username,
-      avatar: user.avatar,
-      updateAt: user.updatedAt,
-    }));
+    return users.map((user) => UserProfile.reconstitute(user));
   }
 
   async findById(id: UserId): Promise<UserProfile | null> {
@@ -122,11 +106,29 @@ export class UserProfileRepository implements IUserProfileRepository {
         username: profile.getUsername().toString(),
         displayName: profile.getUsername().toString(),
         email: profile.getEmail(),
-        status: profile.getStatus().getUserStatus(),
         lastUsernameChangedAt: profile.getUsername().getLastUsernameChangedAt(),
         avatar: profile.getAvatar(),
+        bio: profile.getBio()?.getValue() ?? null,
       },
     });
+  }
+
+  async updateUserProfile(userProfile: UserProfile): Promise<UserProfile> {
+    const result = await this.client.user.update({
+      where: {
+        id: userProfile.getId().toString(),
+      },
+      data: {
+        username: userProfile.getUsername().toString(),
+        lastUsernameChangedAt: userProfile
+          .getUsername()
+          .getLastUsernameChangedAt(),
+        avatar: userProfile.getAvatar(),
+        bio: userProfile.getBio()?.getValue() ?? null,
+      },
+    });
+
+    return UserProfile.reconstitute(result);
   }
 
   private get client() {

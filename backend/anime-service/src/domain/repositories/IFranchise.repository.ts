@@ -3,6 +3,11 @@ import { FranchiseId } from '@domain/value-objects/franchiseId.vo';
 
 export const FRANCHISE_REPOSITORY = 'IFranchiseRepository';
 
+export type FranchiseListOutput = {
+  items: Franchise[];
+  total: number;
+};
+
 export interface IFranchiseRepository {
   findById(id: FranchiseId): Promise<Franchise | null>;
   findByName(name: string): Promise<Franchise | null>;
@@ -20,4 +25,10 @@ export interface IFranchiseRepository {
   ): Promise<void>;
 
   deleteFranchise(franchiseId: FranchiseId): Promise<void>;
+
+  getFranchise(
+    page: number,
+    limit: number,
+    sort: 'newest' | 'oldest',
+  ): Promise<FranchiseListOutput>;
 }

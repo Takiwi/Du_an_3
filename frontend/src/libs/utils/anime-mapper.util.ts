@@ -50,13 +50,15 @@ export function resolveMediaUrl(
   }
 
   const cdn = process.env.NEXT_PUBLIC_CLOUDFRONT_DOMAIN || DEFAULT_CLOUDFRONT_DOMAIN;
+  const variantFile = purpose === 'banner' ? 'large.webp' : 'medium.webp';
+
   if (str.startsWith('images/')) {
-    const normalized = str.endsWith('/') ? `${str}origin.jpg` : str;
+    const normalized = str.endsWith('/') ? `${str}${variantFile}` : str;
     return `https://${cdn}/${normalized}`;
   }
 
-  // Trường hợp backend trả AssetId (UUID)
-  return `https://${cdn}/images/${purpose}/${str}/origin.jpg`;
+  // Trường hợp backend trả AssetId (UUID) -> lấy biến thể .webp đã xử lý bởi media-service
+  return `https://${cdn}/images/${purpose}/${str}/${variantFile}`;
 }
 
 export function normalizeSeason(

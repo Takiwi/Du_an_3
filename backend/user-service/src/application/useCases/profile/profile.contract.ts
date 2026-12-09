@@ -6,5 +6,5 @@ export interface CreateProfileInput {
 
 export interface UpdateProfileInput {
   id: string;
-  username?: string;
+  bio?: string | null;
 }

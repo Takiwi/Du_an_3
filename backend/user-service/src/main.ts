@@ -10,6 +10,7 @@ import {
   ANIME_SERVICE_EXCHANGE,
   AUTH_SERVICE_EXCHANGE,
   AUTH_SERVICE_QUEUES,
+  MEDIA_SERVICE_EXCHANGE,
   RabbitMqService,
   USER_SERVICE_QUEUES,
 } from '@packages/messaging';
@@ -52,6 +53,13 @@ async function bootstrap() {
   app.connectMicroservice<MicroserviceOptions>(
     rabbitMqService.getOptionsTopic(USER_SERVICE_QUEUES.USER_QUEUE, false, {
       name: ANIME_SERVICE_EXCHANGE.ANIME_TOPIC,
+      type: 'topic',
+    }),
+  );
+
+  app.connectMicroservice<MicroserviceOptions>(
+    rabbitMqService.getOptionsTopic(USER_SERVICE_QUEUES.USER_QUEUE, false, {
+      name: MEDIA_SERVICE_EXCHANGE.MEDIA_TOPIC,
       type: 'topic',
     }),
   );

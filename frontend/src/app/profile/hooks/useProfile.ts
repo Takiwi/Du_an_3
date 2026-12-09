@@ -21,7 +21,8 @@ import {
   useWatchHistoryControllerGetWatchHistory,
 } from '@/generated/user/watch-history/watch-history';
 import { useAccountControllerChangePassword } from '@/generated/auth/account/account';
-import { formatTimeAgo, resolveMediaUrl } from '@/libs/utils/anime-mapper.util';
+import type { UpdateUserDtoBio } from '@/generated/user/model';
+import { formatTimeAgo, resolveMediaUrl, extractNullableString } from '@/libs/utils/anime-mapper.util';
 import { parseApiError } from '@/libs/utils/api-error.util';
 import {
   UserProfileData,
@@ -81,13 +82,6 @@ export function useProfile() {
 
   const profile = useMemo<UserProfileData>(() => {
     const apiUser = userInfoRes?.data;
-    const statusUpper = (apiUser?.status || 'VERIFIED').toUpperCase();
-    const status: UserProfileData['status'] =
-      statusUpper === 'SUSPENDED'
-        ? 'SUSPENDED'
-        : statusUpper === 'UNVERIFIED'
-          ? 'UNVERIFIED'
-          : 'VERIFIED';
 
     return {
       id: apiUser?.id || user?.id || 'guest',
@@ -99,8 +93,8 @@ export function useProfile() {
         '/Marin_Kitagawa.jpg'
       ),
       bannerUrl: '/banner.jpg',
-      bio: '',
-      status,
+      bio: extractNullableString(apiUser?.bio) ?? '',
+      status: 'VERIFIED',
       role: user?.role === 'ADMIN' ? 'ADMIN' : 'USER',
       joinedAt: '',
     };
@@ -206,7 +200,9 @@ export function useProfile() {
   const handleUpdateProfile = async (input: UpdateProfileInput) => {
     try {
       await updateProfileMutate({
-        data: { username: input.username },
+        data: {
+          bio: (input.bio?.trim() || null) as unknown as UpdateUserDtoBio,
+        },
       });
 
       updateUser({

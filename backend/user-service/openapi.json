@@ -238,7 +238,7 @@
             }
           },
           "400": {
-            "description": "The identifier has an invalid UUID format\n\nThe username must be between 3 and 30 characters long\n\nThe username contains invalid characters\n\nThe username is reserved\n\nThe username is already taken by another user",
+            "description": "The identifier has an invalid UUID format\n\nThe username must be between 3 and 30 characters long\n\nThe username contains invalid characters\n\nThe username is reserved\n\nThe username is already taken by another user\n\nComment content is empty or contains only whitespace\n\nComment content must not exceed 1000 characters\n\nValidation failed",
             "content": {
               "application/json": {
                 "schema": {
@@ -254,14 +254,20 @@
                     },
                     "code": {
                       "type": "string",
-                      "example": "USERNAME_ALREADY_EXISTS"
+                      "example": "VALIDATION_ERROR"
                     },
                     "message": {
                       "type": "string",
-                      "example": "Username already exists"
+                      "example": "Information verification false"
                     },
                     "meta": {
                       "$ref": "#/components/schemas/MetaDto"
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ValidationDetailDto"
+                      }
                     }
                   },
                   "required": [
@@ -269,7 +275,8 @@
                     "isOperational",
                     "code",
                     "message",
-                    "meta"
+                    "meta",
+                    "details"
                   ]
                 }
               }
@@ -2838,31 +2845,36 @@
             "format": "email",
             "example": "example@gmail.com"
           },
-          "status": {
-            "type": "string",
-            "example": "VERIFIED"
-          },
           "avatar": {
             "type": "object",
             "example": "https://d31hqr84vlcjuz.cloudfront.net/avatars/user-1.jpg",
             "nullable": true,
             "description": "Đường dẫn ảnh đại diện của user"
+          },
+          "bio": {
+            "type": "object",
+            "example": "Yêu thích anime thể loại hành động & phiêu lưu",
+            "nullable": true,
+            "description": "Giới thiệu bản thân của user"
           }
         },
         "required": [
           "id",
           "username",
           "email",
-          "status",
-          "avatar"
+          "avatar",
+          "bio"
         ]
       },
       "UpdateUserDto": {
         "type": "object",
         "properties": {
-          "username": {
-            "type": "string",
-            "example": "Nguyen Van A"
+          "bio": {
+            "type": "object",
+            "example": "Yêu thích anime thể loại hành động & phiêu lưu",
+            "nullable": true,
+            "maxLength": 1000,
+            "description": "Giới thiệu bản thân của người dùng"
           }
         }
       },

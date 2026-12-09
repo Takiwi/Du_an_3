@@ -38,6 +38,7 @@ import { FANOUT_EVENT_TOKEN } from '@application/ports/IFanoutEvent.port';
 import { FanoutMessaging } from '@infrastructure/messaging/fanout.messaging';
 import { CreateUploadUrlUseCase } from '@application/usecases/CreateUploadUrl.usecase';
 import { AnimeEventController } from '@presentation/controllers/animeEvent.controller';
+import { HealthCheckController } from '@presentation/controllers/healthCheck.controller';
 import { IMAGE_PROCESSOR } from '@application/ports/IImageProcessor.port';
 import { ImageProcessor } from '@infrastructure/services/imageProcessing.service';
 import { ProcessImageUseCase } from '@application/usecases/processImage.usecase';
@@ -87,7 +88,12 @@ import { ProcessImageUseCase } from '@application/usecases/processImage.usecase'
     CreateUploadUrlUseCase,
     ProcessImageUseCase,
   ],
-  controllers: [S3Controller, StreamEventController, AnimeEventController],
+  controllers: [
+    S3Controller,
+    StreamEventController,
+    AnimeEventController,
+    HealthCheckController,
+  ],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {

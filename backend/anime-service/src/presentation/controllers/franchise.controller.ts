@@ -1,6 +1,7 @@
 import { CreateFranchiseUseCase } from '@application/usecase/franchise/createFranchise.usecase';
 import { DeleteFranchiseUseCase } from '@application/usecase/franchise/deleteFranchise.usecase';
 import { GetFranchiseUseCase } from '@application/usecase/franchise/getFranchise.usecase';
+import { GetFranchiseListUseCase } from '@application/usecase/franchise/getFranchiseList.usecase';
 import { UpdateFranchiseUseCase } from '@application/usecase/franchise/updateFranchise.usecase';
 import {
   Body,
@@ -10,6 +11,7 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
@@ -19,14 +21,18 @@ import {
   ApplyApiErrorsResponse,
 } from '@packages/api-docs';
 import {
-  PublicRoute,
-  Roles,
   Permissions,
+  PublicRoute,
   RoleAndPermissionGuard,
+  Roles,
 } from '@packages/authorization';
 import { CreateFranchiseDto } from '@presentation/dto/requests/createFranchise.dto';
+import { GetFranchiseList } from '@presentation/dto/requests/getFranchiseList.dto';
 import { UpdateFranchiseDto } from '@presentation/dto/requests/updateFranchise.dto';
-import { FranchiseResponseDto } from '@presentation/dto/responses/franchiseResponse.dto';
+import {
+  FranchiseListResponseDto,
+  FranchiseResponseDto,
+} from '@presentation/dto/responses/franchiseResponse.dto';
 import { franchiseMapper } from '@presentation/mapper/franchise.mapper';
 import { ERROR_DEFINITIONS } from '../configs/error.config';
 
@@ -41,7 +47,30 @@ export class FranchiseController {
     private readonly createFranchiseUseCase: CreateFranchiseUseCase,
     private readonly updateFranchiseUseCase: UpdateFranchiseUseCase,
     private readonly deleteFranchiseUseCase: DeleteFranchiseUseCase,
+    private readonly getFranchiseListUseCase: GetFranchiseListUseCase,
   ) {}
+
+  @ApiOperation({
+    summary: 'Lấy danh sách franchise',
+    description:
+      'Lấy danh sách franchise phân trang và sắp xếp theo thời gian tạo',
+  })
+  @ApiSuccessResponse({
+    status: 200,
+    model: FranchiseListResponseDto,
+    message: 'Get franchise list successfully',
+  })
+  @ApplyApiErrorsResponse(ERROR_DEFINITIONS, ['VALIDATION_ERROR'])
+  @PublicRoute()
+  @Get()
+  async getFranchises(@Query() getFranchiseList: GetFranchiseList) {
+    const result = await this.getFranchiseListUseCase.execute(getFranchiseList);
+
+    return {
+      items: result.items.map(franchiseMapper),
+      pagination: result.pagination,
+    };
+  }
 
   @ApiOperation({
     summary: 'Lấy thông tin franchise',

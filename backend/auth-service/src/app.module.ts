@@ -61,6 +61,7 @@ import { OutboxPublisher } from '@infrastructure/schedulers/outbox-relay.schedul
 import { UpdateAccountUseCase } from '@application/useCases/account/updateAccount.usecase';
 import { AssignRoleUseCase } from '@application/useCases/role/assignRole.usecase';
 import { AccountController } from '@presentation/controllers/account.controller';
+import { HealthCheckController } from '@presentation/controllers/healthCheck.controller';
 import { BanAccountUseCase } from '@application/useCases/account/banAccount.usecase';
 import { GetAccountUseCase } from '@application/useCases/account/getAccounts.usecase';
 @Module({
@@ -96,6 +97,7 @@ import { GetAccountUseCase } from '@application/useCases/account/getAccounts.use
     RoleController,
     PermissionController,
     JwksController,
+    HealthCheckController,
   ],
   providers: [
     { provide: EVENT_FACTORY, useClass: EventMapper },

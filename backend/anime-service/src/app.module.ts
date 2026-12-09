@@ -71,6 +71,8 @@ import { HandleUploadPoster } from '@application/usecase/anime/handleUploadedPos
 import { CalculatorTotalAverage } from '@infrastructure/schedulers/ranking.scheduler';
 import rantingConfig from './config/ranting.config';
 import { UserGRpcController } from '@presentation/controllers/userGRpc.controller';
+import { HealthCheckController } from '@presentation/controllers/healthCheck.controller';
+import { GetFranchiseListUseCase } from '@application/usecase/franchise/getFranchiseList.usecase';
 import { AnimeConfirmUseCase } from '@application/usecase/anime/animeConfirm.usecase';
 import { EpisodeConfirmUseCase } from '@application/usecase/episode/episodeConfirm.usecase';
 import { GRpcExceptionFilter } from '@presentation/filters/gRpcException.filter';
@@ -103,6 +105,7 @@ import { GRpcExceptionFilter } from '@presentation/filters/gRpcException.filter'
     StreamEventController,
     MediaEventController,
     UserGRpcController,
+    HealthCheckController,
   ],
   providers: [
     { provide: ANIME_PUBLISH_EVENT, useClass: RabbitMQMessaging },
@@ -138,6 +141,7 @@ import { GRpcExceptionFilter } from '@presentation/filters/gRpcException.filter'
     UpdateCategoryUsecase,
     DeleteCategoryUsecase,
     GetFranchiseUseCase,
+    GetFranchiseListUseCase,
     OutboxPublisher,
     AnimeDetailsUseCase,
     GetAnimeListUseCase,

@@ -6,38 +6,47 @@ import {
   PureUserProfile,
   UpdateUserProfile,
 } from './userProfile.contract';
-import { UserStatus } from '@domain/value-objects/userStatus.vo';
 import { UserId } from '@domain/value-objects/userId.vo';
 import { Username } from '@domain/value-objects/username.vo';
+import { Bio } from '@domain/value-objects/bio.vo';
 
 export class UserProfile {
   private readonly id: UserId;
   private username: Username;
   private email: string;
-  private status: UserStatus;
   private avatar: string | null;
+  private bio: Bio | null;
 
   private constructor(
     id: UserId,
     username: Username,
     email: string,
-    status: UserStatus,
     avatar: string | null,
+    bio: Bio | null,
   ) {
     this.id = id;
     this.username = username;
     this.email = email;
-    this.status = status;
     this.avatar = avatar;
+    this.bio = bio;
   }
 
   static create(props: BaseUserProfile): Result<UserProfile, AppError> {
     const id = props.id ? UserId.create(props.id) : UserId.createId();
     const usernameResult = Username.create(props.username);
-    const userStatus = UserStatus.active();
 
     if (usernameResult.isErr()) {
       return err(usernameResult.error);
+    }
+
+    let bio: Bio | null = null;
+    if (props.bio) {
+      const bioResult = Bio.create(props.bio);
+      if (bioResult.isErr()) {
+        return err(bioResult.error);
+      }
+
+      bio = bioResult.value;
     }
 
     if (id instanceof UserId) {
@@ -46,8 +55,8 @@ export class UserProfile {
           id,
           usernameResult.value,
           props.email,
-          userStatus,
           props.avatar,
+          bio,
         ),
       );
     }
@@ -59,24 +68,17 @@ export class UserProfile {
         id.value,
         usernameResult.value,
         props.email,
-        userStatus,
         props.avatar,
+        bio,
       ),
     );
   }
 
   static defaultProfile(props: DefaultUserProfile): UserProfile {
     const defaultUsername = Username.defaultUsername(props.username);
-    const defaultStatus = UserStatus.active();
     const userId = UserId.reconstitute(props.id);
 
-    return new UserProfile(
-      userId,
-      defaultUsername,
-      props.email,
-      defaultStatus,
-      null,
-    );
+    return new UserProfile(userId, defaultUsername, props.email, null, null);
   }
 
   static reconstitute(props: PureUserProfile): UserProfile {
@@ -85,9 +87,9 @@ export class UserProfile {
       props.username,
       props.lastUsernameChangedAt,
     );
-    const userStatus = UserStatus.reconstitute(props.status);
+    const bio = props.bio ? Bio.reconstitute(props.bio) : null;
 
-    return new UserProfile(id, username, props.email, userStatus, props.avatar);
+    return new UserProfile(id, username, props.email, props.avatar, bio);
   }
 
   update(props: UpdateUserProfile): Result<UserProfile, AppError> {
@@ -96,6 +98,20 @@ export class UserProfile {
 
       if (username.isErr()) return err(username.error);
       this.changeUsername(username.value);
+    }
+
+    if (props.avatar !== undefined) {
+      this.avatar = props.avatar;
+    }
+
+    if (props.bio !== undefined) {
+      if (props.bio === null || props.bio.trim() === '') {
+        this.bio = null;
+      } else {
+        const bioResult = Bio.create(props.bio);
+        if (bioResult.isErr()) return err(bioResult.error);
+        this.bio = bioResult.value;
+      }
     }
 
     return ok(this);
@@ -117,15 +133,15 @@ export class UserProfile {
     return this.email;
   }
 
-  getStatus() {
-    return this.status;
-  }
-
   updateUsername(newUsername: Username): void {
     this.username = newUsername;
   }
 
   getAvatar() {
     return this.avatar;
+  }
+
+  getBio() {
+    return this.bio;
   }
 }

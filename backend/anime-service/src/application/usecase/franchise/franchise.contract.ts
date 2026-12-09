@@ -5,3 +5,9 @@ export interface FranchiseUseCaseInput {
 }
 
 export type FranchiseUseCaseUpdate = Partial<FranchiseUseCaseInput>;
+
+export interface GetFranchiseListInput {
+  page?: number;
+  limit?: number;
+  sort?: 'newest' | 'oldest';
+}

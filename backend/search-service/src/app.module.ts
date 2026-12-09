@@ -8,6 +8,7 @@ import elasticsearchConfig from './configs/elasticsearch.config';
 import { rabbitmqConfig, RabbitMqModule } from '@packages/messaging';
 import { AnimeSearchController } from './presentation/controllers/anime-search.controller';
 import { AnimeRabbitMqController } from './presentation/controllers/animeRabbitMq.controller';
+import { HealthCheckController } from './presentation/controllers/healthCheck.controller';
 import { AnimeService } from './infrastructure/services/anime.service';
 import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
 import { FormatResponse } from './presentation/interceptors/formatResponse.interceptor';
@@ -27,7 +28,11 @@ import { AnimeSearchService } from './infrastructure/services/search.service';
     }),
     AppLoggerModule.forRoot('SEARCH_SERVICE'),
   ],
-  controllers: [AnimeSearchController, AnimeRabbitMqController],
+  controllers: [
+    AnimeSearchController,
+    AnimeRabbitMqController,
+    HealthCheckController,
+  ],
   providers: [
     { provide: APP_INTERCEPTOR, useClass: FormatResponse },
     { provide: APP_FILTER, useClass: SearchExceptionFilter },

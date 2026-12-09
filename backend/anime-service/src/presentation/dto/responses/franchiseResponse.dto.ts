@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { Pagination, PaginationDto } from '@packages/api-docs';
 
 export class FranchiseResponseDto {
   @ApiProperty({
@@ -21,5 +22,21 @@ export class FranchiseResponseDto {
     this.id = id;
     this.name = name;
     this.anime = anime;
+  }
+}
+
+export class FranchiseListResponseDto {
+  @ApiProperty({
+    type: [FranchiseResponseDto],
+    description: 'Danh sách franchise',
+  })
+  items!: FranchiseResponseDto[];
+
+  @ApiProperty({ type: PaginationDto, description: 'Thông tin phân trang' })
+  pagination!: PaginationDto;
+
+  constructor(items: FranchiseResponseDto[], pagination: Pagination) {
+    this.items = items;
+    this.pagination = pagination;
   }
 }

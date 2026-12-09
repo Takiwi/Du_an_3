@@ -73,6 +73,9 @@ import { AnimeDeleteEventUseCase } from '@application/useCases/animeSnapshot/ani
 import { AnimeUpdateEventUseCase } from '@application/useCases/animeSnapshot/animeUpdateEvent.usecase';
 import { DeleteCacheDataUseCase } from '@application/useCases/common/deleteCacheData.usecase';
 import { AnimeEventController } from '@presentation/controllers/animeEvent.controller';
+import { MediaEventController } from '@presentation/controllers/mediaEvent.controller';
+import { HealthCheckController } from '@presentation/controllers/healthCheck.controller';
+import { UpdateAvatarUseCase } from '@application/useCases/profile/updateAvatar.usecase';
 
 @Module({
   imports: [
@@ -107,6 +110,8 @@ import { AnimeEventController } from '@presentation/controllers/animeEvent.contr
     WatchHistoryController,
     EpisodeEventController,
     AnimeEventController,
+    MediaEventController,
+    HealthCheckController,
   ],
   providers: [
     { provide: CACHE_DATA, useClass: CacheService },
@@ -158,6 +163,7 @@ import { AnimeEventController } from '@presentation/controllers/animeEvent.contr
     AnimeDeleteEventUseCase,
     AnimeUpdateEventUseCase,
     DeleteCacheDataUseCase,
+    UpdateAvatarUseCase,
   ],
 })
 export class AppModule implements NestModule {
