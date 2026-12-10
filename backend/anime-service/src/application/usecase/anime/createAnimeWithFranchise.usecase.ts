@@ -18,6 +18,15 @@ import {
   CATEGORY_REPOSITORY_TOKEN,
   type ICategoryRepository,
 } from '@domain/repositories/ICategory.repository';
+import {
+  OUTBOX_PATTERN_TOKEN,
+  type IOutboxEventRepository,
+} from '@domain/repositories/IOutbox.repository';
+import {
+  ANIME_EVENT_FACTORY,
+  type IAnimeEventFactory,
+} from '@application/ports/IAnimeEventFactory.port';
+import { ANIME_SERVICE_EVENT } from '@packages/messaging';
 
 @Injectable()
 export class CreateAnimeWithFranchiseUseCase {
@@ -29,6 +38,10 @@ export class CreateAnimeWithFranchiseUseCase {
     private readonly franchiseRepository: IFranchiseRepository,
     @Inject(CATEGORY_REPOSITORY_TOKEN)
     private readonly categoryRepository: ICategoryRepository,
+    @Inject(OUTBOX_PATTERN_TOKEN)
+    private readonly outboxEventRepository: IOutboxEventRepository,
+    @Inject(ANIME_EVENT_FACTORY)
+    private readonly animeEventFactory: IAnimeEventFactory,
     @Inject(TRANSACTION_ROLLBACK_ERROR)
     private readonly unitOfWork: IUnitOfWork,
   ) {}
@@ -88,6 +101,24 @@ export class CreateAnimeWithFranchiseUseCase {
     }
 
     const categoriesName = categories.map((cate) => cate.getTitle());
+
+    if (result.value.getIsPublic()) {
+      const payload = this.animeEventFactory.createdAnimeEvent(
+        result.value,
+        categoriesName,
+      );
+
+      if (payload.isErr()) return err(payload.error);
+
+      await this.outboxEventRepository.insertOutbox(
+        {
+          eventType: ANIME_SERVICE_EVENT.ANIME_CREATED,
+          aggregateType: 'ANIME',
+          aggregateId: result.value.getId().toString(),
+        },
+        payload.value,
+      );
+    }
 
     return ok(result.value);
   }

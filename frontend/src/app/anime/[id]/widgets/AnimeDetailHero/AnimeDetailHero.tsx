@@ -218,24 +218,47 @@ export default function AnimeDetailHero({
               sx={{ flexWrap: "wrap", gap: 1.5 }}
             >
               {/* Nút Xem Phim */}
-              <Link
-                href={`/watch/${anime.id}/1`}
-                style={{ textDecoration: "none" }}
-              >
-                <Button
-                  variant="primary"
-                  size="large"
-                  startIcon={<PlayArrowIcon />}
-                  sx={{
-                    px: 3.5,
-                    height: 46,
-                    fontSize: "1rem",
-                    fontWeight: 700,
-                  }}
-                >
-                  {isAuthenticated ? "Xem tiếp Tập 4" : "Xem ngay Tập 1"}
-                </Button>
-              </Link>
+              {(() => {
+                const watchedEps = anime.episodes.filter(
+                  (ep) => (ep.progressSeconds ?? 0) > 0
+                );
+                const resumeEp =
+                  watchedEps.length > 0
+                    ? watchedEps[watchedEps.length - 1]
+                    : anime.episodes[0];
+                const targetEpNum = resumeEp?.episodeNumber ?? 1;
+                const buttonLabel =
+                  anime.episodes.length === 0
+                    ? "Chưa có tập phim"
+                    : watchedEps.length > 0
+                      ? `Xem tiếp Tập ${targetEpNum}`
+                      : `Xem ngay Tập ${targetEpNum}`;
+
+                return (
+                  <Link
+                    href={`/watch/${anime.id}/${targetEpNum}`}
+                    style={{
+                      textDecoration: "none",
+                      pointerEvents: anime.episodes.length === 0 ? "none" : "auto",
+                    }}
+                  >
+                    <Button
+                      variant="primary"
+                      size="large"
+                      disabled={anime.episodes.length === 0}
+                      startIcon={<PlayArrowIcon />}
+                      sx={{
+                        px: 3.5,
+                        height: 46,
+                        fontSize: "1rem",
+                        fontWeight: 700,
+                      }}
+                    >
+                      {buttonLabel}
+                    </Button>
+                  </Link>
+                );
+              })()}
 
               {/* Nút Yêu thích / Theo dõi */}
               <Button

@@ -2,7 +2,10 @@
 
 import { useState, useMemo } from 'react';
 import { useAnimeControllerAnimeList } from '@/generated/anime/anime/anime';
+import { useCategoryControllerGetCategories } from '@/generated/anime/category/category';
 import {
+  applyCategoryTitleMap,
+  buildCategoryTitleMap,
   mapAnimeDtoToDetail,
   toApiAnimeStatus,
   toApiSeason,
@@ -18,6 +21,8 @@ export function useSeasonAnime() {
     return SEASONS_METADATA.find((s) => s.name === selectedSeason) || SEASONS_METADATA[1];
   }, [selectedSeason]);
 
+  const { data: categoriesRes } = useCategoryControllerGetCategories();
+
   const { data: animeRes, isLoading } = useAnimeControllerAnimeList({
     page: 1,
     limit: 50,
@@ -27,8 +32,11 @@ export function useSeasonAnime() {
   });
 
   const seasonalAnimes = useMemo(() => {
-    return (animeRes?.data?.items ?? []).map(mapAnimeDtoToDetail);
-  }, [animeRes]);
+    const categoryMap = buildCategoryTitleMap(categoriesRes?.data);
+    return (animeRes?.data?.items ?? []).map((item) =>
+      applyCategoryTitleMap(mapAnimeDtoToDetail(item), categoryMap)
+    );
+  }, [animeRes, categoriesRes]);
 
   return {
     selectedYear,

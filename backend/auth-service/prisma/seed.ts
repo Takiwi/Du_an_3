@@ -9,6 +9,11 @@ import {
 } from '@generated/prisma/client';
 import * as bcrypt from 'bcrypt';
 import { isEmail } from 'class-validator';
+import {
+  AUTH_SERVICE_EVENT,
+  AUTH_SERVICE_EVENT_VERSION,
+  createdAccountEvent,
+} from '@packages/messaging';
 import { Password } from '../src/domain/value-objects/password.vo';
 import { Username } from '../src/domain/value-objects/username.vo';
 
@@ -110,48 +115,70 @@ async function main() {
     10,
   );
   const adminAccount = await prisma.$transaction(async (transaction) => {
-    const existingAccount = await transaction.account.findUnique({
+    let account = await transaction.account.findUnique({
       where: { email: adminEmail },
-      select: { id: true },
+      select: { id: true, email: true, username: true },
     });
 
-    if (existingAccount) {
+    if (account) {
       await transaction.accountRole.upsert({
         where: {
           accountId_roleId: {
-            accountId: existingAccount.id,
+            accountId: account.id,
             roleId: adminRole.id,
           },
         },
         update: {},
         create: {
-          accountId: existingAccount.id,
+          accountId: account.id,
           roleId: adminRole.id,
         },
       });
-
-      return existingAccount;
+    } else {
+      account = await transaction.account.create({
+        data: {
+          id: randomUUID(),
+          email: adminEmail,
+          username: adminUsername.value.toString(),
+          password: hashedAdminPassword,
+          status: AuthStatus.VERIFIED,
+          account_role: {
+            create: { roleId: adminRole.id },
+          },
+        },
+        select: { id: true, email: true, username: true },
+      });
     }
 
-    return transaction.account.create({
+    const eventPayload = createdAccountEvent.parse({
+      eventId: randomUUID(),
+      version: AUTH_SERVICE_EVENT_VERSION,
+      event: AUTH_SERVICE_EVENT.ACCOUNT_CREATED,
+      source: 'Auth-service',
+      occurredAt: new Date().toISOString(),
       data: {
-        id: randomUUID(),
-        email: adminEmail,
-        username: adminUsername.value.toString(),
-        password: hashedAdminPassword,
-        status: AuthStatus.VERIFIED,
-        account_role: {
-          create: { roleId: adminRole.id },
-        },
+        id: account.id,
+        email: account.email,
+        username: account.username,
       },
-      select: { id: true },
     });
+
+    await transaction.outboxEvent.create({
+      data: {
+        aggregateId: account.id,
+        aggregateType: 'AUTH',
+        eventType: AUTH_SERVICE_EVENT.ACCOUNT_CREATED,
+        payload: eventPayload,
+      },
+    });
+
+    return account;
   });
 
   console.log(
     'Seed done:',
     permissions.length,
-    'permissions, role ADMIN, and admin account',
+    'permissions, role ADMIN, admin account, and queued account.created event',
     adminAccount.id,
   );
 }

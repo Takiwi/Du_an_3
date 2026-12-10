@@ -164,6 +164,10 @@ export class LoginUseCase {
 
     return ok({
       accountId: account.getId().toString(),
+      email: account.getEmail(),
+      status: account.getStatus().toString(),
+      roles: accountRoles,
+      permissions,
       accessToken,
       refreshToken,
     });

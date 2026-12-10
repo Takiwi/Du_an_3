@@ -2,6 +2,7 @@ import { GetAnimeListInput } from '@application/usecase/anime/anime.contract';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsArray,
+  IsBoolean,
   IsEnum,
   IsInt,
   IsOptional,
@@ -83,6 +84,15 @@ export class AnimeListDto implements GetAnimeListInput {
     message: 'Sort must be latest, popular, or rating',
   })
   sort?: 'latest' | 'popular' | 'rating';
+
+  @ApiPropertyOptional({
+    type: Boolean,
+    description: 'Chỉ dành cho ADMIN: bao gồm cả anime chưa xuất bản',
+  })
+  @IsOptional()
+  @Transform(({ value }) => value === 'true' || value === true)
+  @IsBoolean()
+  includeUnpublished?: boolean;
 
   constructor(
     season?: 'Winter' | 'Spring' | 'Summer' | 'Fall',

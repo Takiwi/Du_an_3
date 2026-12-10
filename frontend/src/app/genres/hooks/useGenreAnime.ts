@@ -4,7 +4,12 @@ import { useState, useMemo, useEffect } from 'react';
 import { CategoryDto } from '@/contracts/anime.contract';
 import { useAnimeControllerAnimeList } from '@/generated/anime/anime/anime';
 import { useCategoryControllerGetCategories } from '@/generated/anime/category/category';
-import { mapAnimeDtoToDetail, mapCategoryDto } from '@/libs/utils/anime-mapper.util';
+import {
+  applyCategoryTitleMap,
+  buildCategoryTitleMap,
+  mapAnimeDtoToDetail,
+  mapCategoryDto,
+} from '@/libs/utils/anime-mapper.util';
 import { GenreSortOption } from '../types/genres.types';
 
 const ALL_GENRE: CategoryDto = { id: 'g-all', name: 'Tất cả', slug: 'all' };
@@ -45,7 +50,10 @@ export function useGenreAnime() {
   });
 
   const filteredAnimes = useMemo(() => {
-    let list = (animeRes?.data?.items ?? []).map(mapAnimeDtoToDetail);
+    const categoryMap = buildCategoryTitleMap(categoriesRes?.data);
+    let list = (animeRes?.data?.items ?? []).map((item) =>
+      applyCategoryTitleMap(mapAnimeDtoToDetail(item), categoryMap)
+    );
 
     if (searchKeyword.trim()) {
       const q = searchKeyword.toLowerCase();
@@ -61,7 +69,7 @@ export function useGenreAnime() {
     }
 
     return list;
-  }, [animeRes, searchKeyword, sortBy]);
+  }, [animeRes, categoriesRes, searchKeyword, sortBy]);
 
   return {
     selectedSlug,

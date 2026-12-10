@@ -42,18 +42,20 @@ export class S3Service implements IS3, OnModuleInit {
     ttlSeconds: number = 3 * 3600,
   ): CreateStreamUrlOutput {
     const expires = Math.floor(Date.now() / 1000) + ttlSeconds;
+    const baseUrl = this.CDN.startsWith('http') ? this.CDN : `https://${this.CDN}`;
+    const manifestUrl = `${baseUrl}/hls/${mediaAssetId}/master.m3u8`;
 
     const policy = JSON.stringify({
       Statement: [
         {
-          Resource: `${this.CDN}/hls/${mediaAssetId}/*`,
+          Resource: `${baseUrl}/hls/${mediaAssetId}/*`,
           Condition: { DateLessThan: { 'AWS:EpochTime': expires } },
         },
       ],
     });
 
     const signed = getSignedUrl({
-      url: `https://${this.CDN}/hls/${mediaAssetId}/master.m3u8`,
+      url: manifestUrl,
       keyPairId: this.KEY_PAIR_ID,
       privateKey: this.PRIVATE_KEY,
       policy,
@@ -62,7 +64,7 @@ export class S3Service implements IS3, OnModuleInit {
     const params = new URL(signed).searchParams;
 
     return {
-      manifestUrl: `${this.CDN}/hls/${mediaAssetId}/master.m3u8`,
+      manifestUrl,
       signedParams: {
         policy: params.get('Policy')!,
         signature: params.get('Signature')!,

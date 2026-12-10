@@ -59,8 +59,8 @@ async function bootstrap() {
 
   app.connectMicroservice<MicroserviceOptions>(
     rabbitMqService.getOptionsTopic(USER_SERVICE_QUEUES.USER_QUEUE, false, {
-      name: MEDIA_SERVICE_EXCHANGE.MEDIA_TOPIC,
-      type: 'topic',
+      name: MEDIA_SERVICE_EXCHANGE.MEDIA_FANOUT,
+      type: 'fanout',
     }),
   );
 

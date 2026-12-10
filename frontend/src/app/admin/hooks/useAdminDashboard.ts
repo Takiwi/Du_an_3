@@ -41,6 +41,7 @@ import {
   franchiseControllerGetFranchise,
   useFranchiseControllerCreate,
   useFranchiseControllerDelete,
+  useFranchiseControllerGetFranchises,
   useFranchiseControllerUpdate,
 } from '@/generated/anime/franchise/franchise';
 import { useRoleControllerRoleList } from '@/generated/auth/role/role';
@@ -90,9 +91,28 @@ export function useAdminDashboard() {
   const [isEpisodeModalOpen, setIsEpisodeModalOpen] = useState(false);
   const [editingEpisode, setEditingEpisode] = useState<AdminEpisodeItem | null>(null);
 
-  // Franchises state (in-session + lookup by ID via GET /api/v1/franchise/:id)
+  // Franchises state (loaded from GET /api/v1/franchise + lookup by ID)
   const [franchises, setFranchises] = useState<AdminFranchiseItem[]>([]);
   const [isSearchingFranchise, setIsSearchingFranchise] = useState(false);
+
+  const { data: franchisesRes } = useFranchiseControllerGetFranchises(
+    { page: 1, limit: 50 },
+    { query: { retry: false } }
+  );
+
+  useEffect(() => {
+    const apiItems = franchisesRes?.data?.items;
+    if (!Array.isArray(apiItems)) return;
+    setFranchises((prev) => {
+      const descMap = new Map(prev.map((p) => [p.id, p.description]));
+      return apiItems.map((f) => ({
+        id: f.id,
+        name: f.name,
+        description: descMap.get(f.id),
+        animeIds: f.anime ?? [],
+      }));
+    });
+  }, [franchisesRes]);
 
   // Gateway health state
   const [gatewayHealth, setGatewayHealth] = useState<GatewayHealthInfo | null>(null);
@@ -105,7 +125,12 @@ export function useAdminDashboard() {
   const {
     data: animesRes,
     isLoading: isLoadingAnimes,
-  } = useAnimeControllerAnimeList({ page: 1, limit: 100, sort: 'latest' });
+  } = useAnimeControllerAnimeList({
+    page: 1,
+    limit: 100,
+    sort: 'latest',
+    includeUnpublished: true,
+  } as any);
 
   const {
     data: categoriesRes,
@@ -129,6 +154,9 @@ export function useAdminDashboard() {
   });
 
   const animes = useMemo<AdminAnimeItem[]>(() => {
+    const categoryTitleMap = new Map<string, string>(
+      (categoriesRes?.data ?? []).map((c) => [c.id, c.title])
+    );
     return (animesRes?.data?.items ?? []).map((a) => ({
       id: a.id,
       title: a.title,
@@ -140,15 +168,17 @@ export function useAdminDashboard() {
       year: extractYear(a.releaseDate, null),
       releaseDate: a.releaseDate ?? null,
       status: normalizeStatus(a.status),
-      isPublished: true,
+      isPublished: a.isPublished ?? true,
       totalEpisodes: a.totalEpisodes ?? null,
       rating: Number((a.rating ?? 0).toFixed(1)),
       views: a.views ?? 0,
-      categories: Array.isArray(a.categories) ? a.categories : [],
+      categories: (Array.isArray(a.categories) ? a.categories : []).map(
+        (c) => categoryTitleMap.get(c) ?? c
+      ),
       studios: Array.isArray(a.studio) ? a.studio : [],
       authors: Array.isArray(a.author) ? a.author : [],
     }));
-  }, [animesRes]);
+  }, [animesRes, categoriesRes]);
 
   useEffect(() => {
     if (!selectedEpisodeAnimeId && animes.length > 0) {
@@ -304,18 +334,49 @@ export function useAdminDashboard() {
         });
         formData.append('file', file);
 
-        const uploadRes = await fetch(payload.uploadUrl, {
-          method: 'POST',
-          body: formData,
-        });
+        try {
+          const uploadRes = await fetch(payload.uploadUrl, {
+            method: 'POST',
+            body: formData,
+          });
 
-        if (!uploadRes.ok) {
-          throw new Error(`Upload S3 thất bại (HTTP ${uploadRes.status}).`);
+          if (!uploadRes.ok) {
+            throw new Error(`Upload S3 thất bại (HTTP ${uploadRes.status}).`);
+          }
+        } catch (fetchErr) {
+          const isCorsOpaqueError =
+            fetchErr instanceof TypeError &&
+            /failed to fetch|networkerror/i.test(fetchErr.message);
+
+          if (!isCorsOpaqueError) {
+            throw fetchErr;
+          }
+
+          notify.info(
+            `Đã gửi ${purpose} lên S3 (trình duyệt bị chặn đọc phản hồi do S3 CORS). Hệ thống đang xử lý ảnh...`
+          );
+          setTimeout(() => {
+            queryClient.invalidateQueries({
+              queryKey: getAnimeControllerAnimeListQueryKey(),
+            });
+            queryClient.invalidateQueries({
+              queryKey: getEpisodeControllerGetEpisodeListQueryKey(),
+            });
+          }, 2500);
+          return true;
         }
 
         notify.success(
           `Đã upload ${purpose} lên S3 (${payload.objectKey || 'thành công'})! Hệ thống sẽ tự động xử lý và cập nhật.`
         );
+        setTimeout(() => {
+          queryClient.invalidateQueries({
+            queryKey: getAnimeControllerAnimeListQueryKey(),
+          });
+          queryClient.invalidateQueries({
+            queryKey: getEpisodeControllerGetEpisodeListQueryKey(),
+          });
+        }, 2500);
         return true;
       } catch (err) {
         notify.error(parseApiError(err, `Upload ${purpose} thất bại.`));
@@ -378,9 +439,16 @@ export function useAdminDashboard() {
     const apiType = toApiSearchType(data.type || 'TV') || 'TV_SHOW';
     const apiSeason = toApiSeason(data.season || 'SPRING') || 'Spring';
     const apiStatus = toApiAnimeStatus(data.status || 'ONGOING') || 'CURRENT_SHOWING';
+    const seasonMonthMap: Record<string, string> = {
+      Winter: '01',
+      Spring: '04',
+      Summer: '07',
+      Fall: '10',
+    };
+    const seasonMonth = seasonMonthMap[apiSeason] || '04';
     const releaseDate =
       data.releaseDate ||
-      (data.year ? new Date(`${data.year}-04-01T00:00:00.000Z`).toISOString() : null);
+      (data.year ? new Date(`${data.year}-${seasonMonth}-15T00:00:00.000Z`).toISOString() : null);
 
     try {
       if (editingAnime) {

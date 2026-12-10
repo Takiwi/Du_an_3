@@ -38,27 +38,33 @@ export class WatchStatisticsUseCase {
       return err(new AppError('USER_NOT_FOUND', `User (${userId}) not found`));
     }
 
-    // 2. watched calculator
-    const episodeIds =
-      await this.watchHistoryRepository.findManyEpisodeIdByUserId(id.value);
+    // 2. watched & timeWatched calculator from actual watch history progress
+    const { items } = await this.watchHistoryRepository.getAll(
+      id.value,
+      1,
+      10000,
+    );
 
-    if (episodeIds.length === 0) {
+    if (items.length === 0) {
       return ok({
         watched: 0,
         timeWatched: 0,
       });
     }
 
-    const watched = await this.episodeRepository.findManyByIds(episodeIds);
-
-    // 3. timeWatched
+    let watchedCount = 0;
     let timeWatched = 0;
-    for (const item of watched) {
-      timeWatched += item.getDuration();
+    for (const item of items) {
+      if (item.history.getCompleted()) {
+        watchedCount += 1;
+      }
+      const duration = item.episode.getDuration();
+      const progress = item.history.getProgressSeconds();
+      timeWatched += duration > 0 ? Math.min(progress, duration) : progress;
     }
 
     return ok({
-      watched: episodeIds.length,
+      watched: watchedCount,
       timeWatched,
     });
   }

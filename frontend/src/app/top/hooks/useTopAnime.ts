@@ -3,13 +3,20 @@
 import { useState, useMemo } from 'react';
 import { useRatingControllerGetRank } from '@/generated/anime/rating/rating';
 import { useAnimeControllerAnimeList } from '@/generated/anime/anime/anime';
-import { mapAnimeDtoToDetail } from '@/libs/utils/anime-mapper.util';
+import { useCategoryControllerGetCategories } from '@/generated/anime/category/category';
+import {
+  applyCategoryTitleMap,
+  buildCategoryTitleMap,
+  mapAnimeDtoToDetail,
+} from '@/libs/utils/anime-mapper.util';
 import { TopTabType, TopTimeFilter } from '../types/top.types';
 
 export function useTopAnime() {
   const [activeTab, setActiveTab] = useState<TopTabType>('rating');
   const [timeFilter, setTimeFilter] = useState<TopTimeFilter>('all-time');
   const [searchQuery, setSearchQuery] = useState('');
+
+  const { data: categoriesRes } = useCategoryControllerGetCategories();
 
   const { data: rankRes, isLoading: isLoadingRank } = useRatingControllerGetRank(
     { page: 1, limit: 50 },
@@ -34,7 +41,10 @@ export function useTopAnime() {
         ? animeListRes?.data?.items ?? []
         : rankRes?.data?.items ?? [];
 
-    let list = rawItems.map(mapAnimeDtoToDetail);
+    const categoryMap = buildCategoryTitleMap(categoriesRes?.data);
+    let list = rawItems.map((item) =>
+      applyCategoryTitleMap(mapAnimeDtoToDetail(item), categoryMap)
+    );
 
     if (timeFilter === 'year-2026') {
       list = list.filter((a) => a.year === 2026);
@@ -59,7 +69,7 @@ export function useTopAnime() {
       ...item,
       calculatedRank: index + 1,
     }));
-  }, [activeTab, animeListRes, rankRes, timeFilter, searchQuery]);
+  }, [activeTab, animeListRes, rankRes, categoriesRes, timeFilter, searchQuery]);
 
   const top3 = useMemo(() => rankedAnimes.slice(0, 3), [rankedAnimes]);
   const tableList = useMemo(() => rankedAnimes, [rankedAnimes]);

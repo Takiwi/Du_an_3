@@ -36,4 +36,5 @@ export interface GetAnimeListInput {
   page?: number;
   limit?: number;
   sort?: 'latest' | 'popular' | 'rating';
+  includeUnpublished?: boolean;
 }

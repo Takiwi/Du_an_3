@@ -45,7 +45,13 @@ export function resolveMediaUrl(
   const str = extractNullableString(raw);
   if (!str) return fallback;
 
-  if (str.startsWith('http://') || str.startsWith('https://') || str.startsWith('/')) {
+  if (
+    str.startsWith('http://') ||
+    str.startsWith('https://') ||
+    str.startsWith('/') ||
+    str.startsWith('blob:') ||
+    str.startsWith('data:')
+  ) {
     return str;
   }
 
@@ -259,6 +265,23 @@ export function mapAnimeDtoToRankItem(
     rating: (dto.rating ?? 0).toFixed(1),
     views: formatCompactViews(dto.views ?? 0),
     categories: Array.isArray(dto.categories) ? dto.categories : [],
+  };
+}
+
+export function buildCategoryTitleMap(
+  categories?: CategoryResponseDto[] | null
+): Map<string, string> {
+  return new Map((categories ?? []).map((c) => [c.id, c.title]));
+}
+
+export function applyCategoryTitleMap<T extends { categories: string[] }>(
+  item: T,
+  categoryMap: Map<string, string>
+): T {
+  if (categoryMap.size === 0 || !item.categories?.length) return item;
+  return {
+    ...item,
+    categories: item.categories.map((c) => categoryMap.get(c) ?? c),
   };
 }
 

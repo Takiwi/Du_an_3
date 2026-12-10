@@ -86,4 +86,8 @@ pnpm --filter auth-service run openapi
 
 Seed yêu cầu `ADMIN_EMAIL`, `ADMIN_USERNAME` và `ADMIN_PASSWORD`. Mật khẩu phải
 đáp ứng cùng chính sách như đăng ký tài khoản. Nếu email đã tồn tại, seed chỉ
-gán thêm role `ADMIN`, không thay đổi username hoặc mật khẩu hiện tại.
+gán thêm role `ADMIN`, không thay đổi username hoặc mật khẩu hiện tại. Seed
+cũng ghi sự kiện `account.created` vào outbox cùng transaction để user-service
+tạo profile qua RabbitMQ. Khi seed xong, cần chạy auth-service để outbox relay
+publish sự kiện và user-service để nhận sự kiện. Chạy seed lại sẽ phát lại sự
+kiện; consumer user-service xử lý lặp an toàn nếu profile đã tồn tại.

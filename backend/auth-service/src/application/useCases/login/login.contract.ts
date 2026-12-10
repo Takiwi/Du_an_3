@@ -5,6 +5,10 @@ export interface LoginInput {
 
 export interface LoginOutput {
   accountId: string;
+  email: string;
+  status: string;
+  roles: string[];
+  permissions: string[];
   accessToken: string;
   refreshToken: string;
 }

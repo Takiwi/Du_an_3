@@ -40,8 +40,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           return;
         }
 
+        const parsedSavedUser = JSON.parse(savedUser) as AuthUser;
         if (active) {
-          setUser(JSON.parse(savedUser));
+          setUser(parsedSavedUser);
         }
 
         const pathname =
@@ -59,7 +60,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             username: profile.username,
             email: profile.email,
             avatarUrl: resolveMediaUrl(profile.avatar, "avatar", "/Marin_Kitagawa.jpg"),
-            role: "USER",
+            role: parsedSavedUser?.role === "ADMIN" ? "ADMIN" : "USER",
           };
           setUser(syncedUser);
           localStorage.setItem("animewaifu_user", JSON.stringify(syncedUser));

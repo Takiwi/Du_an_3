@@ -3,7 +3,7 @@ import { IsOptional, IsString, MaxLength } from 'class-validator';
 import { CreateProfileDto } from './createProfile.dto';
 
 export class UpdateUserDto extends PartialType(
-  OmitType(CreateProfileDto, ['email', 'id', 'username']),
+  OmitType(CreateProfileDto, ['email', 'id']),
 ) {
   @ApiPropertyOptional({
     example: 'Yêu thích anime thể loại hành động & phiêu lưu',

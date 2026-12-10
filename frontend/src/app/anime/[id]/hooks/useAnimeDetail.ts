@@ -9,6 +9,7 @@ import {
   getAnimeControllerDetailQueryKey,
   useAnimeControllerDetail,
 } from "@/generated/anime/anime/anime";
+import { useCategoryControllerGetCategories } from "@/generated/anime/category/category";
 import { useEpisodeControllerGetEpisodeList } from "@/generated/anime/episode/episode";
 import {
   getRatingControllerGetRankQueryKey,
@@ -44,6 +45,8 @@ export function useAnimeDetail(animeId: string) {
     query: { enabled: Boolean(animeId) },
   });
 
+  const { data: categoriesRes } = useCategoryControllerGetCategories();
+
   const { data: episodesRes, isLoading: isLoadingEpisodes } =
     useEpisodeControllerGetEpisodeList(
       { animeId, page: 1, limit: 100 },
@@ -74,7 +77,14 @@ export function useAnimeDetail(animeId: string) {
       historyMap.set(h.episodeId, h.progressSeconds ?? 0);
     }
 
+    const categoryTitleMap = new Map<string, string>(
+      (categoriesRes?.data ?? []).map((c) => [c.id, c.title])
+    );
+
     const mapped = mapAnimeDtoToDetail(dto);
+    mapped.categories = mapped.categories.map(
+      (c) => categoryTitleMap.get(c) ?? c
+    );
     const episodes = (episodesRes?.data?.items ?? [])
       .map((ep) => {
         const epDetail = mapEpisodeDtoToDetail(ep, animeId);
@@ -90,7 +100,7 @@ export function useAnimeDetail(animeId: string) {
       ...mapped,
       episodes,
     };
-  }, [detailRes, episodesRes, historyRes, animeId]);
+  }, [detailRes, categoriesRes, episodesRes, historyRes, animeId]);
 
   const { mutate: createBookmark, isPending: isAddingBookmark } =
     useBookmarkControllerCreate({

@@ -113,6 +113,23 @@ export class UpdateAnimeUseCase {
           },
           payload.value,
         );
+      } else {
+        const deletedPayload = this.animeEventFactory.deletedAnimeEvent(
+          updateAnime.value.getId(),
+          null,
+          null,
+        );
+
+        if (deletedPayload.isErr()) throw deletedPayload.error;
+
+        await this.outboxEventRepository.insertOutbox(
+          {
+            eventType: ANIME_SERVICE_EVENT.ANIME_DELETED,
+            aggregateType: 'ANIME',
+            aggregateId: anime.getId().toString(),
+          },
+          deletedPayload.value,
+        );
       }
     });
 

@@ -29,6 +29,8 @@ function ProfileContent() {
     setIsAvatarModalOpen,
     handleTabChange,
     handleUpdateProfile,
+    handleUploadAvatar,
+    isUploadingAvatar,
     handleSelectAvatar,
     handleChangePassword,
     handleRemoveBookmark,
@@ -102,8 +104,10 @@ function ProfileContent() {
       <AvatarPickerModal
         open={isAvatarModalOpen}
         currentAvatar={profile.avatarUrl}
+        isUploading={isUploadingAvatar}
         onClose={() => setIsAvatarModalOpen(false)}
         onSelectAvatar={handleSelectAvatar}
+        onUploadAvatar={handleUploadAvatar}
       />
     </Box>
   );

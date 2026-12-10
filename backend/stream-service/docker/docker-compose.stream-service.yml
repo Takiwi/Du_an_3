@@ -5,6 +5,8 @@ services:
       dockerfile: backend/stream-service/docker/Dockerfile
     env_file:
       - ../.env.docker
+    ports:
+      - "3006:3006"
     dns:
       - 8.8.8.8
       - 1.1.1.1

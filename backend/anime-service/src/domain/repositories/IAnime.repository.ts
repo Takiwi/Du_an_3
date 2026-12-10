@@ -11,6 +11,7 @@ export type AnimeListQuery = {
   page: number;
   limit: number;
   sort?: 'latest' | 'popular' | 'rating';
+  includeUnpublished?: boolean;
 };
 
 export type AnimeListOutput = {

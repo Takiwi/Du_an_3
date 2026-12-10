@@ -7,8 +7,10 @@ import {
   Patch,
   Post,
   Query,
+  Req,
   UseGuards,
 } from '@nestjs/common';
+import { type Request } from 'express';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   ApiCommonErrors,
@@ -200,8 +202,23 @@ export class AnimeController {
   ])
   @PublicRoute()
   @Get()
-  async animeList(@Query() animeListDto: AnimeListDto) {
-    const result = await this.getAnimeListUseCase.execute(animeListDto);
+  async animeList(
+    @Query() animeListDto: AnimeListDto,
+    @Req() req: Request,
+  ) {
+    const rawRoles = req.headers['x-user-roles'];
+    const rolesText = Array.isArray(rawRoles)
+      ? rawRoles.join(',')
+      : String(rawRoles ?? '');
+    const isAdmin = rolesText
+      .split(',')
+      .map((r) => r.trim())
+      .includes('ADMIN');
+
+    const result = await this.getAnimeListUseCase.execute({
+      ...animeListDto,
+      includeUnpublished: Boolean(animeListDto.includeUnpublished && isAdmin),
+    });
 
     if (result.isErr()) throw result.error;
 

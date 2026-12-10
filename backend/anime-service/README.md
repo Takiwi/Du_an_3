@@ -59,6 +59,7 @@ docker compose -f docker/docker-compose.db.yml -f docker/docker-compose.redis.ym
 # Chạy Prisma migrate & generate client
 pnpm --filter anime-service exec prisma migrate dev
 pnpm --filter anime-service exec prisma generate
+pnpm --filter anime-service exec prisma db seed
 
 # Chạy dev / build / xuất OpenAPI
 pnpm --filter anime-service run start:dev

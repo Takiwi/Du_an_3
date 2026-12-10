@@ -72,7 +72,11 @@ export function AnimeModal({
   const [franchiseDescription, setFranchiseDescription] = useState('');
 
   useEffect(() => {
+    if (!open) return;
     if (anime) {
+      const titleToId = new Map(
+        availableCategories.map((c) => [c.title, c.id])
+      );
       setTitle(anime.title);
       setDescription(anime.description || '');
       setType(anime.type);
@@ -81,7 +85,9 @@ export function AnimeModal({
       setStatus(anime.status);
       setTotalEpisodes(anime.totalEpisodes || 12);
       setIsPublished(anime.isPublished);
-      setSelectedCategories(anime.categories || []);
+      setSelectedCategories(
+        (anime.categories || []).map((c) => titleToId.get(c) ?? c)
+      );
       setStudiosStr(anime.studios.join(', ') || 'Unknown');
       setAuthorsStr(anime.authors.join(', ') || 'Unknown');
       setFranchiseName(anime.franchiseName || '');
@@ -96,14 +102,15 @@ export function AnimeModal({
       setTotalEpisodes(12);
       setIsPublished(true);
       setSelectedCategories(
-        availableCategories.length > 0 ? [availableCategories[0].title] : []
+        availableCategories.length > 0 ? [availableCategories[0].id] : []
       );
       setStudiosStr('MAPPA');
       setAuthorsStr('Unknown');
       setFranchiseName('');
       setFranchiseDescription('');
     }
-  }, [anime, open, availableCategories]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [anime?.id, open]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -288,22 +295,27 @@ export function AnimeModal({
                     setSelectedCategories(typeof val === 'string' ? val.split(',') : val);
                   }}
                   input={<OutlinedInput label="Thể loại (Categories)" />}
-                  renderValue={(selected) => (
-                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-                      {selected.map((val) => (
-                        <Chip
-                          key={val}
-                          label={val}
-                          size="small"
-                          sx={{ bgcolor: '#E5232F', color: '#fff', height: 22 }}
-                        />
-                      ))}
-                    </Box>
-                  )}
+                  renderValue={(selected) => {
+                    const idToTitle = new Map(
+                      availableCategories.map((c) => [c.id, c.title])
+                    );
+                    return (
+                      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                        {selected.map((val) => (
+                          <Chip
+                            key={val}
+                            label={idToTitle.get(val) ?? val}
+                            size="small"
+                            sx={{ bgcolor: '#E5232F', color: '#fff', height: 22 }}
+                          />
+                        ))}
+                      </Box>
+                    );
+                  }}
                   sx={{ backgroundColor: '#1F1F1F', border: '1px solid #2A2A2A' }}
                 >
                   {availableCategories.map((cat) => (
-                    <MenuItem key={cat.id} value={cat.title}>
+                    <MenuItem key={cat.id} value={cat.id}>
                       {cat.title}
                     </MenuItem>
                   ))}

@@ -52,6 +52,7 @@ export function EpisodeModal({
   const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
 
   useEffect(() => {
+    if (!open) return;
     if (episode) {
       setSelectedAnimeId(episode.animeId);
       setTitle(episode.title);
@@ -61,7 +62,8 @@ export function EpisodeModal({
     }
     setVideoFile(null);
     setThumbnailFile(null);
-  }, [episode, defaultAnimeId, animes, open]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [episode?.id, defaultAnimeId, open]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -2,7 +2,10 @@
 
 import { useState, useMemo } from 'react';
 import { useAnimeControllerAnimeList } from '@/generated/anime/anime/anime';
+import { useCategoryControllerGetCategories } from '@/generated/anime/category/category';
 import {
+  applyCategoryTitleMap,
+  buildCategoryTitleMap,
   mapAnimeDtoToDetail,
   toApiAnimeStatus,
 } from '@/libs/utils/anime-mapper.util';
@@ -17,6 +20,8 @@ export function useTypeAnime() {
     return FORMATS_METADATA.find((f) => f.type === selectedFormat) || FORMATS_METADATA[0];
   }, [selectedFormat]);
 
+  const { data: categoriesRes } = useCategoryControllerGetCategories();
+
   const { data: animeRes, isLoading } = useAnimeControllerAnimeList({
     page: 1,
     limit: 50,
@@ -24,10 +29,12 @@ export function useTypeAnime() {
     status: statusFilter !== 'ALL' ? toApiAnimeStatus(statusFilter) : undefined,
   });
 
-  const allFetchedAnimes = useMemo(
-    () => (animeRes?.data?.items ?? []).map(mapAnimeDtoToDetail),
-    [animeRes]
-  );
+  const allFetchedAnimes = useMemo(() => {
+    const categoryMap = buildCategoryTitleMap(categoriesRes?.data);
+    return (animeRes?.data?.items ?? []).map((item) =>
+      applyCategoryTitleMap(mapAnimeDtoToDetail(item), categoryMap)
+    );
+  }, [animeRes, categoriesRes]);
 
   const formatCounts = useMemo(() => {
     const counts: Record<string, number> = {

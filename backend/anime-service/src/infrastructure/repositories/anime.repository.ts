@@ -100,7 +100,6 @@ export class AnimeRepository implements IAnimeRepository {
         ? { gte: releaseYear.startDate, lt: releaseYear.endDate }
         : releaseYear,
       status: query.status,
-      banner: { not: null },
       categories:
         categoriesList && categoriesList.length > 0
           ? {
@@ -111,7 +110,7 @@ export class AnimeRepository implements IAnimeRepository {
               },
             }
           : undefined,
-      isPublished: true,
+      isPublished: query.includeUnpublished ? undefined : true,
     };
 
     const include = {
@@ -323,6 +322,7 @@ export class AnimeRepository implements IAnimeRepository {
         averageRating: anime.getRating().getAverageScore(),
         type: anime.getType(),
         status: anime.getStatus(),
+        isPublished: anime.getIsPublic(),
         views: anime.getViews(),
         totalEpisodes: anime.getTotalEpisodes(),
         releaseDate: anime.getReleaseSchedule().getReleaseDate(),

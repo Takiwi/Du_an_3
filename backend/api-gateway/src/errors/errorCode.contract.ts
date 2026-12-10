@@ -9,6 +9,7 @@ export const ErrorCode = {
   GATEWAY_TIMEOUT: 'GATEWAY_TIMEOUT',
   SERVICE_UNAVAILABLE: 'SERVICE_UNAVAILABLE',
   INVALID_TOKEN: 'INVALID_TOKEN',
+  TOKEN_MISSING: 'TOKEN_MISSING',
   USER_BANNED: 'USER_BANNED',
   UNAUTHORIZED: 'UNAUTHORIZED',
   FORBIDDEN: 'FORBIDDEN',
@@ -71,6 +72,12 @@ export const ERROR_DEFINITIONS: Record<
     status: HttpStatus.UNAUTHORIZED,
     message: 'Invalid or expired token',
     description: 'The authentication token provided is invalid or has expired',
+  },
+  TOKEN_MISSING: {
+    code: ErrorCode.TOKEN_MISSING,
+    status: HttpStatus.UNAUTHORIZED,
+    message: 'Missing access token from cookies',
+    description: 'Access token cookie is missing or expired',
   },
   USER_BANNED: {
     code: ErrorCode.USER_BANNED,

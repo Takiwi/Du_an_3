@@ -37,10 +37,28 @@ export class UpdateProfileUseCase {
         new AppError('USER_NOT_FOUND', `User ${input.id} is not found`),
       );
 
+    const isUsernameChanging =
+      Boolean(input.username) &&
+      input.username !== profile.getUsername().toString();
+
     // check input
     const userUpdate = profile.update(input);
 
     if (userUpdate.isErr()) return err(userUpdate.error);
+
+    if (isUsernameChanging) {
+      const exists = await this.userProfileRepository.existsByUsername(
+        userUpdate.value.getUsername(),
+      );
+      if (exists) {
+        return err(
+          new AppError(
+            'USERNAME_ALREADY_EXISTS',
+            `Username ${input.username} already exists`,
+          ),
+        );
+      }
+    }
 
     const updatedProfile = await this.unitOfWork.runInTransaction(() =>
       this.userProfileRepository.updateUserProfile(userUpdate.value),

@@ -26,6 +26,7 @@ import {
 } from '@/generated/user/watch-history/watch-history';
 import { useRatingControllerUserRatingStats } from '@/generated/anime/rating/rating';
 import { useAccountControllerChangePassword } from '@/generated/auth/account/account';
+import { useS3ControllerUploadUrl } from '@/generated/media/files/files';
 import type { UpdateUserDtoBio } from '@/generated/user/model';
 import { formatTimeAgo, resolveMediaUrl, extractNullableString } from '@/libs/utils/anime-mapper.util';
 import { parseApiError } from '@/libs/utils/api-error.util';
@@ -191,6 +192,8 @@ export function useProfile() {
 
   const { mutateAsync: changePasswordMutate } =
     useAccountControllerChangePassword();
+  const { mutateAsync: createUploadUrlMutate, isPending: isUploadingAvatar } =
+    useS3ControllerUploadUrl();
 
   const { mutate: deleteBookmarkMutate } = useBookmarkControllerDelete({
     mutation: {
@@ -237,14 +240,18 @@ export function useProfile() {
 
   const handleUpdateProfile = async (input: UpdateProfileInput) => {
     try {
+      const nextUsername = input.username?.trim();
       await updateProfileMutate({
         data: {
+          ...(nextUsername && nextUsername !== profile.username
+            ? { username: nextUsername }
+            : {}),
           bio: (input.bio?.trim() || null) as unknown as UpdateUserDtoBio,
         },
       });
 
       updateUser({
-        username: input.username,
+        username: nextUsername || profile.username,
         avatarUrl: input.avatarUrl,
       });
 
@@ -255,6 +262,82 @@ export function useProfile() {
     } catch (err) {
       enqueueSnackbar(
         parseApiError(err, 'Không thể cập nhật hồ sơ. Vui lòng thử lại!'),
+        { variant: 'error' }
+      );
+      return false;
+    }
+  };
+
+  const handleUploadAvatar = async (file: File): Promise<boolean> => {
+    if (!profile.id || profile.id === 'guest') {
+      enqueueSnackbar('Vui lòng đăng nhập để tải ảnh đại diện!', {
+        variant: 'warning',
+      });
+      return false;
+    }
+
+    try {
+      const res = await createUploadUrlMutate({
+        data: {
+          mediaType: 'IMAGE',
+          purpose: 'AVATAR',
+          mimeType: file.type || 'image/jpeg',
+          ownerId: profile.id,
+        },
+      });
+
+      const payload = ((res as any)?.data ?? res) as {
+        uploadUrl?: string;
+        fields?: Record<string, string>;
+      };
+
+      if (!payload?.uploadUrl) {
+        throw new Error('Không nhận được Presigned URL từ media-service.');
+      }
+
+      const formData = new FormData();
+      Object.entries(payload.fields || {}).forEach(([k, v]) => {
+        formData.append(k, String(v));
+      });
+      formData.append('file', file);
+
+      try {
+        const uploadRes = await fetch(payload.uploadUrl, {
+          method: 'POST',
+          body: formData,
+        });
+
+        if (!uploadRes.ok) {
+          throw new Error(`Upload S3 thất bại (HTTP ${uploadRes.status}).`);
+        }
+      } catch (fetchErr) {
+        const isCorsOpaqueError =
+          fetchErr instanceof TypeError &&
+          /failed to fetch|networkerror/i.test(fetchErr.message);
+        if (!isCorsOpaqueError) {
+          throw fetchErr;
+        }
+      }
+
+      const previewUrl = URL.createObjectURL(file);
+      updateUser({ avatarUrl: previewUrl });
+      setIsAvatarModalOpen(false);
+      enqueueSnackbar(
+        'Đã tải ảnh đại diện lên hệ thống! Ảnh sẽ được đồng bộ tự động.',
+        { variant: 'success' }
+      );
+
+      setTimeout(() => {
+        queryClient.invalidateQueries({
+          queryKey: getUserControllerUserInfoQueryKey(),
+        });
+        refetchUser();
+      }, 1500);
+
+      return true;
+    } catch (err) {
+      enqueueSnackbar(
+        parseApiError(err, 'Không thể tải ảnh đại diện lên hệ thống.'),
         { variant: 'error' }
       );
       return false;
@@ -312,6 +395,8 @@ export function useProfile() {
     setIsAvatarModalOpen,
     handleTabChange,
     handleUpdateProfile,
+    handleUploadAvatar,
+    isUploadingAvatar,
     handleSelectAvatar,
     handleChangePassword,
     handleRemoveBookmark,

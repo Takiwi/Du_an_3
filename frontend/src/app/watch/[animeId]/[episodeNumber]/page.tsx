@@ -23,6 +23,7 @@ import Navbar from '@/app/widgets/Navbar/Navbar';
 import Footer from '@/app/widgets/Footer/Footer';
 import { useAuth } from '@/libs/context/auth.context';
 import { useAnimeControllerDetail } from '@/generated/anime/anime/anime';
+import { useCategoryControllerGetCategories } from '@/generated/anime/category/category';
 import { useEpisodeControllerGetEpisodeList } from '@/generated/anime/episode/episode';
 import {
   useWatchHistoryControllerCreateOrUpdateHistory,
@@ -63,6 +64,8 @@ export default function WatchPage({ params }: WatchPageProps) {
     query: { enabled: Boolean(animeId) },
   });
 
+  const { data: categoriesRes } = useCategoryControllerGetCategories();
+
   const { data: episodesRes, isLoading: isLoadingEpisodes } =
     useEpisodeControllerGetEpisodeList(
       { animeId, page: 1, limit: 100 },
@@ -87,7 +90,14 @@ export default function WatchPage({ params }: WatchPageProps) {
       return { anime: null, currentEpisode: null, currentEpisodeId: undefined };
     }
 
+    const categoryTitleMap = new Map<string, string>(
+      (categoriesRes?.data ?? []).map((c) => [c.id, c.title])
+    );
+
     const detail = mapAnimeDtoToDetail(dto);
+    detail.categories = detail.categories.map(
+      (c) => categoryTitleMap.get(c) ?? c
+    );
     const rawEpisodes = (episodesRes?.data?.items ?? [])
       .map((ep) => mapEpisodeDtoToDetail(ep, animeId))
       .sort((a, b) => a.episodeNumber - b.episodeNumber);
@@ -135,7 +145,7 @@ export default function WatchPage({ params }: WatchPageProps) {
       currentEpisode: activeEpInfo,
       currentEpisodeId: activeEpDetail?.id,
     };
-  }, [detailRes, episodesRes, animeId, episodeNum]);
+  }, [detailRes, categoriesRes, episodesRes, animeId, episodeNum]);
 
   const initialProgressSeconds = useMemo(() => {
     if (!currentEpisodeId) return 0;

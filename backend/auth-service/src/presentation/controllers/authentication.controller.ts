@@ -104,7 +104,13 @@ export class AuthenticationController {
       path: '/api/v1/auth',
     });
 
-    return result.value.accountId;
+    return new AuthResponseDto(
+      result.value.accountId,
+      result.value.email,
+      result.value.status,
+      result.value.roles,
+      result.value.permissions,
+    );
   }
 
   @ApiSuccessResponse({

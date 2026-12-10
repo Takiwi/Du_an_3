@@ -29,10 +29,10 @@ export class AnimeSearchService implements OnModuleInit, ISearch {
     AnimeSearchQuery['sort'],
     Record<string, 'asc' | 'desc'>[]
   > = {
-    newest: [{ releaseDate: 'desc' }, { id: 'desc' }],
-    oldest: [{ releaseDate: 'asc' }, { id: 'asc' }],
-    popular: [{ views: 'desc' }, { id: 'desc' }],
-    rating: [{ rating: 'desc' }, { id: 'desc' }],
+    newest: [{ releaseDate: 'desc' }],
+    oldest: [{ releaseDate: 'asc' }],
+    popular: [{ views: 'desc' }],
+    rating: [{ rating: 'desc' }],
   };
 
   constructor(
@@ -92,7 +92,25 @@ export class AnimeSearchService implements OnModuleInit, ISearch {
     }
 
     const must = query.title
-      ? [{ match: { title: query.title } }]
+      ? [
+          {
+            bool: {
+              should: [
+                { match: { title: { query: query.title, fuzziness: 'AUTO' } } },
+                { match_phrase_prefix: { title: query.title } },
+                {
+                  wildcard: {
+                    'title.keyword': {
+                      value: `*${query.title}*`,
+                      case_insensitive: true,
+                    },
+                  },
+                },
+              ],
+              minimum_should_match: 1,
+            },
+          },
+        ]
       : [{ match_all: {} }];
 
     const results = await this.client.search<AnimeDocumentSource>({
