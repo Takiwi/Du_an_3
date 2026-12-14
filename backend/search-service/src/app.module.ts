@@ -5,7 +5,11 @@ import { ClsModule, RequestIdMiddleware } from '@packages/request-context';
 import { ConfigModule } from '@nestjs/config';
 import appConfig from './configs/app.config';
 import elasticsearchConfig from './configs/elasticsearch.config';
-import { rabbitmqConfig, RabbitMqModule } from '@packages/messaging';
+import {
+  rabbitmqConfig,
+  RabbitMqModule,
+  SEARCH_ANIME_TOPOLOGY,
+} from '@packages/messaging';
 import { AnimeSearchController } from './presentation/controllers/anime-search.controller';
 import { AnimeRabbitMqController } from './presentation/controllers/animeRabbitMq.controller';
 import { HealthCheckController } from './presentation/controllers/healthCheck.controller';
@@ -21,7 +25,7 @@ import { AnimeSearchService } from './infrastructure/services/search.service';
   imports: [
     ClsModule,
     ElasticsearchModule.register(),
-    RabbitMqModule.register({ name: 'SEARCH_SERVICE' }),
+    RabbitMqModule.registerRetryTopology(SEARCH_ANIME_TOPOLOGY),
     ConfigModule.forRoot({
       isGlobal: true,
       load: [appConfig, elasticsearchConfig, rabbitmqConfig],

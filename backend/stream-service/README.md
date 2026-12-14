@@ -15,7 +15,7 @@
   - Ký URL phát video qua **AWS CloudFront Signed URL** (`StreamResponseDto`).
 
 ### Pipeline xử lý video (RabbitMQ + FFmpeg)
-- **Consumer (`STREAM_QUEUE` bind `media.fanout`):** Lắng nghe `MEDIA_SERVICE_EVENT.EPISODE_VIDEO_UPLOADED` (lọc `purpose === 'EPISODE_VIDEO'`).
+- **Consumer (`stream.media.main` bind `media.fanout` — Retry 5s → 30s → 5m → DLQ, `prefetchCount: 2`, timeout `10m`):** Lắng nghe `MEDIA_SERVICE_EVENT.EPISODE_VIDEO_UPLOADED` (lọc `purpose === 'EPISODE_VIDEO'`).
 - **Transcode (`TranscodeVideoUseCase`):**
   1. Tải `origin.mp4` từ S3 về thư mục tạm `media/videos/<videoId>/`.
   2. Kiểm tra định dạng & trích xuất metadata (độ dài video `durationSeconds`, độ phân giải...) bằng `ffprobe`.
@@ -27,7 +27,16 @@
 
 ---
 
-## 3. Biến môi trường (`.env`)
+## 3. Cơ sở dữ liệu & Hạ tầng
+
+`stream-service` là service **stateless (không sử dụng database SQL/NoSQL riêng)**:
+- **AWS S3:** Đọc video gốc (`origin.mp4`) và ghi các phân đoạn HLS (`hls/<videoId>/master.m3u8`, `*.ts`).
+- **AWS CloudFront:** Phân phối nội dung HLS qua Signed URL.
+- **RabbitMQ (`5672`):** Consume từ `media.fanout` qua `stream.media.main` (có retry & DLQ) và publish kết quả transcode lên `stream.fanout` qua `ConfirmChannel`.
+
+---
+
+## 4. Biến môi trường (`.env`)
 
 Xem mẫu tại [`.env.example`](.env.example).
 
@@ -49,7 +58,7 @@ Xem mẫu tại [`.env.example`](.env.example).
 
 ---
 
-## 4. Lệnh thường dùng
+## 5. Lệnh thường dùng
 
 ```bash
 # Chạy dev / build / xuất OpenAPI

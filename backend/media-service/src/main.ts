@@ -4,8 +4,8 @@ import { Logger } from 'nestjs-pino';
 import { ValidationError, ValidationPipe } from '@nestjs/common';
 import { ValidationFieldException } from '@presentation/errors/validationField.error';
 import {
+  MEDIA_STREAM_QUEUES,
   RabbitMqService,
-  MEDIA_SERVICE_QUEUES,
   STREAM_SERVICE_EXCHANGE,
 } from '@packages/messaging';
 import { MicroserviceOptions } from '@nestjs/microservices';
@@ -53,10 +53,15 @@ async function bootstrap() {
   const rabbitMqService = app.get(RabbitMqService);
 
   app.connectMicroservice<MicroserviceOptions>(
-    rabbitMqService.getOptionsTopic(MEDIA_SERVICE_QUEUES.MEDIA_QUEUE, false, {
-      name: STREAM_SERVICE_EXCHANGE.STREAM_FANOUT,
-      type: 'fanout',
-    }),
+    rabbitMqService.getConsumerOptions(
+      MEDIA_STREAM_QUEUES.MAIN_QUEUE,
+      false,
+      {
+        name: STREAM_SERVICE_EXCHANGE.STREAM_FANOUT,
+        type: 'fanout',
+      },
+      { dlqQueue: MEDIA_STREAM_QUEUES.DLQ_QUEUE },
+    ),
   );
 
   await app.startAllMicroservices();

@@ -34,7 +34,7 @@ import { CategoryRepository } from '@infrastructure/repositories/category.reposi
 import { FRANCHISE_REPOSITORY } from '@domain/repositories/IFranchise.repository';
 import { FranchiseRepository } from '@infrastructure/repositories/franchise.repository';
 import { CreateFranchiseUseCase } from '@application/usecase/franchise/createFranchise.usecase';
-import { RabbitMqModule } from '@packages/messaging';
+import { ANIME_RETRY_TOPOLOGIES, RabbitMqModule } from '@packages/messaging';
 import { CqrsModule } from '@nestjs/cqrs';
 import { UpdateFranchiseUseCase } from '@application/usecase/franchise/updateFranchise.usecase';
 import { CreateAnimeWithFranchiseUseCase } from '@application/usecase/anime/createAnimeWithFranchise.usecase';
@@ -95,7 +95,8 @@ import { RatingStatisticsUseCase } from '@application/usecase/rating/ratingStati
     RedisModule.register(),
     ScheduleModule.forRoot(),
     CqrsModule.forRoot(),
-    RabbitMqModule.registerDirectPublisher(),
+    RabbitMqModule.registerPublisher(),
+    RabbitMqModule.registerRetryTopology(ANIME_RETRY_TOPOLOGIES),
   ],
   controllers: [
     AnimeController,

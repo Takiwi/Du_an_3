@@ -7,10 +7,11 @@ import { MicroserviceOptions, Transport } from '@nestjs/microservices';
 // import { PROTO_PACKAGES, PROTO_PATHS, GRPC_URL } from '@packages/grpc';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import {
-  RabbitMqService,
+  ANIME_MEDIA_QUEUES,
+  ANIME_STREAM_QUEUES,
   MEDIA_SERVICE_EXCHANGE,
+  RabbitMqService,
   STREAM_SERVICE_EXCHANGE,
-  ANIME_SERVICE_QUEUES,
 } from '@packages/messaging';
 import { GRPC_URL, PROTO_PACKAGES, PROTO_PATHS } from '@packages/grpc';
 
@@ -59,17 +60,27 @@ async function bootstrap() {
   const rabbitMqService = app.get(RabbitMqService);
 
   app.connectMicroservice<MicroserviceOptions>(
-    rabbitMqService.getOptionsTopic(ANIME_SERVICE_QUEUES.ANIME_QUEUE, false, {
-      name: STREAM_SERVICE_EXCHANGE.STREAM_FANOUT,
-      type: 'fanout',
-    }),
+    rabbitMqService.getConsumerOptions(
+      ANIME_STREAM_QUEUES.MAIN_QUEUE,
+      false,
+      {
+        name: STREAM_SERVICE_EXCHANGE.STREAM_FANOUT,
+        type: 'fanout',
+      },
+      { dlqQueue: ANIME_STREAM_QUEUES.DLQ_QUEUE },
+    ),
   );
 
   app.connectMicroservice<MicroserviceOptions>(
-    rabbitMqService.getOptionsTopic(ANIME_SERVICE_QUEUES.ANIME_QUEUE, false, {
-      name: MEDIA_SERVICE_EXCHANGE.MEDIA_FANOUT,
-      type: 'fanout',
-    }),
+    rabbitMqService.getConsumerOptions(
+      ANIME_MEDIA_QUEUES.MAIN_QUEUE,
+      false,
+      {
+        name: MEDIA_SERVICE_EXCHANGE.MEDIA_FANOUT,
+        type: 'fanout',
+      },
+      { dlqQueue: ANIME_MEDIA_QUEUES.DLQ_QUEUE },
+    ),
   );
 
   // gRPC

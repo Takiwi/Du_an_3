@@ -7,6 +7,7 @@ import {
   createdAccountEvent,
   deletedAccountEvent,
   RabbitMqService,
+  USER_AUTH_TOPOLOGY,
 } from '@packages/messaging';
 
 @Controller()
@@ -22,19 +23,26 @@ export class AccountEventController {
     const decode = createdAccountEvent.safeParse(data);
 
     if (decode.error) {
-      this.rabbitMqService.nack(context);
+      this.rabbitMqService.sendToDlq(
+        context,
+        USER_AUTH_TOPOLOGY.dlqQueue,
+        'Invalid ACCOUNT_CREATED payload',
+      );
       return;
     }
 
     try {
-      const result = await this.createProfileUseCase.execute(decode.data.data);
+      const result = await this.rabbitMqService.runWithTimeout(
+        () => this.createProfileUseCase.execute(decode.data.data),
+        undefined,
+        AUTH_SERVICE_EVENT.ACCOUNT_CREATED,
+      );
 
       if (result.isErr()) throw result.error;
 
       this.rabbitMqService.ack(context);
     } catch (error) {
-      this.rabbitMqService.nack(context);
-      throw error;
+      this.rabbitMqService.handleRetryOrDlq(context, USER_AUTH_TOPOLOGY, error);
     }
   }
 
@@ -43,21 +51,26 @@ export class AccountEventController {
     const decode = deletedAccountEvent.safeParse(data);
 
     if (decode.error) {
-      this.rabbitMqService.nack(context);
+      this.rabbitMqService.sendToDlq(
+        context,
+        USER_AUTH_TOPOLOGY.dlqQueue,
+        'Invalid ACCOUNT_DELETED payload',
+      );
       return;
     }
 
     try {
-      const result = await this.deleteProfileUseCase.execute(
-        decode.data.data.id,
+      const result = await this.rabbitMqService.runWithTimeout(
+        () => this.deleteProfileUseCase.execute(decode.data.data.id),
+        undefined,
+        AUTH_SERVICE_EVENT.ACCOUNT_DELETED,
       );
 
       if (result.isErr()) throw result.error;
 
       this.rabbitMqService.ack(context);
     } catch (error) {
-      this.rabbitMqService.nack(context);
-      throw error;
+      this.rabbitMqService.handleRetryOrDlq(context, USER_AUTH_TOPOLOGY, error);
     }
   }
 }

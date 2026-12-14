@@ -5,10 +5,11 @@ import {
   AnimeServiceClient,
   decodeAppError,
   FindByAnimeIdResponse,
+  withResilience,
 } from '@packages/grpc';
 import { type ILogger, LOGGER_TOKEN } from '@packages/logging';
 import { AppError } from '@packages/pattern';
-import { firstValueFrom, timeout } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 import {
   mapAnimeGrpcErrorToAppError,
   mapAnimeReasonToUserErrorCode,
@@ -27,7 +28,9 @@ export class AnimeClient implements OnModuleInit, IAnimeClient {
 
   async findByEpisodeId(episodeIds: string[]): Promise<EpisodeSnapshot[]> {
     const results = await firstValueFrom(
-      this.anime.findByEpisodeId({ episodeId: episodeIds }).pipe(timeout(3000)),
+      this.anime
+        .findByEpisodeId({ episodeId: episodeIds })
+        .pipe(withResilience({ timeoutMs: 3000, idempotent: true })),
     ).catch((error: unknown) => {
       const gRpcError = decodeAppError(error);
 
@@ -59,7 +62,9 @@ export class AnimeClient implements OnModuleInit, IAnimeClient {
 
   async findByAnimeId(animeId: string): Promise<FindByAnimeIdResponse> {
     return firstValueFrom(
-      this.anime.findByAnimeId({ animeId }).pipe(timeout(3000)),
+      this.anime
+        .findByAnimeId({ animeId })
+        .pipe(withResilience({ timeoutMs: 3000, idempotent: true })),
     ).catch((error: unknown) => {
       const gRpcError = decodeAppError(error);
 

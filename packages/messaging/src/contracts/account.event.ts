@@ -8,8 +8,15 @@ export const AUTH_SERVICE_EXCHANGE = {
 };
 
 export const AUTH_SERVICE_QUEUES = {
-  AUTH_QUEUE: "AUTH_QUEUE",
+  MAIN_QUEUE: "auth.main",
+  DLQ_QUEUE: "auth.dlq",
 };
+
+export const AUTH_RETRY_TIERS = [
+  { queue: `auth.retry.5s`, delayMs: 5_000 },
+  { queue: `auth.retry.30s`, delayMs: 30_000 },
+  { queue: `auth.retry.5m`, delayMs: 300_000 },
+];
 
 export const AUTH_SERVICE_EVENT = {
   ACCOUNT_CREATED: "account.created",

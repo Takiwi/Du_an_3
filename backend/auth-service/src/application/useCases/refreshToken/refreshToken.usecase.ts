@@ -52,15 +52,7 @@ export class RefreshTokenUseCase {
     // 2. Hash token
     const hashedToken = this.cryptoService.hash(token);
 
-    // 3. Find refresh token session in repository
-    const hasRefreshToken =
-      await this.refreshTokenRepository.findByToken(hashedToken);
-
-    if (!hasRefreshToken) {
-      return err(new AppError('INVALID_TOKEN', 'Not found token'));
-    }
-
-    // 4. Validate account in Auth repository
+    // 3. Validate account in Auth repository
     const accountId = AccountId.reconstitute(payload.sub);
 
     const account = await this.accountRepository.findById(accountId);
@@ -73,18 +65,30 @@ export class RefreshTokenUseCase {
       return err(new AppError('USER_BANNED', 'The account has been banned'));
     }
 
-    // 5. Detect token reuse
-    const reuseCheck = hasRefreshToken.isReuse(hashedToken);
+    const result = await this.unitOfWork.runInTransaction(async () => {
+      // 4. Find refresh token session in repository
+      const hasRefreshToken =
+        await this.refreshTokenRepository.findByToken(hashedToken);
 
-    if (reuseCheck.isErr()) {
-      await this.unitOfWork.runInTransaction(async () => {
+      if (!hasRefreshToken) {
+        return err(new AppError('REFRESH_TOKEN_NOT_FOUND', 'Not found token'));
+      }
+
+      // 5. Detect token reuse
+      const reuseCheck = hasRefreshToken.isReuse(hashedToken);
+
+      if (reuseCheck.isErr()) {
         await this.refreshTokenRepository.revokeAllForUser(
           hasRefreshToken.getAccountId(),
         );
-      });
 
-      return err(reuseCheck.error);
-    }
+        return err(reuseCheck.error);
+      }
+
+      return ok(hasRefreshToken);
+    });
+
+    if (result.isErr()) return err(result.error);
 
     // 6. get account role and permission
     const roles = await this.roleRepository.findManyRoleAndPermissionByIds(
@@ -126,7 +130,7 @@ export class RefreshTokenUseCase {
     return ok({
       accessToken,
       refreshToken,
-      refreshTokenExpiresAt: hasRefreshToken.getExpiresAt(),
+      refreshTokenExpiresAt: result.value.getExpiresAt(),
     });
   }
 }

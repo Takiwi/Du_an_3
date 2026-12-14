@@ -7,7 +7,7 @@ import { S3Module } from '@packages/s3';
 import { AppLoggerModule } from '@packages/logging';
 import { SQSClient } from '@aws-sdk/client-sqs';
 import { ScheduleModule } from '@nestjs/schedule';
-import { RabbitMqModule } from '@packages/messaging';
+import { MEDIA_STREAM_TOPOLOGY, RabbitMqModule } from '@packages/messaging';
 import { S3Controller } from '@presentation/controllers/s3.controller';
 import { ClsModule, RequestIdMiddleware } from '@packages/request-context';
 import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
@@ -52,7 +52,8 @@ import { ProcessImageUseCase } from '@application/usecases/processImage.usecase'
     }),
     S3Module.register(),
     AppLoggerModule.forRoot('MEDIA_SERVICE'),
-    RabbitMqModule.registerDirectPublisher(),
+    RabbitMqModule.registerPublisher(),
+    RabbitMqModule.registerRetryTopology(MEDIA_STREAM_TOPOLOGY),
     ScheduleModule.forRoot(),
   ],
   providers: [

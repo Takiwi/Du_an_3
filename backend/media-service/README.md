@@ -18,13 +18,62 @@
    - Kiểm tra metadata thực tế trên S3 (`HeadObjectCommand`), kiểm tra magic bytes / định dạng ảnh (`ProcessImageUseCase`), chuyển trạng thái `MediaAsset` sang `READY` và lưu `OutboxEvent`.
 2. **RabbitMQ Outbox (`OutboxPublisher`):**
    - Phát sự kiện lên Fanout Exchange `media.fanout` (`episode.video.uploaded`, `poster.uploaded`, `banner.uploaded`) tới `anime-service` và `stream-service`.
-3. **RabbitMQ Consumers (`MEDIA_QUEUE`):**
-   - Nghe `STREAM_TRANSCODING_SUCCESSES` (`stream.fanout`) để cập nhật metadata/trạng thái sau khi transcode HLS.
+3. **RabbitMQ Consumers (`media.stream.main` — Retry 5s → 30s → 5m → DLQ):**
+   - Nghe `stream.transcoding_successes` (`stream.fanout`) để cập nhật metadata/trạng thái sau khi transcode HLS.
    - Nghe `ANIME_DELETED` và `EPISODE_DELETE` để dọn file trên S3 và xóa bản ghi `MediaAsset`.
 
 ---
 
-## 3. Biến môi trường (`.env`)
+## 3. Cơ sở dữ liệu & Hạ tầng
+
+- **PostgreSQL (`5435`):** Lưu trữ metadata vòng đời tệp media và outbox events (`MediaAsset`, `outbox_events`).
+- **AWS S3 & SQS:** Lưu trữ file gốc/HLS và nhận thông báo `ObjectCreated` từ S3 qua SQS.
+- **RabbitMQ (`5672`):** Publish lên `media.fanout` và consume từ `stream.fanout` qua `media.stream.main` kèm retry & DLQ.
+
+### Sơ đồ cấu trúc Database (PostgreSQL / Prisma)
+
+```mermaid
+erDiagram
+    MediaAsset {
+        String id PK
+        MediaType mediaType "IMAGE | VIDEO"
+        PURPOSE purpose "AVATAR | POSTER | BANNER | EPISODE_VIDEO | THUMBNAIL"
+        STATUS status "DEFAULT UPLOADING"
+        String originalObjectKey UK
+        String mimeType
+        BigInt size "nullable"
+        String ownerId "INDEX"
+        DateTime createdAt
+        DateTime updateAt
+    }
+
+    OutboxEvent {
+        String id PK "uuid"
+        String eventType
+        String aggregateType
+        String aggregateId
+        Json payload
+        OutboxStatus status "DEFAULT PENDING"
+        DateTime createdAt
+        DateTime publishedAt "nullable"
+        Int attempts "DEFAULT 0"
+        DateTime nextAttemptAt
+        String lastError "nullable"
+    }
+```
+
+### Giải thích chi tiết từng bảng
+
+1. **`MediaAsset`**: Quản lý trạng thái và metadata của từng file upload lên S3.
+   - `mediaType`: `IMAGE` hoặc `VIDEO`.
+   - `purpose`: `AVATAR`, `POSTER`, `BANNER`, `EPISODE_VIDEO`, `THUMBNAIL`.
+   - `status`: Vòng đời `UPLOADING` -> `UPLOADED` -> `PROCESSING` -> `READY` (hoặc `FAILED`, `DELETING`).
+   - `originalObjectKey`: Đường dẫn object gốc trên S3 (unique), `ownerId` được đánh index để tra cứu nhanh theo chủ sở hữu (user/anime/episode).
+2. **`OutboxEvent` (`outbox_events`)**: Ghi nhận sự kiện upload hoàn tất (`media.video.episode_video.uploaded`, `media.image.*.uploaded`) trong cùng transaction với `MediaAsset` (`OutboxStatus`: `PENDING` | `PUBLISHED`), kèm index `[status, nextAttemptAt, createdAt]` cho `OutboxPublisher`.
+
+---
+
+## 4. Biến môi trường (`.env`)
 
 Xem mẫu tại [`.env.example`](.env.example).
 
@@ -52,7 +101,7 @@ Xem mẫu tại [`.env.example`](.env.example).
 
 ---
 
-## 4. Lệnh thường dùng
+## 5. Lệnh thường dùng
 
 ```bash
 # Bật Postgres (port 5435) của media-service

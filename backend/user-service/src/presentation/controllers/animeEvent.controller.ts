@@ -8,6 +8,7 @@ import {
   deletedAnimeEvent,
   RabbitMqService,
   updatedAnimeEvent,
+  USER_ANIME_TOPOLOGY,
 } from '@packages/messaging';
 
 @Controller()
@@ -27,20 +28,31 @@ export class AnimeEventController {
     const rawData = deletedAnimeEvent.safeParse(data);
 
     if (rawData.error) {
-      this.rabbitMqService.nack(context);
+      this.rabbitMqService.sendToDlq(
+        context,
+        USER_ANIME_TOPOLOGY.dlqQueue,
+        'Invalid ANIME_DELETED payload',
+      );
       return;
     }
 
     try {
       const payload = rawData.data.data;
 
-      await this.animeDeleteEventUseCase.execute(payload.id);
-    } catch (error) {
-      this.rabbitMqService.nack(context);
-      throw error;
-    }
+      await this.rabbitMqService.runWithTimeout(
+        () => this.animeDeleteEventUseCase.execute(payload.id),
+        undefined,
+        ANIME_SERVICE_EVENT.ANIME_DELETED,
+      );
 
-    this.rabbitMqService.ack(context);
+      this.rabbitMqService.ack(context);
+    } catch (error) {
+      this.rabbitMqService.handleRetryOrDlq(
+        context,
+        USER_ANIME_TOPOLOGY,
+        error,
+      );
+    }
   }
 
   @EventPattern(ANIME_SERVICE_EVENT.ANIME_UPDATED)
@@ -51,22 +63,33 @@ export class AnimeEventController {
     const rawData = updatedAnimeEvent.safeParse(data);
 
     if (rawData.error) {
-      this.rabbitMqService.nack(context);
+      this.rabbitMqService.sendToDlq(
+        context,
+        USER_ANIME_TOPOLOGY.dlqQueue,
+        'Invalid ANIME_UPDATED payload',
+      );
       return;
     }
 
     try {
       const payload = rawData.data.data;
-      const result = await this.animeUpdateEventUseCase.execute(payload);
+      const result = await this.rabbitMqService.runWithTimeout(
+        () => this.animeUpdateEventUseCase.execute(payload),
+        undefined,
+        ANIME_SERVICE_EVENT.ANIME_UPDATED,
+      );
 
       if (result.isErr()) throw result.error;
 
       this.rabbitMqService.ack(context);
       this.logger.info(`Number of anime record updated: ${result.value}`);
     } catch (error) {
-      this.rabbitMqService.nack(context);
       this.logger.error(`Anime snapshot update error: ${error}`);
-      throw error;
+      this.rabbitMqService.handleRetryOrDlq(
+        context,
+        USER_ANIME_TOPOLOGY,
+        error,
+      );
     }
   }
 }

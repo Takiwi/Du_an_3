@@ -5,6 +5,7 @@ import {
   ANIME_SERVICE_EVENT,
   deletedEpisodeEvent,
   RabbitMqService,
+  USER_ANIME_TOPOLOGY,
 } from '@packages/messaging';
 
 @Controller()
@@ -22,18 +23,29 @@ export class EpisodeEventController {
     const rawData = deletedEpisodeEvent.safeParse(data);
 
     if (rawData.error) {
-      this.rabbitMqService.nack(context);
+      this.rabbitMqService.sendToDlq(
+        context,
+        USER_ANIME_TOPOLOGY.dlqQueue,
+        'Invalid EPISODE_DELETE payload',
+      );
       return;
     }
 
     try {
       const payload = rawData.data.data;
-      await this.episodeEventDeleteUseCase.execute(payload.episodeId);
-    } catch (error) {
-      this.rabbitMqService.nack(context);
-      throw error;
-    }
+      await this.rabbitMqService.runWithTimeout(
+        () => this.episodeEventDeleteUseCase.execute(payload.episodeId),
+        undefined,
+        ANIME_SERVICE_EVENT.EPISODE_DELETE,
+      );
 
-    this.rabbitMqService.ack(context);
+      this.rabbitMqService.ack(context);
+    } catch (error) {
+      this.rabbitMqService.handleRetryOrDlq(
+        context,
+        USER_ANIME_TOPOLOGY,
+        error,
+      );
+    }
   }
 }

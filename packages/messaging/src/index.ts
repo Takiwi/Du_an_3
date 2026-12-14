@@ -1,5 +1,6 @@
 export * from "./rabbitmq/rabbit.module";
 export * from "./rabbitmq/rabbit.service";
+export * from "./contracts/base.event";
 export * from "./contracts/account.event";
 export * from "./contracts/anime.event";
 export * from "./contracts/media.event";

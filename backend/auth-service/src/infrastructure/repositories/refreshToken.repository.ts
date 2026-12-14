@@ -42,9 +42,9 @@ export class RefreshTokenRepository implements IRefreshTokenRepository {
   }
 
   async findByToken(token: string): Promise<RefreshToken | null> {
-    const result = await this.prismaService.refreshToken.findUnique({
+    const result = await this.client.refreshToken.findFirst({
       where: {
-        token,
+        OR: [{ token }, { tokensUsed: { has: token } }],
       },
     });
 

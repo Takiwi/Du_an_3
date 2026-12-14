@@ -9,10 +9,11 @@ import '@packages/common';
 import {
   ANIME_SERVICE_EXCHANGE,
   AUTH_SERVICE_EXCHANGE,
-  AUTH_SERVICE_QUEUES,
   MEDIA_SERVICE_EXCHANGE,
   RabbitMqService,
-  USER_SERVICE_QUEUES,
+  USER_ANIME_QUEUES,
+  USER_AUTH_QUEUES,
+  USER_MEDIA_QUEUES,
 } from '@packages/messaging';
 
 async function bootstrap() {
@@ -44,24 +45,39 @@ async function bootstrap() {
 
   // Rabbitmq
   app.connectMicroservice<MicroserviceOptions>(
-    rabbitMqService.getOptionsTopic(AUTH_SERVICE_QUEUES.AUTH_QUEUE, false, {
-      name: AUTH_SERVICE_EXCHANGE.AUTH_TOPIC,
-      type: 'topic',
-    }),
+    rabbitMqService.getConsumerOptions(
+      USER_AUTH_QUEUES.MAIN_QUEUE,
+      false,
+      {
+        name: AUTH_SERVICE_EXCHANGE.AUTH_TOPIC,
+        type: 'topic',
+      },
+      { dlqQueue: USER_AUTH_QUEUES.DLQ_QUEUE },
+    ),
   );
 
   app.connectMicroservice<MicroserviceOptions>(
-    rabbitMqService.getOptionsTopic(USER_SERVICE_QUEUES.USER_QUEUE, false, {
-      name: ANIME_SERVICE_EXCHANGE.ANIME_TOPIC,
-      type: 'topic',
-    }),
+    rabbitMqService.getConsumerOptions(
+      USER_ANIME_QUEUES.MAIN_QUEUE,
+      false,
+      {
+        name: ANIME_SERVICE_EXCHANGE.ANIME_TOPIC,
+        type: 'topic',
+      },
+      { dlqQueue: USER_ANIME_QUEUES.DLQ_QUEUE },
+    ),
   );
 
   app.connectMicroservice<MicroserviceOptions>(
-    rabbitMqService.getOptionsTopic(USER_SERVICE_QUEUES.USER_QUEUE, false, {
-      name: MEDIA_SERVICE_EXCHANGE.MEDIA_FANOUT,
-      type: 'fanout',
-    }),
+    rabbitMqService.getConsumerOptions(
+      USER_MEDIA_QUEUES.MAIN_QUEUE,
+      false,
+      {
+        name: MEDIA_SERVICE_EXCHANGE.MEDIA_FANOUT,
+        type: 'fanout',
+      },
+      { dlqQueue: USER_MEDIA_QUEUES.DLQ_QUEUE },
+    ),
   );
 
   await app.startAllMicroservices();

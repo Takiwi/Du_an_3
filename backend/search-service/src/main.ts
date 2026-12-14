@@ -4,7 +4,7 @@ import { MicroserviceOptions } from '@nestjs/microservices';
 import {
   ANIME_SERVICE_EXCHANGE,
   RabbitMqService,
-  SEARCH_SERVICE_QUEUES,
+  SEARCH_ANIME_QUEUES,
 } from '@packages/messaging';
 import { Logger } from 'nestjs-pino';
 import { AppModule } from './app.module';
@@ -35,10 +35,15 @@ async function bootstrap() {
   );
 
   app.connectMicroservice<MicroserviceOptions>(
-    rabbitMqService.getOptionsTopic(SEARCH_SERVICE_QUEUES.SEARCH_QUEUE, false, {
-      name: ANIME_SERVICE_EXCHANGE.ANIME_TOPIC,
-      type: 'topic',
-    }),
+    rabbitMqService.getConsumerOptions(
+      SEARCH_ANIME_QUEUES.MAIN_QUEUE,
+      false,
+      {
+        name: ANIME_SERVICE_EXCHANGE.ANIME_TOPIC,
+        type: 'topic',
+      },
+      { dlqQueue: SEARCH_ANIME_QUEUES.DLQ_QUEUE },
+    ),
   );
 
   await app.startAllMicroservices();

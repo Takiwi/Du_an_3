@@ -6,9 +6,12 @@ import { type ILogger, LOGGER_TOKEN } from '@packages/logging';
 import {
   MEDIA_SERVICE_EVENT,
   RabbitMqService,
+  STREAM_MEDIA_TOPOLOGY,
   uploadedMediaEvent,
   type UploadedMediaEvent,
 } from '@packages/messaging';
+
+const TRANSCODE_TIMEOUT_MS = 10 * 60 * 1000;
 
 @ApiCommonErrors()
 @Controller()
@@ -35,7 +38,11 @@ export class RabbitMqController {
           issues: media.error.issues,
         },
       );
-      this.rabbitMqService.nack(context);
+      this.rabbitMqService.sendToDlq(
+        context,
+        STREAM_MEDIA_TOPOLOGY.dlqQueue,
+        'Invalid EPISODE_VIDEO_UPLOADED payload',
+      );
       return;
     }
 
@@ -45,15 +52,21 @@ export class RabbitMqController {
     }
 
     try {
-      const result = await this.transcodeVideoUseCase.execute(
-        media.data.data.objectKey,
+      const result = await this.rabbitMqService.runWithTimeout(
+        () => this.transcodeVideoUseCase.execute(media.data.data.objectKey),
+        TRANSCODE_TIMEOUT_MS,
+        MEDIA_SERVICE_EVENT.EPISODE_VIDEO_UPLOADED,
       );
 
       if (result.isErr()) {
         this.logger.error(
           `Transcode failed for objectKey: ${media.data.data.objectKey} - [${result.error.code}]: ${result.error.message}`,
         );
-        this.rabbitMqService.nack(context);
+        this.rabbitMqService.handleRetryOrDlq(
+          context,
+          STREAM_MEDIA_TOPOLOGY,
+          result.error,
+        );
         return;
       }
 
@@ -62,8 +75,11 @@ export class RabbitMqController {
       this.logger.error(
         `Unexpected error transcoding objectKey: ${media.data.data.objectKey}: ${error instanceof Error ? error.message : String(error)}`,
       );
-      this.rabbitMqService.nack(context);
-      throw error;
+      this.rabbitMqService.handleRetryOrDlq(
+        context,
+        STREAM_MEDIA_TOPOLOGY,
+        error,
+      );
     }
   }
 }

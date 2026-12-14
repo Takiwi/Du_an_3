@@ -28,6 +28,7 @@ export const GRPC_URL = {
 export * from "./gRPC/gRPC.module";
 export * from "./patterns/app-error";
 export * from "./patterns/status-mapper";
+export * from "./patterns/resilience";
 
 export { Status } from "./contracts/google/rpc/status";
 export { Timestamp } from "./contracts/google/protobuf/timestamp";

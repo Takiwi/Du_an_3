@@ -16,14 +16,36 @@
 
 ### Đồng bộ Elasticsearch (RabbitMQ Consumer)
 - Khi khởi động (`AnimeService.onModuleInit`), tự động kiểm tra và tạo index `ANIME_INDEX` cùng mapping (`id: keyword`, `title: text + keyword`, `authors/studios/categories/status/type/season: keyword`, `releaseDate: date`, `rating: float`, `views: integer`).
-- Lắng nghe `SEARCH_QUEUE` (bind `anime.topic`):
+- Lắng nghe `search.anime.main` (bind `anime.topic` — Retry 5s → 30s → 5m → DLQ):
   - `anime.created`: Index tài liệu anime mới.
   - `anime.updated`: Cập nhật tài liệu anime hiện có.
   - `anime.deleted`: Xóa tài liệu anime khỏi Elasticsearch.
 
 ---
 
-## 3. Biến môi trường (`.env`)
+## 3. Cơ sở dữ liệu & Hạ tầng
+
+`search-service` **không sử dụng PostgreSQL/Redis** mà dùng **Elasticsearch (`9200`)** làm search projection store (read model) đồng bộ bất đồng bộ từ `anime-service`.
+
+### Cấu trúc Index Elasticsearch (`ANIME_INDEX`, mặc định `animes`)
+
+| Trường | Kiểu Elasticsearch | Ghi chú |
+| :--- | :--- | :--- |
+| `id` | `keyword` | Document ID của Anime |
+| `title` | `text` + `keyword` (sub-field) | Full-text search trên `title` và exact/sort trên `title.keyword` |
+| `authors` | `keyword` | Danh sách tác giả (lọc chính xác theo mảng keyword) |
+| `studios` | `keyword` | Danh sách studio |
+| `categories` | `keyword` | Danh sách thể loại |
+| `releaseDate` | `date` | Ngày phát hành (lọc theo năm & sort `newest`/`oldest`) |
+| `status` | `keyword` | `COMING_SOON`, `CURRENT_SHOWING`, `COMPLETED` |
+| `type` | `keyword` | `TV_SHOW`, `MOVIE`, `OVE`, `SPECIAL` |
+| `season` | `keyword` | `Spring`, `Summer`, `Fall`, `Winter` |
+| `rating` | `float` | Điểm đánh giá (sort `rating`) |
+| `views` | `integer` | Lượt xem (sort `popular`) |
+
+---
+
+## 4. Biến môi trường (`.env`)
 
 Xem mẫu tại [`.env.example`](.env.example).
 
@@ -41,7 +63,7 @@ Xem mẫu tại [`.env.example`](.env.example).
 
 ---
 
-## 4. Lệnh thường dùng
+## 5. Lệnh thường dùng
 
 ```bash
 # Bật Elasticsearch (port 9200)

@@ -91,14 +91,16 @@ export class AuthenticationController {
 
     res.cookie('accessToken', result.value.accessToken, {
       httpOnly: true,
-      secure: false,
+      secure:
+        this.configService.getOrThrow<string>('app.nodeEnv') === 'production',
       sameSite: 'strict',
       maxAge: this.configService.getOrThrow<number>('cookie.accessExpiresIn'),
     });
 
     res.cookie('refreshToken', result.value.refreshToken, {
       httpOnly: true,
-      secure: false,
+      secure:
+        this.configService.getOrThrow<string>('app.nodeEnv') === 'production',
       sameSite: 'strict',
       maxAge: this.configService.getOrThrow<number>('cookie.refreshExpiresIn'),
       path: '/api/v1/auth',
@@ -169,14 +171,16 @@ export class AuthenticationController {
 
     res.cookie('accessToken', result.value.accessToken, {
       httpOnly: true,
-      secure: false,
+      secure:
+        this.configService.getOrThrow<string>('app.nodeEnv') === 'production',
       sameSite: 'strict',
       maxAge: this.configService.getOrThrow<number>('cookie.accessExpiresIn'),
     });
 
     res.cookie('refreshToken', result.value.refreshToken, {
       httpOnly: true,
-      secure: false,
+      secure:
+        this.configService.getOrThrow<string>('app.nodeEnv') === 'production',
       sameSite: 'strict',
       maxAge: result.value.refreshTokenExpiresAt.getTime() - Date.now(),
       path: '/api/v1/auth',

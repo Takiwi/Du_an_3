@@ -4,6 +4,7 @@ import { UpdateEpisodeUseCase } from '@application/usecase/episode/updateEpisode
 import { Controller } from '@nestjs/common';
 import { Ctx, EventPattern, Payload, RmqContext } from '@nestjs/microservices';
 import {
+  ANIME_MEDIA_TOPOLOGY,
   MEDIA_SERVICE_EVENT,
   RabbitMqService,
   uploadedMediaEvent,
@@ -27,7 +28,11 @@ export class MediaEventController {
     const payload = uploadedMediaEvent.safeParse(event);
 
     if (payload.error) {
-      this.rabbitMqService.nack(context);
+      this.rabbitMqService.sendToDlq(
+        context,
+        ANIME_MEDIA_TOPOLOGY.dlqQueue,
+        'Invalid EPISODE_VIDEO_UPLOADED payload',
+      );
       return;
     }
 
@@ -40,19 +45,24 @@ export class MediaEventController {
     }
 
     try {
-      const result = await this.updateEpisodeUseCase.execute(rawData.ownerId, {
-        videoMediaId,
-      });
+      const result = await this.rabbitMqService.runWithTimeout(
+        () =>
+          this.updateEpisodeUseCase.execute(rawData.ownerId, {
+            videoMediaId,
+          }),
+        undefined,
+        MEDIA_SERVICE_EVENT.EPISODE_VIDEO_UPLOADED,
+      );
 
-      if (result.isErr()) {
-        this.rabbitMqService.nack(context);
-        return;
-      }
+      if (result.isErr()) throw result.error;
 
       this.rabbitMqService.ack(context);
     } catch (error) {
-      this.rabbitMqService.nack(context);
-      throw error;
+      this.rabbitMqService.handleRetryOrDlq(
+        context,
+        ANIME_MEDIA_TOPOLOGY,
+        error,
+      );
     }
   }
 
@@ -64,7 +74,11 @@ export class MediaEventController {
     const payload = uploadedMediaEvent.safeParse(event);
 
     if (payload.error) {
-      this.rabbitMqService.nack(context);
+      this.rabbitMqService.sendToDlq(
+        context,
+        ANIME_MEDIA_TOPOLOGY.dlqQueue,
+        'Invalid BANNER_UPLOADED payload',
+      );
       return;
     }
 
@@ -77,19 +91,24 @@ export class MediaEventController {
     }
 
     try {
-      const result = await this.updateAnimeUseCase.execute(rawData.ownerId, {
-        banner: mediaAssetId ?? null,
-      });
+      const result = await this.rabbitMqService.runWithTimeout(
+        () =>
+          this.updateAnimeUseCase.execute(rawData.ownerId, {
+            banner: mediaAssetId ?? null,
+          }),
+        undefined,
+        MEDIA_SERVICE_EVENT.BANNER_UPLOADED,
+      );
 
-      if (result.isErr()) {
-        this.rabbitMqService.nack(context);
-        return;
-      }
+      if (result.isErr()) throw result.error;
 
       this.rabbitMqService.ack(context);
     } catch (error) {
-      this.rabbitMqService.nack(context);
-      throw error;
+      this.rabbitMqService.handleRetryOrDlq(
+        context,
+        ANIME_MEDIA_TOPOLOGY,
+        error,
+      );
     }
   }
 
@@ -101,7 +120,11 @@ export class MediaEventController {
     const payload = uploadedMediaEvent.safeParse(event);
 
     if (payload.error) {
-      this.rabbitMqService.nack(context);
+      this.rabbitMqService.sendToDlq(
+        context,
+        ANIME_MEDIA_TOPOLOGY.dlqQueue,
+        'Invalid POSTER_UPLOADED payload',
+      );
       return;
     }
 
@@ -109,7 +132,11 @@ export class MediaEventController {
     const mediaAssetId = rawData.objectKey.split('/')[2];
 
     if (!mediaAssetId) {
-      this.rabbitMqService.nack(context);
+      this.rabbitMqService.sendToDlq(
+        context,
+        ANIME_MEDIA_TOPOLOGY.dlqQueue,
+        'Missing mediaAssetId in objectKey',
+      );
       return;
     }
 
@@ -119,20 +146,21 @@ export class MediaEventController {
     }
 
     try {
-      const result = await this.handleUploadPoster.execute(
-        rawData.ownerId,
-        mediaAssetId,
+      const result = await this.rabbitMqService.runWithTimeout(
+        () => this.handleUploadPoster.execute(rawData.ownerId, mediaAssetId),
+        undefined,
+        MEDIA_SERVICE_EVENT.POSTER_UPLOADED,
       );
 
-      if (result.isErr()) {
-        this.rabbitMqService.nack(context);
-        return;
-      }
+      if (result.isErr()) throw result.error;
 
       this.rabbitMqService.ack(context);
     } catch (error) {
-      this.rabbitMqService.nack(context);
-      throw error;
+      this.rabbitMqService.handleRetryOrDlq(
+        context,
+        ANIME_MEDIA_TOPOLOGY,
+        error,
+      );
     }
   }
 }

@@ -1,5 +1,9 @@
 import z from "zod";
-import { createEventSchema } from "./base.event";
+import {
+  createEventSchema,
+  createRetryTiers,
+  RetryTopologyConfig,
+} from "./base.event";
 
 export const ANIME_SERVICE_EVENT_VERSION = 1;
 
@@ -11,6 +15,33 @@ export const ANIME_SERVICE_EXCHANGE = {
 export const ANIME_SERVICE_QUEUES = {
   ANIME_QUEUE: "ANIME_QUEUE",
 };
+
+export const ANIME_STREAM_QUEUES = {
+  MAIN_QUEUE: "anime.stream.main",
+  DLQ_QUEUE: "anime.stream.dlq",
+} as const;
+
+export const ANIME_MEDIA_QUEUES = {
+  MAIN_QUEUE: "anime.media.main",
+  DLQ_QUEUE: "anime.media.dlq",
+} as const;
+
+export const ANIME_STREAM_TOPOLOGY: RetryTopologyConfig = {
+  mainQueue: ANIME_STREAM_QUEUES.MAIN_QUEUE,
+  retryQueues: createRetryTiers("anime.stream"),
+  dlqQueue: ANIME_STREAM_QUEUES.DLQ_QUEUE,
+};
+
+export const ANIME_MEDIA_TOPOLOGY: RetryTopologyConfig = {
+  mainQueue: ANIME_MEDIA_QUEUES.MAIN_QUEUE,
+  retryQueues: createRetryTiers("anime.media"),
+  dlqQueue: ANIME_MEDIA_QUEUES.DLQ_QUEUE,
+};
+
+export const ANIME_RETRY_TOPOLOGIES: RetryTopologyConfig[] = [
+  ANIME_STREAM_TOPOLOGY,
+  ANIME_MEDIA_TOPOLOGY,
+];
 
 export const ANIME_SERVICE_EVENT = {
   ANIME_CREATED: "anime.created",

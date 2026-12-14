@@ -26,7 +26,7 @@ import { AccountEventController } from '@presentation/controllers/accountEvent.c
 import { PrismaUnitOfWork } from '@infrastructure/services/prismaUnitOfWork.service';
 import { PrismaTransaction } from '@infrastructure/services/prisma-transaction-context.service';
 import { TRANSACTION_ROLLBACK_ERROR } from '@application/ports/IUnitOfWork.port';
-import { RabbitMqModule } from '@packages/messaging';
+import { RabbitMqModule, USER_RETRY_TOPOLOGIES } from '@packages/messaging';
 import rabbitConfig from './config/rabbit.config';
 import { RedisModule } from '@packages/redis';
 import {
@@ -94,7 +94,7 @@ import { WatchStatisticsUseCase } from '@application/useCases/watchHistory/watch
     }),
     AppLoggerModule.forRoot('USER_SERVICE'),
     ScheduleModule.forRoot(),
-    RabbitMqModule.register({ name: 'USER_SERVICE' }), // currently not in use
+    RabbitMqModule.registerRetryTopology(USER_RETRY_TOPOLOGIES),
     ClsModule,
     RedisModule.register(),
     GRpcModule.register(

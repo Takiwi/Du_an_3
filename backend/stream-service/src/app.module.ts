@@ -3,7 +3,11 @@ import { ConfigModule } from '@nestjs/config';
 import appConfig from './configs/app.config';
 import s3Config from './configs/s3.config';
 import { S3Module } from '@packages/s3';
-import { rabbitmqConfig, RabbitMqModule } from '@packages/messaging';
+import {
+  rabbitmqConfig,
+  RabbitMqModule,
+  STREAM_MEDIA_TOPOLOGY,
+} from '@packages/messaging';
 import { AppLoggerModule } from '@packages/logging';
 import { RabbitMqController } from '@presentation/controllers/rabbitmq.controller';
 import { FFMPEG_TOKEN } from '@application/ports/IFfmpeg.port';
@@ -29,7 +33,8 @@ import {} from '@packages/messaging';
       load: [appConfig, s3Config, rabbitmqConfig],
     }),
     S3Module.register(),
-    RabbitMqModule.registerDirectPublisher(),
+    RabbitMqModule.registerPublisher(),
+    RabbitMqModule.registerRetryTopology(STREAM_MEDIA_TOPOLOGY),
     AppLoggerModule.forRoot('STREAM_SERVICE'),
   ],
   providers: [

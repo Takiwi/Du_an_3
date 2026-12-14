@@ -26,14 +26,100 @@
 
 ### Scheduler & Đồng bộ liên dịch vụ
 - **Scheduler (`WatchHistoryScheduler`):** Chạy mỗi `30s` (`@Interval(30000)`), gom các key từ `watch:dirty`, gọi gRPC `findByEpisodeId` nếu snapshot tập chưa verified, upsert `EpisodeSnapshot` + `WatchHistory` xuống Postgres và tính trạng thái `completed` ($\ge 90\%$ thời lượng).
-- **RabbitMQ Consumers:**
-  - `AUTH_QUEUE` (bind `auth.topic`): lắng nghe `account.created` (tạo profile idempotent) và `account.deleted` (xóa profile).
-  - `USER_QUEUE` (bind `anime.topic`): lắng nghe `anime.deleted`, `anime.updated`, `episode.delete` để cập nhật/xóa `AnimeSnapshot`, `EpisodeSnapshot`, `Comment`, `Bookmark`, `WatchHistory` và dọn sạch Redis cache.
+- **RabbitMQ Consumers (Retry 5s → 30s → 5m → DLQ):**
+  - `user.auth.main` (bind `auth.topic`): lắng nghe `account.created` (tạo profile idempotent) và `account.deleted` (xóa profile).
+  - `user.anime.main` (bind `anime.topic`): lắng nghe `anime.deleted`, `anime.updated`, `episode.delete` để cập nhật/xóa `AnimeSnapshot`, `EpisodeSnapshot`, `Comment`, `Bookmark`, `WatchHistory` và dọn sạch Redis cache.
+  - `user.media.main` (bind `media.fanout`): lắng nghe `media.image.avatar.uploaded` để cập nhật avatar người dùng.
 - **gRPC Client (`ANIME_GRPC_CLIENT`):** Kết nối tới `anime-service` (`localhost:5001`) để lấy dữ liệu snapshot khi bookmark hoặc flush lịch sử xem.
 
 ---
 
-## 3. Biến môi trường (`.env`)
+## 3. Cơ sở dữ liệu & Hạ tầng
+
+- **PostgreSQL (`5434`):** Lưu trữ hồ sơ người dùng, bookmark, comment, lịch sử xem và snapshot anime/episode (`Users`, `AnimeSnapshot`, `EpisodeSnapshot`, `Bookmark`, `Comment`, `WatchHistory`).
+- **Redis (`6381`):** Cache tiến độ xem Write-Behind (`watch:${userId}:${episodeId}`, `episode:${episodeId}`, `watch:dirty`).
+- **RabbitMQ (`5672`):** Consume từ `auth.topic`, `anime.topic`, `media.fanout` với topology retry (`*.retry.5s`, `*.retry.30s`, `*.retry.5m`) và DLQ (`*.dlq`).
+
+### Sơ đồ cấu trúc Database (PostgreSQL / Prisma)
+
+```mermaid
+erDiagram
+    User ||--o{ Bookmark : "saves"
+    AnimeSnapshot ||--o{ Bookmark : "bookmarked in"
+    EpisodeSnapshot ||--o{ WatchHistory : "tracked in"
+    Comment ||--o{ Comment : "replies"
+
+    User {
+        String id PK
+        String username UK "varchar(255)"
+        String displayName "varchar(255)"
+        String email UK "varchar(255)"
+        String avatar UK "nullable"
+        String bio "nullable"
+        DateTime createdAt
+        DateTime updatedAt
+        DateTime lastUsernameChangedAt "nullable"
+    }
+
+    AnimeSnapshot {
+        String id PK
+        String title
+        String poster "nullable"
+        DateTime updateAt "nullable"
+    }
+
+    EpisodeSnapshot {
+        String id PK
+        String animeId "INDEX"
+        String title "nullable"
+        Decimal episodeNumber
+        String thumbnail "nullable"
+        DateTime updateAt "nullable"
+        Int duration
+    }
+
+    Bookmark {
+        String id PK
+        String userId FK "UNIQUE(userId, animeId)"
+        String animeId FK "UNIQUE(userId, animeId)"
+        DateTime createdAt
+    }
+
+    Comment {
+        String id PK
+        String userId "INDEX"
+        String episodeId "INDEX"
+        String parentId FK "nullable, self-ref"
+        String replyToUserId "nullable"
+        String content
+        CommentStatus status "DEFAULT PUBLISHED"
+        DateTime editedAt "nullable"
+        DateTime createdAt
+        DateTime updatedAt
+    }
+
+    WatchHistory {
+        String userId PK,FK
+        String episodeId PK,FK
+        Int progressSeconds "DEFAULT 0"
+        Boolean completed "DEFAULT false"
+        DateTime lastWatchAt "nullable"
+        DateTime createdAt
+        DateTime updatedAt
+    }
+```
+
+### Giải thích chi tiết từng bảng & quan hệ
+
+1. **`User` (tên bảng vật lý: `Users`)**: Lưu thông tin hồ sơ người dùng (`username`, `email`, `avatar` đều unique), cùng `lastUsernameChangedAt` để kiểm soát cooldown đổi username.
+2. **`AnimeSnapshot` & `EpisodeSnapshot`**: Bảng bản sao cục bộ dữ liệu phim/tập phim được đồng bộ từ `anime-service` qua gRPC (khi tạo bookmark hoặc flush watch history) và RabbitMQ (`anime.updated`, `anime.deleted`, `episode.delete`), giúp `user-service` truy vấn độc lập không cần gọi chéo DB.
+3. **`Bookmark`**: Liên kết `User` và `AnimeSnapshot` (`onDelete: Cascade`) với ràng buộc `@@unique([userId, animeId])` để mỗi user chỉ bookmark một anime tối đa 1 lần.
+4. **`Comment`**: Hỗ trợ bình luận nhiều cấp (comment gốc + reply) thông qua khóa ngoại tự tham chiếu `parentId -> id` (`onDelete: Cascade`). Enum `CommentStatus` gồm `PUBLISHED`, `BANNED`, `DELETED`. Có các index tối ưu cho truy vấn phân trang cursor theo tập phim (`[episodeId, parentId, createdAt(sort: Desc)]`), lấy replies (`[parentId, createdAt]`) và lọc theo `userId`.
+5. **`WatchHistory`**: Khóa chính kép `@@id([userId, episodeId])` liên kết với `EpisodeSnapshot` (`onDelete: Cascade`), ghi nhận `progressSeconds`, cờ `completed` ($\ge 90\%$ thời lượng) và `lastWatchAt` (có index `[userId, lastWatchAt(sort: Desc)]` để lấy lịch sử xem gần nhất).
+
+---
+
+## 4. Biến môi trường (`.env`)
 
 Xem mẫu tại [`.env.example`](.env.example).
 
@@ -56,7 +142,7 @@ Xem mẫu tại [`.env.example`](.env.example).
 
 ---
 
-## 4. Lệnh thường dùng
+## 5. Lệnh thường dùng
 
 ```bash
 # Bật Postgres (5434) & Redis (6381) của user-service

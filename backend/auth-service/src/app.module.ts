@@ -81,7 +81,7 @@ import { GetAccountUseCase } from '@application/useCases/account/getAccounts.use
     AppLoggerModule.forRoot('AUTH_SERVICE'),
     ScheduleModule.forRoot(),
     PassportModule,
-    RabbitMqModule.registerDirectPublisher(),
+    RabbitMqModule.registerPublisher(),
     JwtModule.registerAsync({
       useFactory: (configService: ConfigService) => ({
         privateKey: configService.getOrThrow<string>('JWT_PRIVATE_KEY'),

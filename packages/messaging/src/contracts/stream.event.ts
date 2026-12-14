@@ -1,5 +1,9 @@
 import z from "zod";
-import { createEventSchema } from "./base.event";
+import {
+  createEventSchema,
+  createRetryTiers,
+  RetryTopologyConfig,
+} from "./base.event";
 
 export const STREAM_SERVICE_EVENT_VERSION = 1;
 
@@ -10,6 +14,17 @@ export const STREAM_SERVICE_EXCHANGE = {
 
 export const STREAM_SERVICE_QUEUES = {
   STREAM_QUEUE: "STREAM_QUEUE",
+};
+
+export const STREAM_MEDIA_QUEUES = {
+  MAIN_QUEUE: "stream.media.main",
+  DLQ_QUEUE: "stream.media.dlq",
+} as const;
+
+export const STREAM_MEDIA_TOPOLOGY: RetryTopologyConfig = {
+  mainQueue: STREAM_MEDIA_QUEUES.MAIN_QUEUE,
+  retryQueues: createRetryTiers("stream.media"),
+  dlqQueue: STREAM_MEDIA_QUEUES.DLQ_QUEUE,
 };
 
 export const STREAM_SERVICE_EVENT = {
